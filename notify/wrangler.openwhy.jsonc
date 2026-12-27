@@ -1,6 +1,7 @@
 // openwhy 的 Cloudflare 設定。還沒部署過；密鑰用 wrangler secret 放，不寫在這裡：DATABASE_URL、TURNSTILE_SECRET。
 {
   "name": "openwhy",
+  "build": { "command": "npm --prefix ../openwhy run build && node ready.mjs openwhy" }, // 部署前重新建置並檢查，沒過就停
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -8,5 +9,5 @@
   "assets": { "directory": "../openwhy/dist", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash", "run_worker_first": ["/api/*"] },
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "4401", "simple": { "limit": 5, "period": 60 } }],
   "triggers": { "crons": ["0 19 * * *"] }, // 台灣凌晨三點
-  "observability": { "enabled": true }
+  "observability": { "logs": { "enabled": true, "invocation_logs": false } }
 }

@@ -26,13 +26,15 @@ cd openwhy && npm install && npm run build && npm run serve
 | `npm install && npm run dev` | 先建置兩站，再用這個開 4401、4402：含後端與本機資料庫，資料是假的，關掉就清 |
 | `npm test` | 後端與真瀏覽器測試 |
 | `NOTIFY_ADMIN_URL=… node admin.mjs openwhy count` | 看人數；`export <檔案>` 匯出名單，用完請刪 |
+| `NOTIFY_ADMIN_URL=… node admin.mjs openwhy notified <寄完的名單檔>` | **通知寄完一定要跑**：標記已通知，30 天後才會自動刪 |
 | `node ready.mjs openwhy` | 公開前檢查：說明沒填完、還在用測試金鑰就不通過 |
 
 `npm run serve` 只有靜態頁，登記會顯示「暫時收不到」。說明內容改了，要一起換 `notify/web/notice.js` 的日期。
 
 ## 上線前
 
-0. 填 `src/data/site.ts` 的 `privacy`（收集者名稱、聯絡信箱），個資說明給法務看過，`node notify/ready.mjs <站>` 通過。
+0. 填 `src/data/site.ts` 的 `privacy`（收集者名稱、聯絡信箱），個資說明給法務看過，`node notify/ready.mjs <站>` 通過（`wrangler deploy` 會自動重建並檢查，沒過就停）。
+   Neon 帳號要用 SQL 建立（見 `notify/schema.sql`），復原備份保留期設 7 天以內。Cloudflare 的「每分鐘 5 次」是各機房分開算的近似值，不是嚴格上限；主要靠 Turnstile 擋。
 
 1. 買網域（openwhy.ai、opensaid.ai 還沒買；商標初查結果在 openiv 專案的規格裡），再確認 `src/data/site.ts` 的 `url`（canonical、分享圖、sitemap 都用它）。
 2. 確認價格、「還不能下載／尚未開放註冊」等狀態文字仍然正確。

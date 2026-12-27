@@ -10,7 +10,7 @@ before(async () => { [s, browser] = await Promise.all([stack([4421, 4422], { lim
 after(async () => { await browser?.close(); await s?.stop(); });
 
 const FAKE = `(() => { let n = 0; const w = {}; const go = (id) => setTimeout(() => window.__stall ? 0 : window.__break ? w[id]['error-callback']('300030') : w[id].callback('real-' + Math.random()), 60);
-  window.__resets = 0; window.turnstile = { render(el, o) { const id = 'w' + n++; w[id] = o; go(id); return id; }, reset(id) { window.__resets++; go(id); } }; window.notifyReady(); })()`;
+  window.__resets = 0; window.turnstile = { render(el, o) { window.__size = o.size; el.style.cssText = 'height:65px;width:' + (o.size === 'compact' ? 150 : Math.max(300, el.clientWidth)) + 'px'; const id = 'w' + n++; w[id] = o; go(id); return id; }, reset(id) { window.__resets++; go(id); } }; window.notifyReady(); })()`;
 const visit = async (site, path = '/', { js = true, script = FAKE, width = 1280 } = {}) => {
   const ctx = await browser.newContext({ viewport: { width, height: 800 }, javaScriptEnabled: js, reducedMotion: 'reduce' });
   const p = await ctx.newPage(), errors = [], asked = [];
@@ -151,5 +151,15 @@ test('畫面：固定的說明不壓到登記區；按鈕滑過時仍和底色�
     assert.ok(await v.p.locator('h1 .ph').evaluateAll((l) => l.every((e) => e.offsetHeight < parseFloat(getComputedStyle(e).fontSize) * 1.6)), `${site} ${width} 標題斷字`);
     assert.ok(await v.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${site} ${width} 超出右邊`);
     await v.done();
+  }
+});
+
+test('手機：需要動手做的真人檢查框，320 與 375 都不超出右邊', async () => {
+  for (const [site, path] of [['openwhy', '/'], ['opensaid', '/'], ['openwhy', '/privacy/']]) for (const width of [320, 375]) {
+    const { p, done } = await visit(site, path, { width });
+    for (const f of await p.locator('[data-notify]').all()) await f.locator('input').focus();
+    await p.waitForFunction(() => window.__size);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${site}${path} ${width}`);
+    await done();
   }
 });

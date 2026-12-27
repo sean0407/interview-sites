@@ -39,7 +39,7 @@ function setup(form) {
   const prepare = () => {
     if (!widget) {
       widget = turnstile().then((t) => ({ t, id: t.render(box, {
-        sitekey: KEY, action: 'notify', appearance: 'interaction-only', size: 'flexible', language: 'zh-tw', theme: 'light',
+        sitekey: KEY, action: 'notify', appearance: 'interaction-only', size: box.clientWidth < 300 ? 'compact' : 'flexible', /* flexible 最窄 300px */ language: 'zh-tw', theme: 'light',
         callback: (x) => { token = x; hands = false; settle(); },
         'expired-callback': () => { token = ''; },
         'before-interactive-callback': () => { hands = true; if (waiting) say(SAY.look); },
