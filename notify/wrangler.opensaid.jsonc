@@ -6,8 +6,10 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
+  "placement": { "region": "aws:ap-southeast-1" }, // 程式跑在資料庫旁邊（新加坡），不然每次登記要跨太平洋來回好幾趟
   "assets": { "directory": "../opensaid/dist", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash", "run_worker_first": ["/api/*"] },
-  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4402", "simple": { "limit": 5, "period": 60 } }],
+  "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "Limiter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Limiter"] }],
   "triggers": { "crons": ["0 19 * * *"] }, // 台灣凌晨三點
   "observability": { "logs": { "enabled": true, "invocation_logs": false } },
   // 測試網站：wrangler deploy --env test。只收 example.com，不讓搜尋引擎收錄；名稱、金鑰、資料庫都和正式分開。
@@ -18,7 +20,7 @@
       "workers_dev": true,
       "vars": { "TEST": "1" },
       "assets": { "directory": "../opensaid/dist-test", "not_found_handling": "404-page", "html_handling": "auto-trailing-slash", "run_worker_first": ["/api/*"] },
-      "ratelimits": [{ "name": "LIMIT", "namespace_id": "4502", "simple": { "limit": 5, "period": 60 } }]
+      "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "Limiter" }] }
     }
   }
 }

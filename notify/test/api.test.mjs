@@ -96,8 +96,6 @@ test('AC7：驗證碼用過一次就不能再用', async () => {
 test('AC7：同一來源每分鐘 5 次；IPv6 同一段算同一個；別的來源不受影響', async () => {
   await wipe();
   const go = async (ips) => (await ips.reduce(async (l, ip, i) => [...(await l), (await s.send('openwhy', 'notify', { email: `n${i}@example.com` }, { ip })).status], Promise.resolve([])));
-  const at = 60000 - (Date.now() % 60000); // 限流以整分鐘計，快換分鐘時等一下
-  if (at < 5000) await new Promise((r) => setTimeout(r, at + 200));
   assert.deepEqual(await go(Array(7).fill('203.0.113.7')), [200, 200, 200, 200, 200, 429, 429]);
   assert.deepEqual(await go(['203.0.113.8']), [200]);
   assert.deepEqual(await go(['2001:db8:1:2::1', '2001:db8:1:2:aaaa::9', '2001:db8:1:2:b::', '2001:db8:1:2:c::1', '2001:db8:1:2:d::1', '2001:db8:1:2:e::1', '2001:db8:1:3::1']), [200, 200, 200, 200, 200, 429, 200]);
@@ -169,9 +167,18 @@ test('帳號權限給太大時（例如用 Neon 主控台建立），建表會�
 
 test('測試網站：真的 Email 在驗證和寫入之前就擋下', async () => {
   const { default: worker } = await import('../src/worker.js');
-  const go = (email, path = 'notify') => worker.fetch(new Request(`https://t.example/api/${path}`, { method: 'POST', headers: { origin: 'https://t.example', 'content-type': 'application/json' }, body: JSON.stringify({ email, place: 'price', notice: '2026-12-27' }) }), { TEST: '1', LIMIT: { limit: async () => ({ success: true }) } }).then(async (r) => (await r.json()).error);
+  const go = (email, path = 'notify') => worker.fetch(new Request(`https://t.example/api/${path}`, { method: 'POST', headers: { origin: 'https://t.example', 'content-type': 'application/json' }, body: JSON.stringify({ email, place: 'price', notice: '2026-12-27' }) }), { TEST: '1', TURNSTILE_SECRET: 'x', LIMITER: { idFromName: (n) => (assert.match(n, /^[0-9a-f]{64}$/), n), get: () => ({ fetch: async () => new Response(null, { status: 204 }) }) } }).then(async (r) => (await r.json()).error);
   for (const bad of ['me@gmail.com', 'me@example.com.evil.tw', 'me@notexample.com']) for (const p of ['notify', 'forget']) assert.equal(await go(bad, p), 'test', bad);
   assert.equal(await go('me@example.com'), 'human'); // 通過這一關，停在下一關
+});
+
+test('限流：一分鐘過後就放行，被擋的不會讓等待變長', async (t) => {
+  const { Limiter } = await import('../src/worker.js');
+  t.mock.timers.enable({ apis: ['Date'], now: 1e12 });
+  const l = new Limiter(), go = () => l.fetch(new Request('https://limiter/?max=5')).status;
+  assert.deepEqual(Array.from({ length: 7 }, go), [204, 204, 204, 204, 204, 429, 429]);
+  t.mock.timers.tick(59000); assert.equal(go(), 429);
+  t.mock.timers.tick(1001); assert.equal(go(), 204);
 });
 
 test('設定：不留請求紀錄（裡面有 IP）；部署前會重建並檢查', async () => {

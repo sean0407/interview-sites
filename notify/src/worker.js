@@ -21,6 +21,26 @@ function source(ip) {
   return (tail === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b]).slice(0, 4).join(':');
 }
 
+/** 每個來源一個計數器，全球只有一份，所以次數是準的（Cloudflare 內建的限流線上實測擋不住）。只放記憶體，不存檔。 */
+export class Limiter {
+  constructor() { this.hits = []; }
+
+  fetch(req) {
+    const now = Date.now(), max = +new URL(req.url).searchParams.get('max');
+    this.hits = this.hits.filter((t) => t > now - 60000);
+    const ok = this.hits.length < max;
+    if (ok) this.hits.push(now);
+    return new Response(null, { status: ok ? 204 : 429 });
+  }
+}
+
+/** 計數器的名字是加了密鑰的雜湊，看不出原本的 IP。 */
+async function allowed(env, ip) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${env.TURNSTILE_SECRET}|${source(ip)}`));
+  const name = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return (await env.LIMITER.get(env.LIMITER.idFromName(name)).fetch(`https://limiter/?max=${env.PER_MINUTE ?? 5}`)).ok;
+}
+
 /** 邊讀邊數，太大就停，不等整包進來。 */
 async function body(req) {
   if (+(req.headers.get('content-length') ?? 0) > MAX) return null;
@@ -56,7 +76,7 @@ async function api(req, env) {
   if (req.method !== 'POST') return reply(405, 'method');
   if (req.headers.get('origin') !== url.origin) return reply(403, 'origin');
   if (!/^application\/json\b/i.test(req.headers.get('content-type') ?? '')) return reply(415, 'type');
-  if (!(await env.LIMIT.limit({ key: source(req.headers.get('cf-connecting-ip') ?? 'none') })).success) return reply(429, 'busy');
+  if (!(await allowed(env, req.headers.get('cf-connecting-ip') ?? 'none'))) return reply(429, 'busy');
   const b = await body(req);
   if (!b) return reply(413, 'size');
   const email = clean(b.email);
