@@ -11,7 +11,7 @@ const SAY = {
   busy: '送得太頻繁了，等一分鐘再按一次。Email 還留在欄位裡。',
   human: '沒通過真人檢查，再按一次試試。',
   blocked: '真人檢查載入不了，可能被瀏覽器外掛或公司網路擋住。先關掉阻擋，或換個網路再按一次。',
-  look: '請先完成下面的真人檢查。',
+  look: '請先完成上面的真人檢查。',
   wait: '正在確認你是真人…',
   sending: '送出中…',
   net: '連不上，網路可能斷了。Email 還留在欄位裡，連上後再按一次。',
@@ -40,9 +40,9 @@ function setup(form) {
     if (!widget) {
       widget = turnstile().then((t) => ({ t, id: t.render(box, {
         sitekey: KEY, action: 'notify', appearance: 'interaction-only', size: box.clientWidth < 300 ? 'compact' : 'flexible', /* flexible 最窄 300px */ language: 'zh-tw', theme: 'light',
-        callback: (x) => { token = x; hands = false; settle(); },
+        callback: (x) => { token = x; hands = false; box.classList.remove('is-on'); settle(); },
         'expired-callback': () => { token = ''; },
-        'before-interactive-callback': () => { hands = true; if (waiting) say(SAY.look); },
+        'before-interactive-callback': () => { hands = true; box.classList.add('is-on'); if (waiting) say(SAY.look); },
         'error-callback': () => { token = ''; failed = true; settle('blocked'); return true; },
       }) }));
       widget.catch(() => { widget = undefined; }); // 下次再試

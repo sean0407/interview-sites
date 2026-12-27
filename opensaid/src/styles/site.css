@@ -306,6 +306,7 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .ring__in input[aria-invalid] { border-color: #a3201a; box-shadow: inset 0 0 0 1px #a3201a; }
 .ring .btn { flex: none; justify-content: center; }
 .ring .btn[aria-disabled] { cursor: progress; }
+.ring__check.is-on { margin-top: 1.1rem; }
 .ring__m { font-weight: 700; }
 .ring__m:not(:empty) { margin-top: 0.8rem; }
 .ring__m:focus { outline: none; }
