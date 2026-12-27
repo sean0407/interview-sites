@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Ground from '../components/Ground.astro';
+import Phrase from '../components/Phrase.astro';
+import { more } from '../data/site';
+const how = [
+  { h: '先別急著答，|問他為什麼要問', p: '同一個問題，問的人在擔心不同的事。先猜他怕什麼：怕你待不久、怕你不會、怕你難相處。猜到了，才知道該拿哪段經歷出來。' },
+  { h: '挑一件|真的發生過的事', p: '形容詞說服不了人。「我很細心」不如「我對過兩個月的退貨單」。事情不用大，有時間、有地方、有你動手的那一步就好。' },
+  { h: '說前後|差在哪裡', p: '事情原本怎樣，後來怎樣。有數字就說數字，沒有就說誰的工作變輕鬆了。' },
+  { h: '最後補上|你的看法', p: '用一句話說你從這件事看出什麼，以及到了這份工作你會怎麼用。這一句讓人記得你有在想。' },
+];
+---
+<Base title="怎麼拆一個面試問題" description="面試官的每一題，底下都有一個擔心。這裡用四個常見問題，示範怎麼聽出底下那一題，再用自己真的做過的事回答。">
+  <header class="mhead">
+    <h1><Phrase text="先聽懂，|再開口" /></h1>
+    <p>要答到重點，得先弄懂對方為什麼問。這一頁把我們拆題的方法攤開來，沒有 App 也能照著做。</p>
+    <Ground />
+  </header>
+  <section class="mhow" aria-label="四個動作">
+    {how.map((x) => <article><h2><Phrase text={x.h} /></h2><p>{x.p}</p></article>)}
+  </section>
+  <section class="mlist" aria-labelledby="mlist-h">
+    <h2 id="mlist-h">再挖四題看看</h2>
+    <div class="mlist__g">
+      {more.map((x) => (
+        <article>
+          <div class="mlist__up"><p class="who">他問</p><h3><Phrase text={x.ask} /></h3></div>
+          <div class="mlist__low" data-rise>
+            <Ground />
+            <p class="who">他想知道</p>
+            <p class="mlist__r"><Phrase text={x.real} /></p>
+            <p><b>你可以說</b>{x.say}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+    <div class="mlist__end"><p><Phrase text="四題挖完了，|換你站上去" /></p><a class="btn" href="/#practice"><span>換你答一題</span></a></div>
+  </section>
+</Base>

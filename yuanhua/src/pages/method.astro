@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import Phrase from '../components/Phrase.astro';
+const rules = [
+  { h: '只看|兩種東西', p: '職缺需要的能力，還有應徵者說過的話或履歷內容。評分前先拿掉姓名、照片、生日和地址。', q: '「我把兩個月的退貨單|攤開來對。」', n: '可以用來評「主動負責」。' },
+  { h: '沒有證據，|就不給分', p: '沒談到的能力寫「證據不足」，並提醒面試官追問。沒問到是我們的事，不該算成對方的低分。', q: '「這題我們剛才沒時間聊到。」', n: '證據不足，不是 1 分。' },
+  { h: '人先交分，|AI 才出聲', p: 'AI 的分數只供參考，而且一定附上原文。面試官交出自己的分數和理由之後，才看得到它。', q: '「我給 3 分，|因為例子只有一個。」', n: '這句理由會留在紀錄裡。' },
+  { h: '差很多時，|回去看原話', p: '同一題有人給 5 分、有人給 2 分，先不平均。把兩個人引用的句子並排，才看得出他們在評不同的事。', split: [
+    { s: 5, q: '「後來退貨|少了一半。」', n: '主管看的是結果。' },
+    { s: 2, q: '「我那時候|沒先跟同事說。」', n: '人資看的是合作。談完可以改分，改之前的也留著。' },
+  ] },
+  { h: '決定的人|要寫理由', p: '沒有任何分數會自動變成錄取或淘汰。負責人按下決定並寫下理由，應徵者可以要求由人重新看過。', q: '「選這一位，|因為開店前三個月|最缺的是排班經驗。」', n: '日後有人問，就翻得到。' },
+];
+---
+<Base title="評分規則" description="原話怎麼評分：只看職缺能力與說過的話，沒有證據就不給分，人先交分、AI 才出聲，最後由負責的人寫下理由再決定。">
+  <header class="mhead">
+    <h1><Phrase text="分數|是怎麼來的" /></h1>
+    <p><Phrase text="五條規則，寫給要在|評分表上簽名的人。|例句都是虛構的。" /></p>
+  </header>
+  <section class="mrules" aria-label="五條規則">
+    {rules.map((r) => r.split ? (
+      <article class="split">
+        <h2><span><Phrase text={r.h} /></span></h2><p>{r.p}</p>
+        {r.split.map((x) => <div><b>{x.s}</b><div class="split__w"><p class="mrules__q"><mark data-mark><Phrase text={x.q} /></mark></p><p>{x.n}</p></div></div>)}
+      </article>
+    ) : (
+      <article>
+        <div><h2><span><Phrase text={r.h} /></span></h2><p>{r.p}</p></div>
+        <aside><p class="mrules__q"><mark data-mark><Phrase text={r.q!} /></mark></p><p>{r.n}</p></aside>
+      </article>
+    ))}
+    <a class="btn" href="/#score"><span>自己評一次</span></a>
+  </section>
+</Base>

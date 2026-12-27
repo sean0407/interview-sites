@@ -1,0 +1,8 @@
+node_modules
+dist
+.astro
+.shots
+.jury
+fonts-src
+.DS_Store
+.build.log

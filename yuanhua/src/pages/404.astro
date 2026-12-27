@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Phrase from '../components/Phrase.astro';
+---
+<Base title="找不到這一頁" description="這個網址沒有對應的內容。回到原話首頁，或直接看評分規則。" noindex>
+  <section class="lost">
+    <h1><Phrase text="證據|不足" /></h1>
+    <p><mark data-mark><Phrase text="找不到這個網址|說過的話，|所以我們不猜。" /></mark></p>
+    <a class="btn" href="/"><span>回到首頁</span></a>
+  </section>
+</Base>

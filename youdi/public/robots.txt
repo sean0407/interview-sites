@@ -1,0 +1,3 @@
+# 這是上線後要用的內容。上線前先確認網域（src/data/site.ts 的 url），步驟見 README。
+User-agent: *
+Allow: /

@@ -1,0 +1,22 @@
+{
+  "name": "youdi-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fonts": "node tools/fonts.mjs",
+    "build": "node tools/fonts.mjs && astro build",
+    "dev": "astro dev",
+    "serve": "astro preview",
+    "test": "node --test tools/*.test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.3",
+    "gsap": "^3.15.1"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "1.60.0",
+    "subset-font": "^2.10.0"
+  }
+}

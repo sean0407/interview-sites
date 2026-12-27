@@ -1,0 +1,98 @@
+---
+import Base from '../layouts/Base.astro';
+import Ground from '../components/Ground.astro';
+import Phrase from '../components/Phrase.astro';
+import { hero, questions, practice, steps, promise, price, faq, site } from '../data/site';
+import { pillars } from '../data/check';
+const q = questions[0];
+---
+<Base>
+  <section class="hero">
+    <h1 class="hero__h">
+      <span class="hero__a" data-drop><Phrase text={hero.above} /></span>
+      <span class="hero__b"><Phrase text={hero.below} /></span>
+    </h1>
+    <div class="hero__deep"><Ground /></div>
+    <div class="hero__foot">
+      <p>{hero.text}</p>
+      <div class="hero__act">
+        <a class="btn btn--sun" href="#practice"><span>{hero.cta}</span></a>
+        <small>{site.role}。{site.status}。</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="dig" id="dig" aria-labelledby="dig-h">
+    <div class="dig__bar">
+      <h2 id="dig-h"><Phrase text="掀開題目，|看他在擔心什麼" /></h2>
+      <div class="dig__tabs" data-js role="group" aria-label="選一個面試問題">
+        {questions.map((x, i) => <button type="button" data-q={x.id} aria-pressed={i === 0 ? 'true' : 'false'}>{x.tab}</button>)}
+      </div>
+    </div>
+    <div class="dig__stage" data-dig>
+      <div class="dig__ask" data-ask-box aria-live="polite">
+        <p class="who">面試官說</p>
+        <p class="dig__q" data-ask><Phrase text={q.ask} /></p>
+      </div>
+      <div class="dig__sheet" data-sheet>
+        <Ground />
+        <div class="dig__handle" data-handle tabindex="0" role="slider" aria-orientation="vertical" aria-label="地面高度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="看得到底下的問題"><i></i><b>往上拉</b></div>
+        <div class="dig__in" aria-live="polite">
+          <p class="who">他想知道的是</p>
+          <p class="dig__q dig__q--real" data-real><Phrase text={q.real} /></p>
+          <div class="dig__more" data-more>
+            <div><h3>他在擔心</h3><p data-worry>{q.worry}</p></div>
+            <div><h3>所以你要說</h3><p data-say>{q.say}</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="prac" id="practice" aria-labelledby="prac-h">
+    <h2 id="prac-h"><Phrase text={practice.title} /></h2>
+    <div class="prac__grid">
+      <form class="prac__form" data-form>
+        <label for="answer"><Phrase text={practice.question} /></label>
+        <p id="answer-hint">{practice.hint}</p>
+        <textarea id="answer" name="answer" rows="7" maxlength="600" aria-describedby="answer-hint answer-tip" placeholder="去年有一次…" set:text={practice.start}></textarea>
+        <div class="prac__act" data-js>
+          <button type="button" class="btn" data-sample><span>看完整範例</span></button>
+          <button type="button" class="plain" data-clear>清掉，寫我自己的</button>
+        </div>
+        <p class="prac__tip" id="answer-tip" data-tip data-js role="status">{pillars[2].miss}</p>
+      </form>
+      <div class="scene" data-js>
+        <div class="scene__you" data-you><span data-count>0</span><small>根柱子撐著</small></div>
+        <div class="scene__slab" data-slab></div>
+        <ul class="scene__p">
+          {pillars.map((p) => <li data-pillar={p.id}><i></i><span><Phrase text={p.label} /><em class="sr" data-state>，還沒有</em></span></li>)}
+        </ul>
+      </div>
+    </div>
+    <p class="prac__note">{practice.note}</p>
+  </section>
+
+  <section class="steps" id="steps" aria-labelledby="steps-h">
+    <h2 id="steps-h"><Phrase text={steps.title} /></h2>
+    <ol>
+      {steps.list.map((s) => <li><p class="steps__w">{s.when}</p><h3>{s.what}</h3><p>{s.text}</p><p class="steps__eg"><Phrase text={s.eg} /></p></li>)}
+    </ol>
+  </section>
+
+  <section class="vow" aria-labelledby="vow-h">
+    <h2 id="vow-h"><Phrase text={promise.title} /></h2>
+    <div class="vow__list">{promise.list.map((p) => <div><h3>{p.t}</h3><p>{p.d}</p></div>)}</div>
+  </section>
+
+  <section class="price" id="price" aria-labelledby="price-h">
+    <h2 id="price-h"><Phrase text={price.title} /></h2>
+    <p class="price__n"><span class="price__c">NT$</span><b>{price.low}</b><span class="price__to">到</span><b>{price.high}</b><span class="price__u">{price.unit}</span></p>
+    <div class="price__t"><p>{price.text}</p><p>{price.note}</p></div>
+  </section>
+
+  <section class="faq" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">先問清楚</h2>
+    <div>{faq.map((f, i) => <details open={i === 0}><summary>{f.q}<i aria-hidden="true"></i></summary><p>{f.a}</p></details>)}</div>
+  </section>
+</Base>

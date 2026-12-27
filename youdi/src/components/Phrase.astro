@@ -1,0 +1,5 @@
+---
+// 「|」是允許換行的地方，避免中文標題斷在詞中間。
+const { text } = Astro.props as { text: string };
+---
+{text.split('|').map((p) => <span class="ph">{p}</span>)}
