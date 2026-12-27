@@ -14,7 +14,7 @@ let s, browser;
 before(async () => { [s, browser] = await Promise.all([stack([4421, 4422], { limit: 100000 }), chromium.launch()]); });
 after(async () => { await browser?.close(); await s?.stop(); });
 
-const FAKE = `(() => { let n = 0; const w = {}; const go = (id) => setTimeout(() => window.__stall ? 0 : window.__break ? w[id]['error-callback']('300030') : w[id].callback('real-' + Math.random()), 60);
+const FAKE = `(() => { let n = 0; const w = {}; const go = (id) => setTimeout(() => window.__stall ? 0 : (window.__break || window.__fails-- > 0) ? w[id]['error-callback'](window.__code || '300030') : w[id].callback('real-' + Math.random()), 60);
   window.__resets = 0; window.turnstile = { render(el, o) { window.__size = o.size; el.style.cssText = 'height:65px;width:' + (o.size === 'compact' ? 150 : Math.max(300, el.clientWidth)) + 'px'; const id = 'w' + n++; w[id] = o; go(id); return id; }, reset(id) { window.__resets++; go(id); } }; window.notifyReady(); })()`;
 const visit = async (site, path = '/', { js = true, script = FAKE, width = 1280 } = {}) => {
   const ctx = await browser.newContext({ viewport: { width, height: 800 }, javaScriptEnabled: js, reducedMotion: 'reduce' });
@@ -89,10 +89,28 @@ test('AC3：真人檢查被擋或出錯時說明原因，恢復後不用重新�
   await g.locator('input').fill('broken@example.com');
   await b.p.waitForTimeout(200); // 還沒按就先壞了
   await g.locator('button').click();
-  await said(g, '載入不了');
+  await said(g, '（代碼 300030）');
+  assert.doesNotMatch(await g.locator('[data-msg]').innerText(), /載入不了/, '檢查沒過和載入不了是兩回事');
   await b.p.evaluate(() => { window.__break = false; });
   await g.locator('button').click();
   await said(g, '登記好了');
+  await b.done();
+});
+
+test('AC3：真人檢查偶爾失敗會自己重試；設定錯誤不重試', async () => {
+  const a = await visit('openwhy', '/', { script: `window.__fails = 2; ${FAKE}` }), f = form(a.p, 'price');
+  await f.locator('input').fill('flaky@example.com');
+  await f.locator('button').click();
+  await said(f, '登記好了');
+  assert.equal(await a.p.evaluate(() => window.__resets), 2);
+  await a.done();
+  const b = await visit('openwhy', '/', { script: `window.__break = true; window.__code = '110200'; ${FAKE}` }), g = form(b.p, 'price');
+  await g.locator('button').click(); // 還沒填：不該動到檢查
+  await g.locator('input').fill('config@example.com');
+  await b.p.waitForTimeout(1500);
+  assert.equal(await b.p.evaluate(() => window.__resets), 0);
+  await g.locator('button').click();
+  await said(g, '（代碼 110200）');
   await b.done();
 });
 
