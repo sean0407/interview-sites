@@ -21,17 +21,19 @@ function source(ip) {
   return (tail === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b]).slice(0, 4).join(':');
 }
 
-/** 每個來源一個計數器，全球只有一份，所以次數是準的（Cloudflare 內建的限流線上實測擋不住）。只放記憶體，不存檔。 */
+/** 每個來源一個計數器，全球只有一份。只放記憶體不行：閒置 10 秒就會被回收歸零，所以要存下時間，一分鐘後整個清掉。 */
 export class Limiter {
-  constructor() { this.hits = []; }
+  constructor(ctx) { this.store = ctx.storage; }
 
-  fetch(req) {
+  async fetch(req) {
     const now = Date.now(), max = +new URL(req.url).searchParams.get('max');
-    this.hits = this.hits.filter((t) => t > now - 60000);
-    const ok = this.hits.length < max;
-    if (ok) this.hits.push(now);
-    return new Response(null, { status: ok ? 204 : 429 });
+    const hits = ((await this.store.get('hits')) ?? []).filter((t) => t > now - 60000);
+    if (hits.length >= max) return new Response(null, { status: 429 });
+    await Promise.all([this.store.put('hits', [...hits, now]), this.store.setAlarm(now + 61000)]);
+    return new Response(null, { status: 204 });
   }
+
+  alarm() { return this.store.deleteAll(); }
 }
 
 /** 計數器的名字是加了密鑰的雜湊，看不出原本的 IP。 */

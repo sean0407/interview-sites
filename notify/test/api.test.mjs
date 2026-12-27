@@ -172,20 +172,34 @@ test('測試網站：真的 Email 在驗證和寫入之前就擋下', async () =
   assert.equal(await go('me@example.com'), 'human'); // 通過這一關，停在下一關
 });
 
-test('限流：一分鐘過後就放行，被擋的不會讓等待變長', async (t) => {
+test('限流：停 13 秒再送也不會重新計算（計數器閒置會被回收）', async () => {
+  const go = async () => (await s.send('opensaid', 'notify', { email: 'idle@example.com' }, { ip: '198.51.100.9' })).status;
+  for (let i = 0; i < 5; i++) assert.equal(await go(), 200);
+  await new Promise((r) => setTimeout(r, 13000));
+  assert.equal(await go(), 429);
+});
+
+test('限流：一分鐘過後就放行，被擋的不會讓等待變長，清掉後什麼都不留', async (t) => {
   const { Limiter } = await import('../src/worker.js');
   t.mock.timers.enable({ apis: ['Date'], now: 1e12 });
-  const l = new Limiter(), go = () => l.fetch(new Request('https://limiter/?max=5')).status;
-  assert.deepEqual(Array.from({ length: 7 }, go), [204, 204, 204, 204, 204, 429, 429]);
-  t.mock.timers.tick(59000); assert.equal(go(), 429);
-  t.mock.timers.tick(1001); assert.equal(go(), 204);
+  const m = new Map(), l = new Limiter({ storage: { get: async (k) => m.get(k), put: async (k, v) => { m.set(k, v); }, setAlarm: async () => {}, deleteAll: async () => m.clear() } });
+  const go = async () => (await l.fetch(new Request('https://limiter/?max=5'))).status, seen = [];
+  for (let i = 0; i < 7; i++) seen.push(await go());
+  assert.deepEqual(seen, [204, 204, 204, 204, 204, 429, 429]);
+  t.mock.timers.tick(59000); assert.equal(await go(), 429);
+  t.mock.timers.tick(1001); assert.equal(await go(), 204);
+  await l.alarm(); assert.equal(m.size, 0);
 });
 
 test('設定：不留請求紀錄（裡面有 IP）；部署前會重建並檢查', async () => {
   for (const x of ['openwhy', 'opensaid']) {
     const c = await readFile(new URL(`../wrangler.${x}.jsonc`, import.meta.url), 'utf8');
     assert.match(c, /"invocation_logs": false/);
-    assert.match(c, /"vars": \{ "TEST": "1" \}/);
+    const { env, ...live } = JSON.parse(c.replace(/^\s*\/\/.*$/gm, '').replace(/ \/\/ .*$/gm, ''));
+    assert.equal(live.vars, undefined, '正式站不能帶測試標記，否則會拒收所有真的 Email');
+    assert.equal(live.assets.directory, `../${x}/dist`);
+    assert.deepEqual([env.test.vars.TEST, env.test.assets.directory, env.test.routes, env.test.name], ['1', `../${x}/dist-test`, [], `${x}-test`]);
+    assert.equal(env.test.durable_objects.bindings[0].name, live.durable_objects.bindings[0].name);
     assert.ok(c.includes(`run build && node ready.mjs ${x}`));
   }
 });

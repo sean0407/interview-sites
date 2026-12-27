@@ -2,6 +2,11 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { execFile } from 'node:child_process';
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { stack } from './stack.mjs';
 const { chromium } = createRequire(new URL('../../openwhy/package.json', import.meta.url))('playwright');
 
@@ -162,4 +167,32 @@ test('手機：需要動手做的真人檢查框，320 與 375 都不超出右�
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${site}${path} ${width}`);
     await done();
   }
+});
+
+test('測試網站：真的 Email 不離開瀏覽器；成品和正式版不會弄混', async () => {
+  const at = (f) => fileURLToPath(new URL(f, import.meta.url)), out = path.join(s.tmp, 'dist-test'), run = promisify(execFile);
+  await run('npx', ['astro', 'build', '--outDir', out], { cwd: at('../../openwhy'), env: { ...process.env, PUBLIC_TEST: '1', PUBLIC_TURNSTILE_KEY: '0x4TEST' } });
+  const ready = (...a) => run('node', [at('../ready.mjs'), 'openwhy', ...a]).then(() => 'ok', (e) => e.stderr);
+  assert.equal(await ready('test', out), 'ok');
+  assert.match(await ready('live', out), /這是測試版的成品/);
+  const { p, done } = await visit('openwhy'), sent = [];
+  await p.route(`${s.sites.openwhy.url}/**`, async (r) => {
+    const { pathname } = new URL(r.request().url());
+    if (pathname.startsWith('/api/')) { sent.push(r.request().postData()); return r.fulfill({ json: { ok: true } }); }
+    return r.fulfill({ path: path.join(out, pathname.endsWith('/') ? `${pathname}index.html` : pathname) });
+  });
+  await p.goto(s.sites.openwhy.url);
+  const f = form(p, 'price');
+  await f.locator('input').fill('real.person@gmail.com');
+  await f.locator('button').click();
+  await said(f, '這是測試版');
+  assert.deepEqual(sent, []);
+  await f.locator('input').fill('me@example.com');
+  await f.locator('button').click();
+  await said(f, '登記好了');
+  assert.equal(sent.length, 1);
+  await done();
+  const page = path.join(out, 'index.html');
+  await writeFile(page, (await readFile(page, 'utf8')).replace('content="noindex"', ''));
+  assert.match(await ready('test', out), /沒有測試標示或不收錄標記/);
 });

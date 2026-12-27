@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const [, , site, mode] = process.argv, test = mode === 'test';
 if (!['openwhy', 'opensaid'].includes(site)) { console.error('用法：node ready.mjs <openwhy 或 opensaid>'); process.exit(1); }
-const dist = fileURLToPath(new URL(`../${site}/${test ? 'dist-test' : 'dist'}`, import.meta.url));
+const dist = process.argv[4] ?? fileURLToPath(new URL(`../${site}/${test ? 'dist-test' : 'dist'}`, import.meta.url));
 const bad = new Set();
 for (const f of await readdir(dist, { recursive: true })) {
   if (!/\.(html|js)$/.test(f)) continue;
