@@ -140,8 +140,9 @@ const ok = await Promise.all([
   run('OpenSaid：交出去才看得到別人的分數', H, {}, blind),
   run('OpenSaid：減少動態時一樣可以交分', H, { reducedMotion: 'reduce' }, blind),
   run('OpenSaid：拖場次時總價與報讀一致', H, {}, async (p) => {
-    await p.fill('#n', '83'); await p.waitForTimeout(700);
-    assert.equal(await text(p, '[data-total]'), '8,480'); assert.equal(await p.getAttribute('#n', 'aria-valuetext'), '83 場，NT$8,480');
+    await p.fill('#n', '83');
+    await p.waitForFunction(() => document.querySelector('[data-total]').textContent === '8,480', null, { timeout: 5000 }); // 數字會跑一段動畫
+    assert.equal(await p.getAttribute('#n', 'aria-valuetext'), '83 場，NT$8,480');
   }),
   run('OpenSaid：沒有 JS 時不留沒反應的控制項', H, { javaScriptEnabled: false }, async (p) => {
     for (const s of ['.cost__in', '.rule__go', '[data-next]']) assert.ok(!(await p.locator(s).isVisible()), s);
