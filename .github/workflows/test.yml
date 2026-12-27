@@ -19,27 +19,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        run: [openwhy, opensaid, api, page, layout]
+        run: [openwhy, opensaid, api, page, layout, interact]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: "*/package-lock.json"
+      # 新增的後端測試檔要有人跑
+      - run: test "$(cd notify/test && echo *.test.mjs)" = "api.test.mjs page.test.mjs"
       - run: for d in openwhy opensaid notify; do (cd $d && npm ci); done
       - run: for s in openwhy opensaid; do (cd $s && npm run build); done
-      - if: matrix.run == 'page' || matrix.run == 'layout'
+      - if: contains(fromJSON('["page", "layout", "interact"]'), matrix.run)
         run: cd openwhy && npx playwright install --with-deps chromium
       - if: matrix.run == 'openwhy' || matrix.run == 'opensaid'
         run: cd ${{ matrix.run }} && npm test
       - if: matrix.run == 'api' || matrix.run == 'page'
         run: cd notify && node --test test/${{ matrix.run }}.test.mjs
-      - if: matrix.run == 'layout'
+      - if: matrix.run == 'layout' || matrix.run == 'interact'
         run: |
           (cd notify && node dev.mjs) &
           for i in $(seq 60); do curl -fso /dev/null http://127.0.0.1:4401/ && curl -fso /dev/null http://127.0.0.1:4402/ && break; sleep 1; done
-          node tools/layout.mjs
+          node tools/${{ matrix.run }}.mjs
   all:
     if: always() && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository)
     needs: part

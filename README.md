@@ -37,9 +37,9 @@ cd openwhy && npm install && npm run build && npm run serve
    Neon 帳號要用 SQL 建立（見 `notify/schema.sql`），復原備份保留期設 7 天以內。「每分鐘 5 次」用 Durable Object 計數；Cloudflare 內建的 ratelimits 線上實測擋不住，不要換回去。
    測試網站：`PUBLIC_TURNSTILE_KEY=… npx wrangler deploy -c wrangler.<站>.jsonc --env test`，只收 example.com。第一次部署要帶 `--secrets-file`（`DATABASE_URL`、`TURNSTILE_SECRET`），之後會沿用。
 
-1. 買網域（openwhy.ai、opensaid.ai 還沒買；商標初查結果在 openiv 專案的規格裡），再確認 `src/data/site.ts` 的 `url`（canonical、分享圖、sitemap 都用它）。
+1. 確認 `src/data/site.ts` 的 `url`（canonical、分享圖、sitemap 都用它）。
 2. 確認價格、「還不能下載／尚未開放註冊」等狀態文字仍然正確。
-3. 第一次對外公開要先經 Sean 同意。
+3. 第一次對外公開要先經負責人同意。
 
 ## 字型
 

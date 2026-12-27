@@ -1,4 +1,4 @@
-// 給 Sean 用：看人數、匯出名單。要用資料庫擁有者的連線，網站的帳號讀不到。
+// 給管理的人用：看人數、匯出名單。要用資料庫擁有者的連線，網站的帳號讀不到。
 //   NOTIFY_ADMIN_URL='postgres://…' node admin.mjs openwhy count
 //   NOTIFY_ADMIN_URL='postgres://…' node admin.mjs openwhy export ~/名單.csv
 //   NOTIFY_ADMIN_URL='postgres://…' node admin.mjs openwhy notified ~/名單.csv   （寄完通知後一定要跑，30 天後才會刪）
