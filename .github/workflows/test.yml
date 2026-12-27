@@ -13,7 +13,8 @@ concurrency:
 jobs:
   part:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-latest
+    # 目前的 Playwright 還不支援更新的主機
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
       fail-fast: false
