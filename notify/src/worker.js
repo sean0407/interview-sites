@@ -61,6 +61,7 @@ async function api(req, env) {
   if (!b) return reply(413, 'size');
   const email = clean(b.email);
   if (!valid(email)) return reply(400, 'email');
+  if (env.TEST && !email.endsWith('@example.com')) return reply(400, 'test'); // 測試網站不收真的 Email
   if (what === 'add' && !(PLACES.includes(b.place) && /^\d{4}-\d{2}-\d{2}$/.test(b.notice))) return reply(400, 'form');
   if (!(await human(env, b.token))) return reply(403, 'human');
   // 不論這個 Email 有沒有登記過，回應都一樣。

@@ -167,10 +167,18 @@ test('帳號權限給太大時（例如用 Neon 主控台建立），建表會�
   await own.end();
 });
 
+test('測試網站：真的 Email 在驗證和寫入之前就擋下', async () => {
+  const { default: worker } = await import('../src/worker.js');
+  const go = (email, path = 'notify') => worker.fetch(new Request(`https://t.example/api/${path}`, { method: 'POST', headers: { origin: 'https://t.example', 'content-type': 'application/json' }, body: JSON.stringify({ email, place: 'price', notice: '2026-12-27' }) }), { TEST: '1', LIMIT: { limit: async () => ({ success: true }) } }).then(async (r) => (await r.json()).error);
+  for (const bad of ['me@gmail.com', 'me@example.com.evil.tw', 'me@notexample.com']) for (const p of ['notify', 'forget']) assert.equal(await go(bad, p), 'test', bad);
+  assert.equal(await go('me@example.com'), 'human'); // 通過這一關，停在下一關
+});
+
 test('設定：不留請求紀錄（裡面有 IP）；部署前會重建並檢查', async () => {
   for (const x of ['openwhy', 'opensaid']) {
     const c = await readFile(new URL(`../wrangler.${x}.jsonc`, import.meta.url), 'utf8');
     assert.match(c, /"invocation_logs": false/);
+    assert.match(c, /"vars": \{ "TEST": "1" \}/);
     assert.ok(c.includes(`run build && node ready.mjs ${x}`));
   }
 });

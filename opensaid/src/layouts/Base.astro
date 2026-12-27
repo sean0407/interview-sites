@@ -15,9 +15,9 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{full}</title>
+    <title>{import.meta.env.PUBLIC_TEST ? `測試版｜${full}` : full}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {(noindex || import.meta.env.PUBLIC_TEST) && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={url} />
     <meta name="theme-color" content={dark ? '#10241F' : '#E9EEEB'} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

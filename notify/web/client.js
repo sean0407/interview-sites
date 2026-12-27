@@ -3,7 +3,9 @@ import { clean, valid } from '../src/email.js';
 import { NOTICE } from './notice.js';
 
 const KEY = import.meta.env.PUBLIC_TURNSTILE_KEY || '1x00000000000000000000AA'; // 沒設定時用 Cloudflare 的測試金鑰
+const TEST = !!import.meta.env.PUBLIC_TEST; // 測試網站：真的 Email 不離開瀏覽器
 const SAY = {
+  test: '這是測試版，不收真的 Email。請用 example.com 結尾的，例如 me@example.com。',
   add: '登記好了。產品開放時，寄一封通知給你。',
   forget: '處理好了。這個 Email 如果登記過，現在已經刪掉了。',
   empty: '先填 Email。',
@@ -65,6 +67,7 @@ function setup(form) {
     const email = clean(input.value);
     input.removeAttribute('aria-invalid');
     if (!valid(email)) { input.setAttribute('aria-invalid', 'true'); say(email ? SAY.email : SAY.empty, true); input.focus(); return; }
+    if (TEST && !email.endsWith('@example.com')) { say(SAY.test, true); input.focus(); return; }
     say(SAY.wait);
     let pass, error;
     try { pass = await proof(); } catch { say(SAY.blocked, true); renew(); return; }

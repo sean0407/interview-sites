@@ -8,6 +8,7 @@ const id = `n-${place}`;
   <h3 class="ring__h">{title.split('|').map((p: string) => <span class="ph">{p}</span>)}</h3>
   <form class="ring__f" data-notify="add" data-place={place} data-js novalidate method="post" action="/api/notify">
     <div data-fields>
+      {import.meta.env.PUBLIC_TEST && <p class="ring__t">測試版，不收真的 Email。請用 example.com 結尾的。</p>}
       <label for={id}>你的 Email</label>
       <div class="ring__in">
         <input id={id} name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby={`${id}-m ${id}-w`} />

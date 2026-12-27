@@ -23,6 +23,7 @@ const rows = [
     <h2 class="ring__h"><span class="ph">不想收了，</span><span class="ph">在這裡取消</span></h2>
     <form class="ring__f" data-notify="forget" data-js novalidate method="post" action="/api/forget">
       <div data-fields>
+        {import.meta.env.PUBLIC_TEST && <p class="ring__t">測試版，不收真的 Email。請用 example.com 結尾的。</p>}
         <label for="n-forget">登記時填的 Email</label>
         <div class="ring__in">
           <input id="n-forget" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="n-forget-m n-forget-w" />
