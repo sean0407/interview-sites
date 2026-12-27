@@ -20,7 +20,7 @@ export const nav = [
 
 export const hero = {
   title: '聊了一小時，|你怎麼知道|他合不合適？',
-  text: '貼上職缺，OpenSaid 先訂出這份工作要看哪幾件事、每件事怎麼問。他每答一題，你就看到他頂到了哪裡，還差哪裡。',
+  text: '他每答一題，你就看到哪裡合、哪裡還差一截、該追問什麼。貼上職缺，OpenSaid 就先訂好這份工作要看什麼、怎麼問。',
   cta: '自己問問看',
 };
 
@@ -28,8 +28,7 @@ export const hero = {
 export type Need = { id: string; name: string; at: [number, number]; high: number; q: string; a: string; got: number; note: string; more?: { q: string; a: string; note: string } };
 export const board = {
   demo: '虛構示範：門市店長',
-  start: '這份工作要看五件事，一件一件問。',
-  pins: '浮著的點，是這份工作需要的。底下還是平的，因為你還沒問。',
+  start: '答得出來，針就會頂到上面的點。',
   needs: [
     { id: 'find', name: '找原因', at: [-0.66, 0.3], high: 1, q: '上次店裡出問題，你第一個動作是什麼？', a: '我把兩個月的退貨單全部攤開來對。', got: 1, note: '說得出自己做了什麼，頂到了。' },
     { id: 'calm', name: '接客訴', at: [-0.27, -0.42], high: 0.8, q: '客人在店裡大聲罵人，你怎麼處理？', a: '我先請他到旁邊坐，聽他講完，再告訴他還要等多久。', got: 1, note: '有順序、有做法，頂到了。' },

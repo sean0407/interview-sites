@@ -14,12 +14,12 @@ if (host) {
   const needs = plan.needs, view = pins($('[data-pins]', host)!, needs, calm);
   const state = needs.map(() => 0); // 0 還沒問、1 還差一點、2 頂到了
   const next = $('[data-next]', host)!, q = $('[data-q]', host)!, a = $('[data-a]', host)!, note = $('[data-n1]', host)!;
-  if (view) note.textContent = plan.pins;
   let last = -1;
   /** 下一個要問誰：剛才沒答完的先追問，再問沒問過的，最後回頭追問。按鈕的字也看這裡。 */
   const target = () => (last >= 0 && state[last] === 1 ? last : state.includes(0) ? state.indexOf(0) : state.indexOf(1));
   const ask = (i: number) => {
     last = i;
+    host.classList.add('is-on');
     const n = needs[i], again = state[i] === 1 && n.more;
     const said = again ? n.more! : state[i] === 2 && n.more ? n.more : n;
     if (state[i] < 2) state[i] = again || n.got >= 1 ? 2 : 1;
@@ -35,7 +35,7 @@ if (host) {
       $('[data-state]', b)!.textContent = ['，還沒問', '，還差一點', '，頂到了'][state[k]];
     });
     const hit = state.filter((x) => x === 2).length, to = target();
-    $('[data-tally]', host)!.textContent = `頂到 ${hit}／${needs.length}`;
+    $('[data-tally]', host)!.textContent = `對上 ${hit}／${needs.length}`;
     $('span', next)!.textContent = to < 0 ? '重新問一次' : to === i ? '追問下去' : state[to] === 1 ? '回去追問' : '問下一題';
     if (!calm) gsap.fromTo([q, a, note], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.16, ease: 'power3.out', overwrite: true });
   };
@@ -163,6 +163,7 @@ if (box) {
         const [a, b] = $$('[data-hide]', li);
         [a, b].forEach((x) => { x.removeAttribute('role'); x.removeAttribute('aria-label'); });
         a.textContent = `${o.score} 分`;
+        $('[data-peg]', li)!.style.setProperty('--n', String(o.score));
         b.textContent = o.why;
       });
   });

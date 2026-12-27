@@ -1,4 +1,4 @@
-# 問底 OpenWhy 官網評分（2026-12-27）
+# OpenWhy 官網評分（2026-12-27）
 
 Estimate, not affiliated with Awwwards。每一輪都由全新的評審只看截圖與量測數據打分，不知道設計說明與前一輪分數。
 

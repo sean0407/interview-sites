@@ -14,18 +14,19 @@ const first = quote(35);
     </div>
     <div class="pins" data-pins data-js>
       <canvas aria-hidden="true"></canvas>
+      <p class="pins__k" aria-hidden="true"><i></i>這份工作需要的<b></b>他說得出來的</p>
       <ul class="pins__l" aria-label="這份工作需要的五件事，點選就問那一題">{board.needs.map((n) => <li data-tag={n.id}><button type="button" data-need={n.id} aria-pressed="false">{n.name}<em class="sr" data-state>，還沒問</em></button></li>)}</ul>
     </div>
     <div class="talkbox" id="try">
       <div class="talkbox__t">
-        <p class="talkbox__d"><span>{board.demo}</span><b data-tally data-js>頂到 0／{board.needs.length}</b></p>
+        <p class="talkbox__d"><span>{board.demo}</span><b data-tally data-js>對上 0／{board.needs.length}</b></p>
         <div aria-live="polite" data-say>
-          <p class="talkbox__q" data-q hidden></p>
+          <p class="talkbox__q" data-q>{board.needs[0].q}</p>
           <p class="talkbox__a" data-a hidden></p>
           <p class="talkbox__n" data-n1>{board.start}</p>
         </div>
       </div>
-      <button type="button" class="btn btn--mint" data-js data-next><span>問第一題</span></button>
+      <button type="button" class="btn btn--mint" data-js data-next><span>聽他怎麼答</span></button>
       <noscript><ul class="talkbox__all">{board.needs.map((n) => <li><b>{n.name}</b>{n.q}</li>)}</ul></noscript>
     </div>
   </section>
@@ -78,7 +79,7 @@ const first = quote(35);
       <fieldset>
         <legend>{blind.item}</legend>
         <div class="scale">
-          {blind.scale.map((s, i) => <label><input type="radio" name="score" value={i + 1} /><b>{i + 1}</b><span>{s}</span><em>{blind.others.map((o, n) => o.score === i + 1 && <u class={`k${n}`} data-peer hidden>{o.short}</u>)}</em></label>)}
+          {blind.scale.map((s, i) => <label><input type="radio" name="score" value={i + 1} /><b>{i + 1}</b><i class="peg" style={`--n:${i + 1}`} aria-hidden="true"></i><span>{s}</span><em>{blind.others.map((o, n) => o.score === i + 1 && <u class={`k${n}`} data-peer hidden>{o.short}</u>)}</em></label>)}
         </div>
       </fieldset>
       <div class="rule" data-rule>
@@ -88,7 +89,7 @@ const first = quote(35);
         </div>
         <noscript><p class="rule__sum">這段示範要開啟 JavaScript 才能操作。</p></noscript>
         <ol>
-          {blind.others.map((o, n) => <li class={`k${n}`}><b>{o.name}</b><span class="rule__v" data-hide role="img" aria-label="分數還看不到"></span><p data-hide role="img" aria-label="理由還看不到">交出後打開</p></li>)}
+          {blind.others.map((o, n) => <li class={`k${n}`}><b>{o.name}</b><i class="peg" data-peg style="--n:0" aria-hidden="true"></i><span class="rule__v" data-hide role="img" aria-label="分數還看不到"></span><p data-hide role="img" aria-label="理由還看不到">交出後打開</p></li>)}
         </ol>
       </div>
     </div>

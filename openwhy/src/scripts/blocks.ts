@@ -16,24 +16,21 @@ export function shape(word: string, font: string, rnd: () => number): Shape {
   [...word].forEach((ch, i) => x.fillText(ch, 2 + CELL * (i + 0.5), H / 2 + 1));
   const d = x.getImageData(0, 0, W, H).data;
   const on = new Uint8Array(W * H).map((_, i) => (d[i * 4 + 3] > 120 ? 1 : 0));
-  const free = (a: number, b: number, w: number, h: number) => {
-    if (a + w > W || b + h > H) return false;
-    for (let j = b; j < b + h; j++) for (let i = a; i < a + w; i++) if (!on[j * W + i]) return false;
-    return true;
-  };
+  // 每次都拿走剩下最大的一塊（最長 13 格），筆畫才會是整條，不會碎成細條。
   const rects: [number, number, number, number][] = [];
   let l = W, r = 0, t = H, u = 0;
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    if (!on[j * W + i]) continue;
-    const grow = (side: boolean) => {
-      let w = 1, h = 1;
-      const wide = () => { while (w < 13 && free(i, j, w + 1, h)) w++; };
-      const deep = () => { while (h < 13 && free(i, j, w, h + 1)) h++; };
-      if (side) { wide(); deep(); } else { deep(); wide(); }
-      return [w, h];
-    };
-    const a = grow(true), b = grow(false);
-    const [w, h] = a[0] * a[1] >= b[0] * b[1] ? a : b;
+  for (;;) {
+    let top = 0, at = [0, 0, 0, 0];
+    const up = new Int16Array(W);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      up[i] = on[j * W + i] ? Math.min(13, up[i] + 1) : 0;
+      for (let k = i, h = 13; k > i - 13 && k >= 0 && up[k]; k--) {
+        h = Math.min(h, up[k]);
+        if (h * (i - k + 1) > top) { top = h * (i - k + 1); at = [k, j - h + 1, i - k + 1, h]; }
+      }
+    }
+    if (top < 2) break; // 剩下的單格是筆畫邊緣，拿掉比較乾淨
+    const [i, j, w, h] = at;
     for (let q = j; q < j + h; q++) for (let k = i; k < i + w; k++) on[q * W + k] = 0;
     rects.push([i, j, w, h]);
     l = Math.min(l, i); r = Math.max(r, i + w); t = Math.min(t, j); u = Math.max(u, j + h);
@@ -43,7 +40,7 @@ export function shape(word: string, font: string, rnd: () => number): Shape {
   return {
     w, tall: u - t,
     pieces: rects.map(([i, j, a, b]) => {
-      const z = (rnd() - 0.5) * w * 1.15, s = (D - z) / D; // 越遠的放越大，從正面看大小就一樣
+      const z = (rnd() - 0.5) * w * 0.95, s = (D - z) / D; // 越遠的放越大，從正面看大小就一樣
       return { p: [(i + a / 2 - cx) * s, -(j + b / 2 - cy) * s, z], h: [(a / 2) * s, (b / 2) * s, (DEPTH / 2) * s] };
     }),
   };

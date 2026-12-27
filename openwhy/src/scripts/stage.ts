@@ -46,7 +46,8 @@ export async function stage(root: HTMLElement, calm: boolean) {
       const col = rgb(HEX[tone ?? patch(p[0] / sh.w * 2, p[1] / sh.tall * 2)]);
       to.set([c * p[0] + k * p[2], p[1], c * p[2] - k * p[0], ...h, ...col, -s.base], i * STRIDE);
     });
-    if (!word) { // 第一次：從很散的樣子開始
+    if (!word) { // 第一次：從很散的樣子開始。大小要先定好，鏡頭才不會貼在方塊上
+      s.w = sh.w; s.tall = sh.tall;
       from.set(to);
       for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) from[i * STRIDE + a] *= a === 2 ? 1.6 : 1.25;
     }
@@ -86,7 +87,7 @@ export async function stage(root: HTMLElement, calm: boolean) {
     drawn = key;
     r.size(host.width, host.height);
     r.draw(now, {
-      yaw: s.spin + s.drag + look + (calm ? 0 : Math.sin(time * 0.6) * sway), pitch: 0,
+      yaw: s.spin + s.drag + look + (calm ? 0 : Math.sin(time * 0.6) ** 3 * sway), pitch: 0,
       dist: s.w * 2.3, floor: -s.tall * 0.78,
       mid: [(cx / host.width) * 2 - 1, 1 - (cy / host.height) * 2], fit: [(px * 2) / host.width, (px * 2) / host.height], bg,
     });
@@ -98,7 +99,7 @@ export async function stage(root: HTMLElement, calm: boolean) {
     el.addEventListener('pointerdown', (e) => { x0 = e.clientX - s.drag * 220; el.setPointerCapture(e.pointerId); gsap.killTweensOf(s, 'drag'); });
     el.addEventListener('pointermove', (e) => {
       if (x0 !== null) s.drag = gsap.utils.clamp(-3, 3, (e.clientX - x0) / 220);
-      else if (e.pointerType !== 'touch' && !calm) { const q = box(el); s.near = ((e.clientX - q.left) / q.width - 0.5) * 0.5; }
+      else if (e.pointerType !== 'touch' && !calm) { const q = box(el); s.near = ((e.clientX - q.left) / q.width - 0.5) * 0.3; }
     });
     const drop = () => { if (x0 === null) return; x0 = null; gsap.to(s, { drag: 0, duration: calm ? 0 : 1.1, ease: 'power3.out' }); };
     el.addEventListener('pointerup', drop);

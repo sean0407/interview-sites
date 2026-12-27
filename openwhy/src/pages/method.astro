@@ -15,7 +15,7 @@ const how = [
     <p>要答到重點，得先弄懂對方為什麼問。這一頁把我們拆題的方法攤開來，沒有 App 也能照著做。</p>
   </header>
   <section class="mhow" aria-label="四個動作">
-    {how.map((x) => <article><h2><Phrase text={x.h} /></h2><p>{x.p}</p></article>)}
+    {how.map((x, i) => <article><i class="cube" aria-hidden="true"><span>{i + 1}</span></i><h2><Phrase text={x.h} /></h2><p>{x.p}</p></article>)}
   </section>
   <section class="mlist" aria-labelledby="mlist-h">
     <h2 id="mlist-h">再看四題</h2>

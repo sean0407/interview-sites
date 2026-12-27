@@ -39,6 +39,7 @@ if (door) {
     $('span', knob)!.textContent = to ? '關上，再問一題' : '打開看他在想什麼';
     if (calm) return;
     behind.inert = !to;
+    gsap.to(leaf.children, { opacity: to ? 0 : 1, duration: duration && 0.35, delay: to ? 0.55 : 0, overwrite: true });
     gsap.to(leaf, { rotateY: to ? -112 : 0, duration, ease: to ? 'power3.inOut' : 'power2.inOut', overwrite: true });
     gsap.to(behind.children, { x: to ? 0 : 50, opacity: to ? 1 : 0, duration: 0.7, stagger: to ? 0.09 : 0, delay: to ? 0.35 : 0, ease: 'power3.out', overwrite: true });
   };
@@ -48,6 +49,10 @@ if (door) {
     if (!open) return set(true);
     const tabs = $$('[data-q]'), at = tabs.findIndex((t) => t.getAttribute('aria-pressed') === 'true');
     tabs[(at + 1) % tabs.length].click();
+  });
+  if (!calm && matchMedia('(hover: hover)').matches) [knob, leaf].forEach((el) => { // 指到就先開一條縫
+    el.addEventListener('pointerenter', () => { if (!open) gsap.to(leaf, { rotateY: -14, duration: 0.5, ease: 'power3.out', overwrite: true }); });
+    el.addEventListener('pointerleave', () => { if (!open) gsap.to(leaf, { rotateY: 0, duration: 0.5, ease: 'power3.out', overwrite: true }); });
   });
   leaf.addEventListener('click', () => { if (!calm) set(!open); });
   $$('[data-q]').forEach((b, _, all) => b.addEventListener('click', () => {
@@ -83,10 +88,15 @@ if (field) {
     });
     $('[data-count]')!.textContent = String(up.length);
     const say = up.length === 4 ? '四塊都正了，他聽得懂。唸出聲音一次，超過一分鐘就再剪短。' : pillars.find((p) => !r[p.id])!.miss;
+    $('[data-done]')!.hidden = up.length < 4;
     if (tip.textContent !== say) tip.textContent = say; // 沒變就不寫，報讀才不會一直重念
   };
   field.addEventListener('input', render);
   $('[data-sample]')!.addEventListener('click', () => { field.value = practice.sample; render(); });
+  $('[data-copy]')!.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(field.value); tip.textContent = '複製好了，貼到筆記裡，面試前唸一次。'; }
+    catch { field.focus(); field.select(); tip.textContent = '這個瀏覽器不讓我們複製，已經幫你選起來了。'; }
+  });
   $('[data-clear]')!.addEventListener('click', () => { field.value = ''; render(); field.focus(); });
   $('[data-form]')!.addEventListener('submit', (e) => e.preventDefault());
   render();
@@ -118,5 +128,5 @@ if (!calm) {
     io.unobserve(e.target);
     e.target.classList.add('is-in');
   }), { threshold: 0.25 });
-  $$('.steps li, .price__n, .vow__list > div, .mlist article').forEach((el) => io.observe(el));
+  $$('.steps li, .price__n, .vow__list > div, .mlist article, .mhow article').forEach((el) => io.observe(el));
 }

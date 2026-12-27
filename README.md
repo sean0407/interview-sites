@@ -1,9 +1,9 @@
 # 兩個官網（本機，尚未部署）
 
-- `openwhy/`：應徵者版「問底 OpenWhy」，本機 http://127.0.0.1:4401/
-- `opensaid/`：企業面試官版「原話 OpenSaid」，本機 http://127.0.0.1:4402/
+- `openwhy/`：應徵者版「OpenWhy」，本機 http://127.0.0.1:4401/
+- `opensaid/`：企業面試官版「OpenSaid」，本機 http://127.0.0.1:4402/
 
-兩個網站各自獨立，不共用程式、資料或追蹤。名稱、價格、網址在各自的 `src/data/site.ts`；設計說明在各自的 `DESIGN.md`。改名時還要改頁首標誌、分享圖，以及用到名字的句子（例如問底的頁尾大字「問到底」）。
+兩個網站各自獨立，不共用程式、資料或追蹤。名稱、價格、網址在各自的 `src/data/site.ts`；設計說明在各自的 `DESIGN.md`。官網只放英文名。
 
 ```bash
 cd openwhy && npm install && npm run build && npm run serve
@@ -28,3 +28,4 @@ cd openwhy && npm install && npm run build && npm run serve
 ## 字型
 
 原始檔不進 git，放在 `fonts-src/`（SIL OFL 授權，來源 github.com/google/fonts）：`goround.ttf`（Chiron GoRound TC）、`serif.ttf`（Noto Serif TC）、`sans.ttf`（Noto Sans TC）。沒有原始檔時會沿用 `public/fonts` 裡做好的字型；這時新增的字會顯示成系統字型。
+- `node tools/layout.mjs`：320 與 375 手機寬度檢查（正常、長內容、按過按鈕之後）。
