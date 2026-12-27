@@ -260,6 +260,7 @@ main:focus { outline: none; }
 .is-done .ring__m { font-size: 1.35em; line-height: 1.45; margin-top: 0; }
 .ring__m.is-bad { color: #a02a14; }
 .ring__w { margin-top: 0.9rem; font-size: 0.95rem; line-height: 1.7;  }
+.ring__w a { display: inline-block; } /* 高度照行高，不看字型，手指才按得到 */
 .mhead--priv h1 { font-size: clamp(3rem, 1.2rem + 6.6vw, 7.5rem); }
 .mhead--priv .ph { white-space: nowrap; }
 .priv__l article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 0.3rem clamp(2rem, 5vw, 5rem); padding: clamp(1.1rem, 2vw, 1.9rem) 0; border-bottom: 3px solid var(--sky); }
