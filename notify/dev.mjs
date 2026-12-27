@@ -2,9 +2,9 @@
 // 用法：npm run dev，開在 4401 與 4402。資料放在規則 repo 的 scratch.py 建的暫存資料夾，結束時由它清掉。
 import { spawn, execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { createServer } from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,8 @@ import postgres from 'postgres';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const SITES = ['openwhy', 'opensaid'];
 const free = () => new Promise((ok) => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); }); });
-const scratch = (...a) => execFileSync('python3', [path.join(JSON.parse(readFileSync(path.join(homedir(), '.config/sean-agents/config.json'), 'utf8')).repo, 'scripts/scratch.py'), ...a], { encoding: 'utf8' }).trim();
+// GitHub 的測試主機用完就丟，沒有也不需要 scratch.py
+const scratch = (...a) => process.env.GITHUB_ACTIONS ? (a[0] === 'new' ? mkdtempSync(path.join(tmpdir(), 'interview-sites-')) : '') : execFileSync('python3', [path.join(JSON.parse(readFileSync(path.join(homedir(), '.config/sean-agents/config.json'), 'utf8')).repo, 'scripts/scratch.py'), ...a], { encoding: 'utf8' }).trim();
 
 /** ports：兩站的埠。verify：測試用的假 Turnstile 網址；不給就用 Cloudflare 官方的測試密鑰。limit：每分鐘幾次。 */
 export async function start({ ports = [4401, 4402], verify, limit = 5 } = {}) {
