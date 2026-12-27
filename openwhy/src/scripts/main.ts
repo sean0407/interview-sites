@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import '../../../notify/web/client.js';
 import { questions, practice, jobs } from '../data/site';
 import { check, pillars } from '../data/check';
 import { stage } from './stage';

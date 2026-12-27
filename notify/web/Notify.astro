@@ -1,0 +1,22 @@
+---
+// 「開放時通知我」。按鈕在程式準備好之前不能按，免得 Email 被瀏覽器當成一般表單送出去。
+import { holder } from './notice.js';
+const { site, place, title } = Astro.props;
+const id = `n-${place}`;
+---
+<div class="ring" id={`notify-${place}`}>
+  <h3 class="ring__h">{title.split('|').map((p: string) => <span class="ph">{p}</span>)}</h3>
+  <form class="ring__f" data-notify="add" data-place={place} data-js novalidate method="post" action="/api/notify">
+    <div data-fields>
+      <label for={id}>你的 Email</label>
+      <div class="ring__in">
+        <input id={id} name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby={`${id}-m ${id}-w`} />
+        <button type="submit" class="btn" disabled><span>開放時通知我</span></button>
+      </div>
+      <div class="ring__check" data-check></div>
+    </div>
+    <p class="ring__m" id={`${id}-m`} data-msg role="status" tabindex="-1"></p>
+    <p class="ring__w" id={`${id}-w`}>由{holder(site)}收下，只用來在 {site.name} 開放時寄一封通知。寄出後 30 天刪除，最長放 12 個月。<a href="/privacy/">完整說明，或取消登記</a></p>
+  </form>
+  <noscript><p>登記通知需要開啟 JavaScript。不開也沒關係，產品開放後會直接寫在這個網站上。</p></noscript>
+</div>

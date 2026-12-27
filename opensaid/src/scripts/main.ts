@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import '../../../notify/web/client.js';
 import { marks, blind, talk, board as plan } from '../data/site';
 import { quote, money, detail } from '../data/cost';
 import { pins } from './pins';

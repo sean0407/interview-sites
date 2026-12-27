@@ -3,7 +3,7 @@
 - `openwhy/`：應徵者版「OpenWhy」，本機 http://127.0.0.1:4401/
 - `opensaid/`：企業面試官版「OpenSaid」，本機 http://127.0.0.1:4402/
 
-兩個網站各自獨立，不共用程式、資料或追蹤。名稱、價格、網址在各自的 `src/data/site.ts`；設計說明在各自的 `DESIGN.md`。官網只放英文名。
+兩個網站的內容與設計各自獨立。只有「開放時通知我」共用 `notify/` 的程式；資料庫、密鑰、部署設定各站一份，名單不互通。名稱、價格、網址在各自的 `src/data/site.ts`；設計說明在各自的 `DESIGN.md`。官網只放英文名。
 
 ```bash
 cd openwhy && npm install && npm run build && npm run serve
@@ -19,7 +19,20 @@ cd openwhy && npm install && npm run build && npm run serve
 | `node tools/look.mjs <url> <資料夾>` | 溢出、擠扁、報錯，逐屏截圖 |
 | `node tools/slow-fonts.mjs <url>` | 字型很慢時不報錯 |
 
+## 開放時通知我（notify/）
+
+| 指令（在 `notify/`） | 做什麼 |
+|---|---|
+| `npm install && npm run dev` | 先建置兩站，再用這個開 4401、4402：含後端與本機資料庫，資料是假的，關掉就清 |
+| `npm test` | 後端與真瀏覽器測試 |
+| `NOTIFY_ADMIN_URL=… node admin.mjs openwhy count` | 看人數；`export <檔案>` 匯出名單，用完請刪 |
+| `node ready.mjs openwhy` | 公開前檢查：說明沒填完、還在用測試金鑰就不通過 |
+
+`npm run serve` 只有靜態頁，登記會顯示「暫時收不到」。說明內容改了，要一起換 `notify/web/notice.js` 的日期。
+
 ## 上線前
+
+0. 填 `src/data/site.ts` 的 `privacy`（收集者名稱、聯絡信箱），個資說明給法務看過，`node notify/ready.mjs <站>` 通過。
 
 1. 買網域（openwhy.ai、opensaid.ai 還沒買；商標初查結果在 openiv 專案的規格裡），再確認 `src/data/site.ts` 的 `url`（canonical、分享圖、sitemap 都用它）。
 2. 確認價格、「還不能下載／尚未開放註冊」等狀態文字仍然正確。

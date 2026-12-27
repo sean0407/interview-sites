@@ -13,6 +13,7 @@ let text = '';
 for (const f of await readdir(path.join(root, 'src'), { recursive: true })) {
   if (/\.(astro|ts)$/.test(f)) text += await readFile(path.join(root, 'src', f), 'utf8');
 }
+for (const f of await readdir(path.resolve(root, '../notify/web'))) text += await readFile(path.resolve(root, '../notify/web', f), 'utf8');
 const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
 const chars = [...new Set(text + ascii + '，。、；：？！「」『』（）／％…·＋')].filter((c) => c >= ' ').sort().join('');
 await mkdir(out, { recursive: true });

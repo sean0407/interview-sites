@@ -1,0 +1,142 @@
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { readFile, stat } from 'node:fs/promises';
+import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import postgres from 'postgres';
+import { clean, valid } from '../src/email.js';
+import { stack } from './stack.mjs';
+
+let s;
+before(async () => { s = await stack([4411, 4412]); });
+after(() => s?.stop());
+const list = async (site) => (await s.own[site]`select email from waitlist order by email`).map((r) => r.email);
+const wipe = () => Promise.all(['openwhy', 'opensaid'].map((x) => s.own[x]`delete from waitlist`));
+
+test('Email 格式：該收的收，該擋的擋', () => {
+  for (const x of ['a@b.co', 'Ming.Lin+job@Example.com.tw', 'ａｂｃ＠ｅｘａｍｐｌｅ．ｃｏｍ', ' me@example.com ', 'x_1@a-b.io']) assert.ok(valid(clean(x)), x);
+  for (const x of ['', 'a', 'a@b', '@b.com', 'a b@c.com', 'a@@b.com', 'a@b..com', 'a.@b.com', '=1+1@b.com', 'a@-b.com', 'a@b.com,c@d.com', `${'x'.repeat(65)}@b.com`, `a@${'b'.repeat(250)}.com`, null, 5, {}]) assert.ok(!valid(clean(x)), String(x));
+});
+
+test('AC1、AC2：登記一筆；大小寫、全形、重複登記都只有一筆，回應相同', async () => {
+  await wipe();
+  const a = await s.send('openwhy', 'notify', { email: 'Mei@Example.com' });
+  const b = await s.send('openwhy', 'notify', { email: ' mei@example.com ', place: 'price' });
+  const c = await s.send('openwhy', 'notify', { email: 'ｍｅｉ＠example.com' });
+  assert.deepEqual([a, b, c], Array(3).fill({ status: 200, ok: true }));
+  assert.deepEqual(await list('openwhy'), ['mei@example.com']);
+  assert.deepEqual(await list('opensaid'), []);
+});
+
+test('同時送出同一個 Email 也只有一筆', async () => {
+  await wipe();
+  const all = await Promise.all(Array.from({ length: 12 }, () => s.send('opensaid', 'notify', { email: 'same@example.com' })));
+  assert.ok(all.every((r) => r.status === 200));
+  assert.deepEqual(await list('opensaid'), ['same@example.com']);
+});
+
+test('AC5：取消真的刪掉，只刪那一筆；沒登記過的回應相同', async () => {
+  await wipe();
+  await s.send('openwhy', 'notify', { email: 'keep@example.com' });
+  await s.send('openwhy', 'notify', { email: 'gone@example.com' });
+  const a = await s.send('openwhy', 'forget', { email: 'GONE@example.com' }), b = await s.send('openwhy', 'forget', { email: 'never@example.com' });
+  assert.deepEqual(a, { status: 200, ok: true });
+  assert.deepEqual(a, b);
+  assert.deepEqual(await list('openwhy'), ['keep@example.com']);
+});
+
+test('AC6：到期的刪，差一點的不動（走真的排程入口）', async () => {
+  await wipe();
+  const q = s.own.openwhy, put = (e, made, told) => q`insert into waitlist (email, place, notice, created_at, notified_at) values (${e}, 'price', '2026-12-27', now() - ${made}::text::interval, now() - ${told}::text::interval)`;
+  await put('year-over@example.com', '12 months 1 minute', null);
+  await put('year-almost@example.com', '11 months 27 days', null);
+  await put('told-over@example.com', '40 days', '30 days 1 minute');
+  await put('told-almost@example.com', '40 days', '29 days 23 hours');
+  const r = await fetch(`${s.sites.openwhy.url}/cdn-cgi/handler/scheduled`);
+  assert.equal(r.status, 200);
+  assert.deepEqual(await list('openwhy'), ['told-almost@example.com', 'year-almost@example.com']);
+});
+
+test('AC7：不該收的都擋下，而且沒有寫入', async () => {
+  await wipe();
+  const ok = { email: 'bad@example.com' }, no = async (want, ...a) => assert.equal((await s.send('openwhy', 'notify', ...a)).status, want, JSON.stringify(a).slice(0, 120));
+  await no(403, { ...ok, token: undefined });
+  await no(403, { ...ok, token: 'fake' });
+  await no(403, { ...ok, token: { a: 1 } });
+  await no(403, { ...ok, token: `real-${'x'.repeat(2100)}` });
+  await no(413, { ...ok, more: 'x'.repeat(5000) });
+  await no(403, ok, { headers: { origin: 'https://evil.example' } });
+  await no(415, ok, { headers: { 'content-type': 'text/plain' } });
+  await no(400, { ...ok, place: 'elsewhere' });
+  await no(400, { ...ok, notice: "x'; drop table waitlist" });
+  for (const raw of ['', 'null', '[]', '"x"', '{']) await no(400, ok, { raw });
+  assert.equal((await fetch(`${s.sites.openwhy.url}/api/notify`)).status, 405);
+  // 沒有 content-length 的大內容，也不能整包收下
+  const r = await fetch(`${s.sites.openwhy.url}/api/notify`, { method: 'POST', duplex: 'half', headers: { origin: s.sites.openwhy.url, 'content-type': 'application/json', 'cf-connecting-ip': '10.9.9.9' }, body: new ReadableStream({ pull(c) { this.n = (this.n ?? 0) + 1; if (this.n > 50) c.close(); else c.enqueue(new Uint8Array(1000).fill(32)); } }) });
+  assert.equal(r.status, 413);
+  assert.deepEqual(await list('openwhy'), []);
+});
+
+test('AC7：驗證碼用過一次就不能再用', async () => {
+  await wipe();
+  assert.equal((await s.send('openwhy', 'notify', { email: 'one@example.com', token: 'real-once' })).status, 200);
+  assert.equal((await s.send('openwhy', 'notify', { email: 'two@example.com', token: 'real-once' })).status, 403);
+  assert.deepEqual(await list('openwhy'), ['one@example.com']);
+});
+
+test('AC7：同一來源每分鐘 5 次；IPv6 同一段算同一個；別的來源不受影響', async () => {
+  await wipe();
+  const go = async (ips) => (await ips.reduce(async (l, ip, i) => [...(await l), (await s.send('openwhy', 'notify', { email: `n${i}@example.com` }, { ip })).status], Promise.resolve([])));
+  const at = 60000 - (Date.now() % 60000); // 限流以整分鐘計，快換分鐘時等一下
+  if (at < 5000) await new Promise((r) => setTimeout(r, at + 200));
+  assert.deepEqual(await go(Array(7).fill('203.0.113.7')), [200, 200, 200, 200, 200, 429, 429]);
+  assert.deepEqual(await go(['203.0.113.8']), [200]);
+  assert.deepEqual(await go(['2001:db8:1:2::1', '2001:db8:1:2:aaaa::9', '2001:db8:1:2:b::', '2001:db8:1:2:c::1', '2001:db8:1:2:d::1', '2001:db8:1:2:e::1', '2001:db8:1:3::1']), [200, 200, 200, 200, 200, 429, 200]);
+});
+
+test('AC3、AC9：檢查服務或資料庫壞掉時回 503，紀錄只有代碼、沒有 Email', async () => {
+  await wipe();
+  s.turnstile('down');
+  assert.equal((await s.send('openwhy', 'notify', { email: 'secret-one@example.com' })).status, 503);
+  s.turnstile('secret');
+  assert.equal((await s.send('openwhy', 'notify', { email: 'secret-one@example.com' })).status, 503);
+  s.turnstile('ok');
+  await s.own.openwhy`alter table waitlist add constraint broken check (email <> 'secret-two@example.com')`;
+  assert.deepEqual(await s.send('openwhy', 'notify', { email: 'secret-two@example.com' }), { status: 503, error: 'down' });
+  await s.own.openwhy`alter table waitlist drop constraint broken`;
+  await new Promise((r) => setTimeout(r, 300));
+  assert.match(s.logs.openwhy, /turnstile-500/);
+  assert.match(s.logs.openwhy, /turnstile-setup/);
+  assert.match(s.logs.openwhy, /23514/);
+  assert.ok(!/@example\.com/i.test(s.logs.openwhy + s.logs.opensaid), '紀錄裡出現 Email');
+});
+
+test('AC8：一站的密鑰進不了另一站；網站的帳號讀不到名單', async () => {
+  const cross = new URL(s.sites.openwhy.web); cross.pathname = '/opensaid';
+  const a = postgres(cross.href, { max: 1 });
+  await assert.rejects(a`select 1`, (e) => e.code === '42501');
+  await a.end();
+  const wrong = new URL(s.sites.opensaid.web); wrong.password = new URL(s.sites.openwhy.web).password;
+  const b = postgres(wrong.href, { max: 1 });
+  await assert.rejects(b`select 1`, (e) => e.code === '28P01');
+  await b.end();
+  const web = postgres(s.sites.openwhy.web, { max: 1 });
+  for (const q of ['select * from waitlist', "insert into waitlist values ('x@example.com','price','2026-12-27')", 'delete from waitlist', 'drop table waitlist']) await assert.rejects(web.unsafe(q), (e) => e.code === '42501', q);
+  await web.end();
+});
+
+test('AC14：看人數與匯出；連錯站會擋、檔案不覆蓋、只有自己能讀', async () => {
+  await wipe();
+  await s.send('openwhy', 'notify', { email: 'a@example.com' });
+  await s.send('openwhy', 'notify', { email: 'b@example.com', place: 'price' });
+  const run = (args, site = 'openwhy') => promisify(execFile)('node', [fileURLToPath(new URL('../admin.mjs', import.meta.url)), ...args], { env: { ...process.env, NOTIFY_ADMIN_URL: s.sites[site].admin } }).then((r) => r.stdout, (e) => e.stderr);
+  assert.match(await run(['openwhy', 'count']), /openwhy：2 人/);
+  assert.match(await run(['opensaid', 'count']), /不是 opensaid 的/);
+  const file = path.join(s.tmp, 'list.csv');
+  assert.match(await run(['openwhy', 'export', file]), /匯出 2 筆/);
+  assert.match(await readFile(file, 'utf8'), /a@example\.com,practice,\d{4}-/);
+  assert.equal((await stat(file)).mode & 0o777, 0o600);
+  assert.match(await run(['openwhy', 'export', file]), /沒有覆蓋/);
+});

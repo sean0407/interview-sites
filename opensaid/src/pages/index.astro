@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Phrase from '../components/Phrase.astro';
+import Notify from '../../../notify/web/Notify.astro';
 import { hero, board, ask, trace, marks, talk, blind, wont, cost, plans, faq, site } from '../data/site';
 import { quote, money, detail } from '../data/cost';
 const first = quote(35);
@@ -94,6 +95,7 @@ const first = quote(35);
       </div>
     </div>
   </section>
+  <div class="blind__n"><Notify site={site} place="score" title="下一場面試，|想用這套方法評？" /></div>
 
   <section class="wont" aria-labelledby="wont-h">
     <h2 id="wont-h"><Phrase text={wont.title} /></h2>
@@ -110,6 +112,7 @@ const first = quote(35);
       <div class="cost__p">{plans.map((p) => { const k = first.packs.find((x) => x.count === p.count)?.qty ?? 0; return <p data-pack={p.count} class={k ? 'on' : ''}><b>{p.count} 場</b><span>NT${money(p.price)}</span><i data-js>{k ? `× ${k}` : ''}</i></p>; })}</div>
       <p class="cost__d" data-detail>{detail(first)}</p>
     </div>
+    <Notify site={site} place="cost" title="現在還不能買，|開放時寄信給你" />
   </section>
 
   <section class="faq" id="faq" aria-labelledby="faq-h">

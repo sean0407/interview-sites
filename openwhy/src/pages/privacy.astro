@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Privacy from '../../../notify/web/Privacy.astro';
+import { site } from '../data/site';
+---
+<Base title="個資說明" description="在 OpenWhy 登記開放通知時，我們收什麼、拿來做什麼、放多久，以及怎麼取消。">
+  <Privacy site={site} />
+</Base>

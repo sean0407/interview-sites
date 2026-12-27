@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Phrase from '../components/Phrase.astro';
+import Notify from '../../../notify/web/Notify.astro';
 import { hero, past, jobs, same, questions, practice, steps, promise, price, faq, site } from '../data/site';
 import { pillars } from '../data/check';
 const q = questions[0], job = jobs[0];
@@ -82,6 +83,7 @@ const q = questions[0], job = jobs[0];
       </div>
     </div>
     <p class="prac__note">{practice.note}</p>
+    <Notify site={site} place="practice" title="App 開放那天，|要告訴你嗎？" />
   </section>
 
   <section class="steps" id="steps" aria-labelledby="steps-h">
@@ -97,6 +99,7 @@ const q = questions[0], job = jobs[0];
   <section class="price" id="price" aria-labelledby="price-h">
     <div><h2 id="price-h"><Phrase text={price.title} /></h2><p>{price.text}</p><p>{price.note}</p></div>
     <p class="price__n"><span>NT$</span><b>{price.low}</b><span>到</span><b>{price.high}</b><span>{price.unit}</span></p>
+    <Notify site={site} place="price" title="現在還買不到，|開放時寄信給你" />
   </section>
 
   <section class="faq" id="faq" aria-labelledby="faq-h">

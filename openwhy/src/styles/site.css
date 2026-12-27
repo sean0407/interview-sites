@@ -243,7 +243,32 @@ main:focus { outline: none; }
 .mlist__end { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem 3rem; }
 .mlist__end p { font-weight: 900; font-size: var(--h2); line-height: 1.12; letter-spacing: -0.03em; }
 
+/* 開放時通知我、個資說明 */
+.ring { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 1.4rem clamp(2rem, 5vw, 5rem); align-items: start; padding: clamp(1.5rem, 3.4vw, 3.2rem); border-radius: 0.7rem; background: var(--sky); }
+.ring__h { font-size: clamp(1.7rem, 1.1rem + 2vw, 2.9rem); line-height: 1.2; }
+.ring label { display: block; font-size: 1em; font-weight: 900; }
+.ring__in { display: flex; gap: 0.8rem; margin-top: 0.5rem; }
+.ring__in input { flex: 1; min-width: 0; width: 100%; min-height: 3.5rem; padding: 0.6rem 1rem; font-size: max(1rem, 1em); border: 0; border-radius: 0.7rem; background: #fff; box-shadow: inset 0 0 0 2px #6f84a8; }
+.ring__in input[aria-invalid] { box-shadow: inset 0 0 0 3px var(--coral-ink); }
+.ring .btn { flex: none; justify-content: center; }
+.ring .btn[aria-disabled] { cursor: progress; }
+.ring__m { font-weight: 900; }
+.ring__m:not(:empty) { margin-top: 0.8rem; }
+.ring__m:focus { outline: none; }
+.is-done .ring__m { font-size: 1.35em; line-height: 1.45; margin-top: 0; }
+.ring__m.is-bad { color: #a02a14; }
+.ring__w { margin-top: 0.9rem; font-size: 0.95rem; line-height: 1.7;  }
+.mhead--priv h1 { font-size: clamp(3rem, 1.2rem + 6.6vw, 7.5rem); }
+.mhead--priv .ph { white-space: nowrap; }
+.priv__l article { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 0.3rem clamp(2rem, 5vw, 5rem); padding: clamp(1.1rem, 2vw, 1.9rem) 0; border-bottom: 3px solid var(--sky); }
+.priv__l h2 { font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.8rem); line-height: 1.4; letter-spacing: 0; }
+.priv__l p { max-width: 42rem; }
+.priv .ring { margin-top: clamp(2.5rem, 5vw, 5rem); }
+.prac .ring { margin-top: clamp(2.5rem, 5vw, 5rem); }
+.price .ring { grid-column: 1 / -1; background: #fff; margin-top: 1.5rem; }
+.priv { background: #fff; padding: clamp(3rem, 6vw, 6rem) var(--g); }
 @media (max-width: 900px) {
+  .ring, .priv__l article { grid-template-columns: minmax(0, 1fr); }
   .faq > h2 { position: static; }
   .links { display: none; }
   .menu { display: block; }
@@ -261,6 +286,9 @@ main:focus { outline: none; }
   .mhow p { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
+  .ring { margin-inline: calc(var(--g) * -0.4); }
+  .ring__in { flex-direction: column; }
+  .ring__in input { flex: none; }
   .top { gap: 0.7rem; }
   .top .btn--s { padding-inline: 0.8rem; }
   .mark { font-size: 1.4rem; }

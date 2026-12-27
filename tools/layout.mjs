@@ -1,15 +1,17 @@
-// 手機寬度檢查：每一頁在 320、375，正常內容、塞長內容、按過各個按鈕之後各一次。
+// 手機寬度檢查（含通知表單的錯誤訊息與很長的 Email）：每一頁在 320、375，正常內容、塞長內容、按過各個按鈕之後各一次。
 // 看四件事：沒有東西超出右邊、頂端看得到第一個內容、沒有文字被擠成直排、點得到的東西夠大。
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(new URL('../openwhy/package.json', import.meta.url))('playwright');
-const pages = [4401, 4402].flatMap((p) => ['', 'method/', 'nope'].map((x) => `http://127.0.0.1:${p}/${x}`));
+const pages = [4401, 4402].flatMap((p) => ['', 'method/', 'privacy/', 'nope'].map((x) => `http://127.0.0.1:${p}/${x}`));
 const browser = await chromium.launch({ args: ['--use-angle=metal'] });
 let bad = 0;
 await Promise.all(pages.flatMap((url) => [320, 375].flatMap((width) => [[0, 0], [1, 0], [0, 1]].map(async ([long, acted]) => {
   const page = await browser.newPage({ viewport: { width, height: 700 } });
+  await page.route('https://challenges.cloudflare.com/**', (r) => r.abort());
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url); await page.waitForTimeout(900);
   if (acted) for (const s of ['[data-job=care]', '[data-q=weak]', '[data-knob]', '[data-sample]', '[data-need=plan]', '[data-next]', '[data-score=team]']) if (await page.locator(s).count()) await page.click(s);
+  if (acted) for (const f of await page.locator('[data-notify]').all()) { await f.locator('input').fill(`${'long'.repeat(15)}@${'example'.repeat(12)}`); await f.locator('button').click(); }
   if (acted) await page.waitForTimeout(1500);
   const r = await page.evaluate((stuff) => {
     if (stuff) document.querySelectorAll('main p:not([class*=__n]), main h3, main li, main dd, main td').forEach((e) => { if (!e.children.length && e.textContent.trim()) e.textContent += '這是一段很長很長的測試文字ABCDEFGHIJKLMN'.repeat(2); });

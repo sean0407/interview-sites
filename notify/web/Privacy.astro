@@ -1,0 +1,38 @@
+---
+import { NOTICE, holder, contact } from './notice.js';
+const { site } = Astro.props;
+const rows = [
+  ['誰收的', `${holder(site)}。有問題寫信到 ${contact(site)}。`],
+  ['收什麼', '你填的 Email。另外記下登記時間、你在哪個位置登記，以及看到的是哪一版說明。不收姓名、電話、公司或履歷。（個人資料類別：C001 辨識個人者）'],
+  ['拿來做什麼', `${site.name} 開放時，寄一封 Email 告訴你。不寄電子報，不轉賣，也不給別的公司拿去做行銷。（特定目的：040 行銷）`],
+  ['放多久', '通知寄出後 30 天刪除。一直沒開放的話，從你登記那天算起，滿 12 個月就刪除。系統每天自動檢查。'],
+  ['放在哪裡，誰會經手', '名單存在新加坡的資料庫，由 Neon 代管。網站由 Cloudflare 代管，它在世界各地都有機房，你送出的資料可能經過其他國家。能看名單的只有我們。'],
+  ['擋機器人的檢查', '點進 Email 欄位時，會載入 Cloudflare 的 Turnstile。它會用到你的 IP 位址和瀏覽器資訊，判斷送出的是不是真人。名單裡不存 IP。'],
+  ['你可以要求什麼', '查詢或看自己的資料、要一份複本、更正、停止使用、刪除。刪除可以直接在下面做，其他的寫信給我們。這些都不收費。'],
+  ['不填會怎樣', '不會怎樣。網站照常可以用，只是開放時不會收到通知。'],
+  ['萬一出事', '如果名單外洩，我們會寫信告訴你發生了什麼、可以怎麼做。'],
+];
+---
+<header class="mhead mhead--priv">
+  <h1><span class="ph">你的 Email，</span><span class="ph">我們怎麼用</span></h1>
+  <p>只講「開放時通知我」這一件事。這一版從 {NOTICE.replaceAll('-', '/')} 開始用。</p>
+</header>
+<section class="priv" aria-label="個資說明">
+  <div class="priv__l">{rows.map(([t, d]) => <article><h2>{t}</h2><p>{d}</p></article>)}</div>
+  <div class="ring" id="forget">
+    <h2 class="ring__h"><span class="ph">不想收了，</span><span class="ph">在這裡取消</span></h2>
+    <form class="ring__f" data-notify="forget" data-js novalidate method="post" action="/api/forget">
+      <div data-fields>
+        <label for="n-forget">登記時填的 Email</label>
+        <div class="ring__in">
+          <input id="n-forget" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" required aria-describedby="n-forget-m n-forget-w" />
+          <button type="submit" class="btn" disabled><span>刪除我的登記</span></button>
+        </div>
+        <div class="ring__check" data-check></div>
+      </div>
+      <p class="ring__m" id="n-forget-m" data-msg role="status" tabindex="-1"></p>
+      <p class="ring__w" id="n-forget-w">馬上刪除，不用說原因。</p>
+    </form>
+    <noscript><p>這裡需要開啟 JavaScript。不方便的話，寫信到 {contact(site)}，我們替你刪。</p></noscript>
+  </div>
+</section>
