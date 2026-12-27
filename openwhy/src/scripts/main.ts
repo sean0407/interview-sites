@@ -87,7 +87,7 @@ if (field) {
       $('[data-state]', li)!.textContent = r[p.id] ? '，有了' : '，還沒有';
     });
     $('[data-count]')!.textContent = String(up.length);
-    const say = up.length === 4 ? '四塊都正了，他聽得懂。唸出聲音一次，超過一分鐘就再剪短。' : pillars.find((p) => !r[p.id])!.miss;
+    const say = up.length === 4 ? '四樣都說到了。唸出聲音一次，超過一分鐘就再剪短。' : pillars.find((p) => !r[p.id])!.miss;
     $('[data-done]')!.hidden = up.length < 4;
     if (tip.textContent !== say) tip.textContent = say; // 沒變就不寫，報讀才不會一直重念
   };
