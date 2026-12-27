@@ -193,6 +193,9 @@ test('測試網站：真的 Email 不離開瀏覽器；成品和正式版不會�
   const ready = (...a) => run('node', [at('../ready.mjs'), 'openwhy', ...a]).then(() => 'ok', (e) => e.stderr);
   assert.equal(await ready('test', out), 'ok');
   assert.match(await ready('live', out), /這是測試版的成品/);
+  const live = path.join(s.tmp, 'dist-live');
+  await run('npx', ['astro', 'build', '--outDir', live], { cwd: at('../../openwhy'), env: { ...process.env, PUBLIC_TEST: '', PUBLIC_TURNSTILE_KEY: '0x4LIVE' } });
+  assert.doesNotMatch(await ready('live', live), /測試版的成品|測試金鑰/, '正式版不能被誤認成測試版');
   const { p, done } = await visit('openwhy'), sent = [];
   await p.route(`${s.sites.openwhy.url}/**`, async (r) => {
     const { pathname } = new URL(r.request().url());

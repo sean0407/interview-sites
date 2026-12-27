@@ -182,13 +182,24 @@ test('限流：停 13 秒再送也不會重新計算（計數器閒置會被回�
 test('限流：一分鐘過後就放行，被擋的不會讓等待變長，清掉後什麼都不留', async (t) => {
   const { Limiter } = await import('../src/worker.js');
   t.mock.timers.enable({ apis: ['Date'], now: 1e12 });
-  const m = new Map(), l = new Limiter({ storage: { get: async (k) => m.get(k), put: async (k, v) => { m.set(k, v); }, setAlarm: async () => {}, deleteAll: async () => m.clear() } });
+  const alarms = [], m = new Map(), l = new Limiter({ storage: { get: async (k) => m.get(k), put: async (k, v) => { m.set(k, v); }, setAlarm: async (at) => { alarms.push(at - 1e12); }, deleteAll: async () => m.clear() } });
   const go = async () => (await l.fetch(new Request('https://limiter/?max=5'))).status, seen = [];
   for (let i = 0; i < 7; i++) seen.push(await go());
   assert.deepEqual(seen, [204, 204, 204, 204, 204, 429, 429]);
   t.mock.timers.tick(59000); assert.equal(await go(), 429);
   t.mock.timers.tick(1001); assert.equal(await go(), 204);
+  assert.deepEqual(alarms, [61000, 61000, 61000, 61000, 61000, 121001], '放行才排清除時間，被擋的不會延後');
   await l.alarm(); assert.equal(m.size, 0);
+});
+
+test('連線：不是本機就一定加密並驗證憑證，不管網址怎麼寫', async () => {
+  const { connect } = await import('../src/worker.js');
+  for (const q of ['', '?sslmode=require&channel_binding=require', '?sslmode=prefer', '?sslmode=disable']) {
+    const o = connect(`postgres://u:p@ep-x-pooler.ap-southeast-1.aws.neon.tech/db${q}`).options;
+    assert.equal(o.ssl, 'verify-full', q);
+    assert.notEqual(o.channel_binding, 'require', q);
+  }
+  assert.equal(connect('postgres://u:p@127.0.0.1:5432/db').options.ssl, false);
 });
 
 test('設定：不留請求紀錄（裡面有 IP）；部署前會重建並檢查', async () => {

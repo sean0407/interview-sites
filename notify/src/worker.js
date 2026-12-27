@@ -8,11 +8,19 @@ const MAX = 4096;
 const reply = (status, error) => Response.json(error ? { error } : { ok: true }, { status, headers: { 'cache-control': 'no-store' } });
 const note = (what, e) => console.error(`notify ${what}`, String(e?.code ?? e?.name ?? 'unknown').slice(0, 40));
 
-async function db(env, run) {
-  // Neon 給的網址帶 channel_binding=require，Workers 拿不到憑證內容、做不到，會連不上。連線本身仍是加密並驗證憑證。
-  const url = new URL(env.DATABASE_URL);
+/**
+ * Neon 給的網址帶 channel_binding=require，Workers 拿不到憑證內容、做不到，會連不上，所以拿掉。
+ * 除了本機測試，一律加密並驗證憑證，不靠網址裡有沒有寫 sslmode。
+ */
+export function connect(href) {
+  const url = new URL(href);
   url.searchParams.delete('channel_binding');
-  const sql = postgres(url.href, { max: 1, prepare: false, fetch_types: false, connect_timeout: 8, onnotice: () => {} });
+  url.searchParams.delete('sslmode');
+  return postgres(url.href, { ssl: ['127.0.0.1', 'localhost'].includes(url.hostname) ? false : 'verify-full', max: 1, prepare: false, fetch_types: false, connect_timeout: 8, onnotice: () => {} });
+}
+
+async function db(env, run) {
+  const sql = connect(env.DATABASE_URL);
   try { return await run(sql); } finally { await sql.end({ timeout: 1 }).catch(() => {}); }
 }
 
