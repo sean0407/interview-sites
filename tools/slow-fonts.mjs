@@ -2,7 +2,7 @@
 // 起因：「原話」首屏的連線動畫曾在字型載入前讀到空的線而報錯。
 // 用法：node tools/slow-fonts.mjs <url> [url…]
 import { createRequire } from 'node:module';
-const { chromium } = createRequire(new URL('../youdi/package.json', import.meta.url))('playwright');
+const { chromium } = createRequire(new URL('../openwhy/package.json', import.meta.url))('playwright');
 const browser = await chromium.launch();
 let bad = 0;
 await Promise.all(process.argv.slice(2).map(async (url) => {

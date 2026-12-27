@@ -1,5 +1,5 @@
 #!/bin/bash
-# 評分取證：bash tools/jury.sh <youdi|yuanhua> <埠> <第幾輪>。結果在該網站的 .jury/r<輪>/。
+# 評分取證：bash tools/jury.sh <openwhy|opensaid> <埠> <第幾輪>。結果在該網站的 .jury/r<輪>/。
 cd "$(dirname "$0")/../$1" || exit 1
 out="$PWD/.jury/r$3"
 mkdir -p "$out"

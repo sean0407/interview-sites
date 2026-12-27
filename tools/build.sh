@@ -1,6 +1,6 @@
 #!/bin/bash
 # 測試並建置兩個網站；分享圖用建好的頁面拍，所以會再建一次。兩個網站同時跑。
-# 需要先開好：youdi 在 4401、yuanhua 在 4402（見 README）。
+# 需要先開好：openwhy 在 4401、opensaid 在 4402（見 README）。
 cd "$(dirname "$0")/.." || exit 1
 one() {
   cd "$1" || exit 1
@@ -11,6 +11,6 @@ one() {
   npm run build >".build.log" 2>&1 || { cat .build.log; exit 1; }
   echo "$1 建置完成"
 }
-one youdi 4401 & a=$!
-one yuanhua 4402 & b=$!
+one openwhy 4401 & a=$!
+one opensaid 4402 & b=$!
 wait $a && wait $b

@@ -3,7 +3,7 @@
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-const { chromium, webkit } = createRequire(path.resolve(import.meta.dirname, '../youdi/package.json'))('playwright');
+const { chromium, webkit } = createRequire(path.resolve(import.meta.dirname, '../openwhy/package.json'))('playwright');
 const [url, out, widths = '320,375', engine = 'chromium'] = process.argv.slice(2);
 const steps = process.env.ACT ? (await import(path.resolve(process.env.ACT))).default : null;
 await mkdir(out, { recursive: true });

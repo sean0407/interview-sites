@@ -1,12 +1,12 @@
 # 兩個官網（本機，尚未部署）
 
-- `youdi/`：應徵者版（暫名「有底」），本機 http://127.0.0.1:4401/
-- `yuanhua/`：企業面試官版（暫名「原話」），本機 http://127.0.0.1:4402/
+- `openwhy/`：應徵者版「問底 OpenWhy」，本機 http://127.0.0.1:4401/
+- `opensaid/`：企業面試官版「原話 OpenSaid」，本機 http://127.0.0.1:4402/
 
-兩個網站各自獨立，不共用程式、資料或追蹤。名稱、價格、網址在各自的 `src/data/site.ts`；設計說明在各自的 `DESIGN.md`。改名時還要改頁首標誌、分享圖，以及用到名字的句子（例如有底的頁尾大字「心裡有底」）。
+兩個網站各自獨立，不共用程式、資料或追蹤。名稱、價格、網址在各自的 `src/data/site.ts`；設計說明在各自的 `DESIGN.md`。改名時還要改頁首標誌、分享圖，以及用到名字的句子（例如問底的頁尾大字「問到底」）。
 
 ```bash
-cd youdi && npm install && npm run build && npm run serve
+cd openwhy && npm install && npm run build && npm run serve
 ```
 
 ## 檢查（兩個網站都開著時）
@@ -21,7 +21,7 @@ cd youdi && npm install && npm run build && npm run serve
 
 ## 上線前
 
-1. 決定名稱、查商標、買網域，更新 `src/data/site.ts` 的 `url`（canonical、分享圖、sitemap 都用它）。
+1. 買網域（openwhy.ai、opensaid.ai 還沒買；商標初查結果在 openiv 專案的規格裡），再確認 `src/data/site.ts` 的 `url`（canonical、分享圖、sitemap 都用它）。
 2. 確認價格、「還不能下載／尚未開放註冊」等狀態文字仍然正確。
 3. 第一次對外公開要先經 Sean 同意。
 

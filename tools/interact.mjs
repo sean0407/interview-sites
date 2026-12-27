@@ -1,7 +1,7 @@
 // 兩站的互動：正常、減少動態、沒有 JavaScript。用法：node tools/interact.mjs
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
-const { chromium } = createRequire(new URL('../youdi/package.json', import.meta.url))('playwright');
+const { chromium } = createRequire(new URL('../openwhy/package.json', import.meta.url))('playwright');
 const Y = 'http://127.0.0.1:4401/', H = 'http://127.0.0.1:4402/';
 const browser = await chromium.launch();
 const run = async (name, url, opts, fn) => {
@@ -29,14 +29,14 @@ const blind = async (p) => {
   assert.ok((await text(p, '[data-sum]')).includes('差 2 分'), '交出後改分要重算');
 };
 const ok = await Promise.all([
-  run('有底：連按五次上鍵就拉到底', Y, {}, async (p) => {
+  run('問底：連按五次上鍵就拉到底', Y, {}, async (p) => {
     await p.focus('[data-handle]');
     await p.waitForTimeout(1500);
     for (let i = 0; i < 5; i++) await p.keyboard.press('ArrowUp');
     await p.waitForTimeout(700);
     assert.equal(await p.getAttribute('[data-handle]', 'aria-valuenow'), '100');
   }),
-  run('有底：用滑鼠拖地面，換題會放回去', Y, {}, async (p) => {
+  run('問底：用滑鼠拖地面，換題會放回去', Y, {}, async (p) => {
     const h = p.locator('[data-handle]');
     await h.scrollIntoViewIfNeeded(); await p.waitForTimeout(1500);
     const b = await h.boundingBox();
@@ -48,7 +48,7 @@ const ok = await Promise.all([
     assert.equal(await h.getAttribute('aria-valuenow'), '0');
     assert.ok((await text(p, '[data-ask]')).includes('薪水'));
   }),
-  run('有底：柱子數跟文字走，文字不送出', Y, {}, async (p) => {
+  run('問底：柱子數跟文字走，文字不送出', Y, {}, async (p) => {
     const sent = []; p.on('request', (r) => sent.push(r.url()));
     assert.equal(await text(p, '[data-count]'), '2');
     await p.click('[data-sample]'); assert.equal(await text(p, '[data-count]'), '4');
@@ -56,11 +56,11 @@ const ok = await Promise.all([
     await p.fill('#answer', '我只花一天就把退貨單整理完'); assert.equal(await text(p, '[data-count]'), '2');
     assert.deepEqual(sent, []);
   }),
-  run('有底：減少動態時內容全部看得到', Y, { reducedMotion: 'reduce' }, async (p) => {
+  run('問底：減少動態時內容全部看得到', Y, { reducedMotion: 'reduce' }, async (p) => {
     assert.ok(await p.locator('[data-say]').isVisible()); assert.ok(!(await p.locator('[data-handle]').isVisible()));
     await p.click('[data-q=weak]'); assert.ok((await text(p, '[data-real]')).includes('出錯'));
   }),
-  run('有底：沒有 JS 時不留沒反應的按鈕', Y, { javaScriptEnabled: false }, async (p) => {
+  run('問底：沒有 JS 時不留沒反應的按鈕', Y, { javaScriptEnabled: false }, async (p) => {
     assert.ok(await p.locator('[data-say]').isVisible());
     for (const s of ['.dig__tabs', '.prac__act', '.scene']) assert.ok(!(await p.locator(s).isVisible()), s);
   }),

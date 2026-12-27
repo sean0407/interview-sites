@@ -1,0 +1,68 @@
+---
+import { site, nav } from '../data/site';
+import Phrase from '../components/Phrase.astro';
+import '../styles/site.css';
+interface Props { title?: string; description?: string; noindex?: boolean; ask?: string; reply?: string }
+const { title, description = site.description, noindex, ask = '「我們當初|為什麼選這個人？」', reply = '翻開紀錄，|那句話還在。' } = Astro.props;
+const full = title ? `${title}｜${site.full}` : `${site.full}｜${site.role}`;
+const url = new URL(Astro.url.pathname, site.url).href;
+const og = new URL('/og.png', site.url).href;
+const here = Astro.url.pathname;
+const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.full, alternateName: [site.name, site.en], url: site.url, description: site.description, inLanguage: 'zh-Hant-TW' };
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={url} />
+    <meta name="theme-color" content="#E9EEEB" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/serif-900.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.full} />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={full} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og} />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    <noscript><style>[data-js] { display: none !important; }</style></noscript>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到主要內容</a>
+    <header class="top">
+      <a class="mark" href="/" aria-label={`${site.full} 首頁`}><span>「{site.name}」</span><b lang="en">{site.en}</b></a>
+      <nav class="links" aria-label="主要">
+        {nav.map((n) => <a class="pen" href={n.href} aria-current={here === n.href ? 'page' : undefined}>{n.label}</a>)}
+      </nav>
+      <details class="menu">
+        <summary>選單</summary>
+        <nav aria-label="手機選單">{nav.map((n) => <a href={n.href} aria-current={here === n.href ? 'page' : undefined}>{n.label}</a>)}</nav>
+      </details>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="foot">
+      <p class="foot__q"><Phrase text={ask} /></p>
+      <p class="foot__a"><mark data-mark><Phrase text={reply} /></mark></p>
+      <div class="foot__row">
+        <p>{site.full}，{site.role}。<br />{site.status}。</p>
+        <nav aria-label="頁尾">{nav.map((n) => <a class="pen" href={n.href}>{n.label}</a>)}<a class="pen" href="/#faq">常見問題</a></nav>
+        <p>字型：思源宋體、思源黑體（Noto Serif TC、Noto Sans TC），SIL OFL 授權。</p>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

@@ -2,7 +2,7 @@
 // 用法：node tools/head.mjs <url> <截圖資料夾>
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
-const { chromium, webkit } = createRequire(new URL('../youdi/package.json', import.meta.url))('playwright');
+const { chromium, webkit } = createRequire(new URL('../openwhy/package.json', import.meta.url))('playwright');
 const [url, out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 let bad = 0;
