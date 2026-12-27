@@ -9,7 +9,10 @@ const reply = (status, error) => Response.json(error ? { error } : { ok: true },
 const note = (what, e) => console.error(`notify ${what}`, String(e?.code ?? e?.name ?? 'unknown').slice(0, 40));
 
 async function db(env, run) {
-  const sql = postgres(env.DATABASE_URL, { max: 1, prepare: false, fetch_types: false, connect_timeout: 8, onnotice: () => {} });
+  // Neon 給的網址帶 channel_binding=require，Workers 拿不到憑證內容、做不到，會連不上。連線本身仍是加密並驗證憑證。
+  const url = new URL(env.DATABASE_URL);
+  url.searchParams.delete('channel_binding');
+  const sql = postgres(url.href, { max: 1, prepare: false, fetch_types: false, connect_timeout: 8, onnotice: () => {} });
   try { return await run(sql); } finally { await sql.end({ timeout: 1 }).catch(() => {}); }
 }
 

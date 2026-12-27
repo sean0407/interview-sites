@@ -45,7 +45,8 @@ export async function start({ ports = [4401, 4402], verify, limit = 5 } = {}) {
     }
     await Promise.all(SITES.map(async (s, i) => {
       const vars = path.join(tmp, `${s}.vars`), conf = path.join(tmp, `${s}.jsonc`);
-      await writeFile(vars, `DATABASE_URL=${sites[s].web}\nTURNSTILE_SECRET=1x0000000000000000000000000000000AA\nPER_MINUTE=${limit}\n${verify ? `TURNSTILE_URL=${verify}\n` : ''}`, { mode: 0o600 });
+      await writeFile(vars, `DATABASE_URL=${sites[s].web}?channel_binding=require\nTURNSTILE_SECRET=1x0000000000000000000000000000000AA\nPER_MINUTE=${limit}\n${verify ? `TURNSTILE_URL=${verify}\n` : ''}`, { mode: 0o600 });
+      // Neon 給的網址都帶 channel_binding=require，本機也帶上，才測得到 Workers 連不連得上
       // 用同一份正式設定，只把路徑改成絕對路徑
       await writeFile(conf, (await readFile(path.join(here, `wrangler.${s}.jsonc`), 'utf8')).replace('"src/', `"${here}/src/`).replace(/"build": .*\n/, '').replace('"../', `"${path.dirname(here)}/`));
       const kid = spawn(path.join(here, 'node_modules/.bin/wrangler'), ['dev', '-c', conf, '--ip', '127.0.0.1', '--port', String(ports[i]), '--inspector-port', String(await free()), '--env-file', vars, '--persist-to', path.join(tmp, s), '--test-scheduled', '--show-interactive-dev-session=false'], { cwd: here, env: { ...process.env, WRANGLER_SEND_METRICS: 'false', WRANGLER_LOG_PATH: path.join(tmp, 'log'), CI: '1' } });
