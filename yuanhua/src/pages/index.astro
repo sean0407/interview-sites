@@ -9,7 +9,7 @@ const first = quote(35);
   <section class="hero" data-trace>
     <div class="hero__say">
       <h1><Phrase text={hero.title} /></h1>
-      <p>{hero.text}</p>
+      <p><Phrase text={hero.text} /></p>
       <div class="hero__act"><a class="btn" href="#score"><span>{hero.cta}</span></a><small>{site.status}</small></div>
     </div>
     <div class="desk">
@@ -27,7 +27,7 @@ const first = quote(35);
       <div class="talk">
         {talk.map((l) => (
           <p class:list={['ln', { 'ln--a': l.who === '應徵者' }]}><b>{l.who}</b><span>{l.say.map((s) => s.m
-            ? <mark class:list={[marks.find((m) => m.id === s.m)!.tone, { on: s.m === marks[0].id }]} data-quote={s.m}>{s.t}</mark>
+            ? <mark class:list={[marks.find((m) => m.id === s.m)!.tone, { on: s.m === marks[0].id }]} data-quote={s.m}><Phrase text={s.t} /></mark>
             : s.t)}</span></p>
         ))}
         <p class="talk__none" data-none hidden>找不到依據，所以寫「證據不足」，不給低分。</p>
@@ -43,7 +43,7 @@ const first = quote(35);
     </div>
     <div class="blind__r">
       <p class="blind__ask">{blind.ask}</p>
-      <blockquote>「{blind.answer.map((s) => s.m ? <mark class={s.m}>{s.t}</mark> : s.t)}」</blockquote>
+      <blockquote role="radiogroup" aria-label="你的依據是哪一句">「{blind.answer.map((s, i) => <label class={`why ${s.m ?? ''}`}><input class="sr" type="radio" name="why" value={i} /><mark>{s.t}</mark></label>)}」</blockquote>
       <fieldset>
         <legend>{blind.item}</legend>
         <div class="scale">
@@ -52,12 +52,12 @@ const first = quote(35);
       </fieldset>
       <div class="rule" data-rule>
         <div class="rule__go" data-js>
-          <p class="rule__sum" data-sum role="status">先選一個分數，再交出去。</p>
-          <button type="button" class="btn btn--mint" data-hand disabled><span>交出我的分數</span></button>
+          <p class="rule__sum" data-sum role="status">選一個分數，再點出依據的那一句。</p>
+          <button type="button" class="btn btn--mint" data-hand aria-disabled="true"><span>交出我的分數</span></button>
         </div>
         <noscript><p class="rule__sum">這段示範要開啟 JavaScript 才能操作。</p></noscript>
         <ol>
-          {blind.others.map((o, n) => <li class={`k${n}`}><b>{o.name}</b><span class="rule__v" data-hide role="img" aria-label="分數還看不到"></span><p data-hide role="img" aria-label="理由還看不到"></p></li>)}
+          {blind.others.map((o, n) => <li class={`k${n}`}><b>{o.name}</b><span class="rule__v" data-hide role="img" aria-label="分數還看不到"></span><p data-hide role="img" aria-label="理由還看不到">交出後打開</p></li>)}
         </ol>
       </div>
     </div>
@@ -74,20 +74,19 @@ const first = quote(35);
   </section>
 
   <section class="cost" id="cost" aria-labelledby="cost-h">
-    <div class="cost__h"><h2 id="cost-h"><Phrase text={cost.title} /></h2><p>{cost.text}</p></div>
+    <div class="cost__h"><h2 id="cost-h"><Phrase text={cost.title} /></h2><p>{cost.text}</p><p class="cost__n">{cost.note}</p></div>
     <div class="cost__c">
       <label for="n" data-js>這一季打算面試幾場</label>
       <noscript><p><b>例如一季面試 35 場</b></p></noscript>
       <div class="cost__in" data-js><input id="n" type="range" min="1" max="200" value="35" data-n /><output for="n" data-out>35 場</output></div>
       <p class="cost__sum"><small>NT$</small><b data-total>{money(first.total)}</b></p>
+      <div class="cost__p">{plans.map((p) => { const k = first.packs.find((x) => x.count === p.count)?.qty ?? 0; return <p data-pack={p.count} class={k ? 'on' : ''}><b>{p.count} 場</b><span>NT${money(p.price)}</span><i data-js>{k ? `× ${k}` : ''}</i></p>; })}</div>
       <p class="cost__d" data-detail>{detail(first)}</p>
     </div>
-    <div class="cost__p">{plans.map((p) => <p><b>{p.count} 場</b><span>NT${money(p.price)}</span></p>)}</div>
-    <p class="cost__n">{cost.note}</p>
   </section>
 
   <section class="faq" id="faq" aria-labelledby="faq-h">
-    <h2 id="faq-h">會被問到的事</h2>
+    <h2 id="faq-h">常見問題</h2>
     <div>{faq.map((f, i) => <details open={i === 0}><summary><span>{f.q}</span></summary><p>{f.a}</p></details>)}</div>
   </section>
 </Base>

@@ -48,7 +48,7 @@ if (trace) {
     $$('[data-score]', trace).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.score === id)));
     $$('[data-quote]', trace).forEach((q) => q.classList.toggle('on', q.dataset.quote === id));
     none.hidden = m.score !== null;
-    const said = talk.flatMap((l) => l.say).find((x) => x.m === id)?.t;
+    const said = talk.flatMap((l) => l.say).find((x) => x.m === id)?.t.replace('|', '');
     const sr = Object.assign(document.createElement('span'), { className: 'sr', textContent: said ? `依據是應徵者說的：「${said}」` : '沒有對應的原話。' });
     note.replaceChildren(m.note, sr);
     route();
@@ -74,13 +74,21 @@ if (box) {
   const rows = $$('.rule li', box), sum = $('[data-sum]', box)!;
   const hand = $<HTMLButtonElement>('[data-hand]', box)!;
   let open = false, mine = 0;
+  const why = $$<HTMLInputElement>('input[name=why]', box);
+  const cited = () => why.some((w) => w.checked);
+  const step = () => {
+    hand.setAttribute('aria-disabled', String(!(mine && cited())));
+    sum.textContent = !mine ? '還沒給分。選一個分數，再交出去。'
+      : !cited() ? `你給 ${mine} 分。依據是哪一句？點上面那段話。`
+      : `你給 ${mine} 分，依據也標好了，可以交了。`;
+  };
+  why.forEach((w) => { w.checked = false; w.addEventListener('change', () => { if (!open) step(); }); });
   $$<HTMLInputElement>('input[name=score]', box).forEach((r) => {
     r.checked = false;
     r.addEventListener('change', () => {
       mine = +r.value;
-      hand.disabled = false;
       if (open) compare();
-      else sum.textContent = `你選了 ${mine} 分。交出去之前都可以改。`;
+      else step();
     });
   });
   const compare = () => {
@@ -88,9 +96,17 @@ if (box) {
       const gap = Math.max(...all) - Math.min(...all);
       sum.textContent = gap >= 3
         ? `最高和最低差 ${gap} 分。先不平均，回去看各自引用的是哪一句。`
-        : `最高和最低差 ${gap} 分。正式版還要寫下理由，改過的分數也會留著。`;
+        : `最高和最低差 ${gap} 分。正式版裡，改過的分數也會留著。`;
   };
   hand.addEventListener('click', () => {
+      if (!mine || !cited()) {
+        step();
+        const miss = $(mine ? 'blockquote' : '.scale', box)!;
+        if (!calm) gsap.fromTo(miss, { x: -10 }, { x: 0, duration: 0.5, ease: 'elastic.out(1.2, 0.35)' });
+        $<HTMLInputElement>('input', miss)!.focus({ preventScroll: true });
+        miss.scrollIntoView({ block: 'nearest' });
+        return;
+      }
       open = true;
       compare();
       $<HTMLInputElement>('input[name=score]:checked', box)!.focus({ preventScroll: true });
@@ -118,6 +134,11 @@ if (n) {
     $('[data-out]')!.textContent = `${n.value} 場`;
     n.setAttribute('aria-valuetext', `${n.value} 場，NT$${money(q.total)}`);
     $('[data-detail]')!.textContent = detail(q);
+    $$('[data-pack]').forEach((p) => {
+      const k = q.packs.find((x) => x.count === +p.dataset.pack!)?.qty ?? 0;
+      p.classList.toggle('on', k > 0);
+      $('i', p)!.textContent = k ? `× ${k}` : '';
+    });
     gsap.to(shown, { v: q.total, duration: calm || jump ? 0 : 0.4, ease: 'power2.out', overwrite: true, onUpdate: () => { total.textContent = money(Math.round(shown.v)); } });
   };
   n.addEventListener('input', () => render());

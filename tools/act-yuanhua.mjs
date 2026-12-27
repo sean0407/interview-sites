@@ -2,6 +2,7 @@
 export default async (page) => {
   await page.click('[data-score="team"]');
   await page.check('input[name=score][value="2"]', { force: true });
+  await page.locator('.why').nth(0).click();
   await page.click('[data-hand]');
   await page.fill('#n', '83');
   await page.waitForTimeout(1200);

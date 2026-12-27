@@ -24,7 +24,7 @@ const q = questions[0];
 
   <section class="dig" id="dig" aria-labelledby="dig-h">
     <div class="dig__bar">
-      <h2 id="dig-h"><Phrase text="掀開題目，|看他在擔心什麼" /></h2>
+      <h2 id="dig-h"><Phrase text="底下那一題，|才是他想問的" /></h2>
       <div class="dig__tabs" data-js role="group" aria-label="選一個面試問題">
         {questions.map((x, i) => <button type="button" data-q={x.id} aria-pressed={i === 0 ? 'true' : 'false'}>{x.tab}</button>)}
       </div>
@@ -36,7 +36,7 @@ const q = questions[0];
       </div>
       <div class="dig__sheet" data-sheet>
         <Ground />
-        <div class="dig__handle" data-handle tabindex="0" role="slider" aria-orientation="vertical" aria-label="地面高度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="看得到底下的問題"><i></i><b>往上拉</b></div>
+        <div class="dig__handle" data-handle tabindex="0" role="slider" aria-orientation="vertical" aria-label="地面高度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="看得到底下的問題"><i></i><b>看怎麼答</b></div>
         <div class="dig__in" aria-live="polite">
           <p class="who">他想知道的是</p>
           <p class="dig__q dig__q--real" data-real><Phrase text={q.real} /></p>

@@ -69,7 +69,7 @@ if (dig) {
     const v = Math.round(s.p * 100);
     handle.setAttribute('aria-valuenow', String(v));
     handle.setAttribute('aria-valuetext', v > 60 ? '題目被蓋住，看得到該怎麼回答' : '看得到底下的問題');
-    $('b', handle)!.textContent = v > 60 ? '放下去' : '往上拉';
+    $('b', handle)!.textContent = v > 60 ? '放下去' : '看怎麼答';
   };
   const go = (p: number, duration = 0.9) =>
     gsap.to(s, { p: (goal = gsap.utils.clamp(0, 1, p)), duration: calm ? 0 : duration, ease: 'power3.out', overwrite: true, onUpdate: draw });

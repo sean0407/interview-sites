@@ -14,7 +14,7 @@ const how = [
   <header class="mhead">
     <h1><Phrase text="先聽懂，|再開口" /></h1>
     <p>要答到重點，得先弄懂對方為什麼問。這一頁把我們拆題的方法攤開來，沒有 App 也能照著做。</p>
-    <Ground />
+    <Ground color="var(--step)" />
   </header>
   <section class="mhow" aria-label="四個動作">
     {how.map((x) => <article><h2><Phrase text={x.h} /></h2><p>{x.p}</p></article>)}
@@ -29,7 +29,7 @@ const how = [
             <Ground />
             <p class="who">他想知道</p>
             <p class="mlist__r"><Phrase text={x.real} /></p>
-            <p><b>你可以說</b>{x.say}</p>
+            <p><b>可以這樣準備</b>{x.say}</p>
           </div>
         </article>
       ))}

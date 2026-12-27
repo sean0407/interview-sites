@@ -2,8 +2,8 @@
 import { site, nav } from '../data/site';
 import Phrase from '../components/Phrase.astro';
 import '../styles/site.css';
-interface Props { title?: string; description?: string; noindex?: boolean }
-const { title, description = site.description, noindex } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; ask?: string; reply?: string }
+const { title, description = site.description, noindex, ask = '「我們當初|為什麼選這個人？」', reply = '翻開紀錄，|那句話還在。' } = Astro.props;
 const full = title ? `${title}｜${site.name}` : `${site.name}｜${site.role}`;
 const url = new URL(Astro.url.pathname, site.url).href;
 const og = new URL('/og.png', site.url).href;
@@ -53,8 +53,8 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
     </header>
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="foot">
-      <p class="foot__q"><Phrase text="「我們當初|為什麼選這個人？」" /></p>
-      <p class="foot__a"><mark data-mark><Phrase text="翻開紀錄，|那句話還在。" /></mark></p>
+      <p class="foot__q"><Phrase text={ask} /></p>
+      <p class="foot__a"><mark data-mark><Phrase text={reply} /></mark></p>
       <div class="foot__row">
         <p>{site.name}，{site.role}。<br />{site.status}。</p>
         <nav aria-label="頁尾">{nav.map((n) => <a class="pen" href={n.href}>{n.label}</a>)}<a class="pen" href="/#faq">常見問題</a></nav>

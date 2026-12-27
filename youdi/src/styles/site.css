@@ -63,6 +63,8 @@ main:focus { outline: none; }
 .top.is-back, .top.is-away:focus-within { translate: 0 0; }
 .mark { display: grid; font-weight: 900; font-size: 1.55rem; line-height: 1; text-decoration: none; margin-right: auto; }
 .mark span { padding: 0.12em 0.2em; transition: translate 0.4s var(--land); }
+.mark { view-transition-name: mark; }
+.mark span:first-child { background: var(--sun); }
 .mark span + span { background: var(--deep); color: var(--sun); }
 @media (hover: hover) { .mark:hover span:first-child { translate: 0 3px; } .mark:hover span + span { translate: 0 -3px; } }
 .links { display: flex; gap: clamp(1rem, 2.4vw, 2.4rem); }
@@ -126,7 +128,9 @@ main:focus { outline: none; }
 .scene__you small { font-size: 0.95rem; line-height: 1.3; }
 .scene__slab { height: 1.3rem; background: var(--deep); }
 .scene__p { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(0.5rem, 1.6vw, 1.8rem); padding: 0 4%; }
-.scene__p li { text-align: center; line-height: 1.35; font-size: 1rem; }
+.scene__p li::before { content: ''; position: absolute; inset: 0 0 auto; height: var(--h); border: 3px dashed var(--deep); opacity: 0.55; }
+.scene__p li.is-up::before { display: none; }
+.scene__p li { position: relative; text-align: center; line-height: 1.35; font-size: 1rem; }
 .scene__p i { display: block; height: var(--h); background: var(--step); transform-origin: 50% 100%; margin-bottom: 0.8rem; }
 .scene__p .is-up i { background: var(--pillar); }
 .scene__p .is-up span { font-weight: 900; }
@@ -150,7 +154,8 @@ main:focus { outline: none; }
 .vow__list h3 { font-size: clamp(1.8rem, 1rem + 2.5vw, 3.4rem); }
 .vow__list p { margin-top: 0.4rem; }
 
-.vow > h2 { font-size: clamp(2.35rem, 1rem + 5vw, 6.6rem); }
+.vow > h2 { font-size: clamp(2.35rem, 1rem + 7vw, 8.4rem); }
+.faq > h2 { position: sticky; top: 6rem; }
 
 /* 價格 */
 .price { background: var(--sun); padding: clamp(5rem, 9vw, 9rem) var(--g) clamp(2rem, 4vw, 4rem); overflow: clip; }
@@ -181,9 +186,16 @@ main:focus { outline: none; }
 .mhead { position: relative; padding: clamp(8rem, 15vw, 14rem) var(--g) clamp(5rem, 9vw, 9rem); display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 5rem); align-items: end; }
 .mhead h1 { font-size: clamp(3.9rem, 1rem + 11.5vw, 12rem); letter-spacing: -0.045em; }
 .mhead .ground { bottom: 0; }
-.mhow { background: var(--deep); color: var(--pale); padding: clamp(3rem, 6vw, 6rem) var(--g) clamp(4rem, 8vw, 8rem); }
-.mhow article { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0.8rem clamp(2rem, 6vw, 7rem); padding: clamp(1.8rem, 3.4vw, 3.4rem) 0; align-items: end; }
-.mhow h2 { font-size: clamp(1.9rem, 1.1rem + 3vw, 4rem); color: var(--sun); }
+/* 四個動作：一步比一步深 */
+.mhow { background: var(--deep); color: var(--pale); }
+.mhow article { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0.8rem clamp(2rem, 6vw, 7rem); padding: clamp(2.4rem, 5vw, 5rem) var(--g); padding-left: calc(var(--g) + var(--in, 0) * clamp(0.6rem, 5vw, 5.5rem)); align-items: end; }
+.mhow article:nth-child(1) { background: var(--step); color: var(--deep); }
+.mhow article:nth-child(2) { background: var(--pillar); color: #fff; --in: 1; }
+.mhow article:nth-child(3) { background: #5a2147; --in: 2; }
+.mhow article:nth-child(4) { --in: 3; padding-bottom: clamp(4rem, 8vw, 8rem); }
+.mhow h2 { font-size: clamp(1.9rem, 1.1rem + 3vw, 4rem); }
+.mhow article:nth-child(n + 3) h2 { color: var(--sun); }
+.mhow p, .mlist__low p, .vow__list p { text-wrap: pretty; }
 .mlist { background: var(--step); padding: clamp(4rem, 8vw, 8rem) var(--g) clamp(6rem, 10vw, 10rem); }
 .mlist > h2 { font-size: clamp(1.7rem, 1.2rem + 2vw, 3rem); }
 .mlist__g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: clamp(2rem, 4vw, 4rem) calc(var(--g) * -1) clamp(3rem, 5vw, 5rem); }
@@ -199,6 +211,8 @@ main:focus { outline: none; }
 .mlist__end p { font-weight: 900; font-size: var(--h2); line-height: 1.08; letter-spacing: -0.03em; }
 
 @media (max-width: 860px) {
+  .faq > h2 { position: static; }
+  .scene__p { gap: 0.9rem; }
   .links { display: none; }
   .menu { display: block; }
   .hero__foot, .prac__grid, .vow, .faq, .mhead, .mhow article, .dig__more, .price__t, .mlist__g, .steps ol { grid-template-columns: minmax(0, 1fr); }

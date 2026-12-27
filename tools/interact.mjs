@@ -18,6 +18,10 @@ const blind = async (p) => {
   await p.keyboard.press('ArrowRight');
   assert.equal(await p.locator('.is-open').count(), 0, '移動選項時不能揭曉');
   assert.ok((await text(p, '[data-sum]')).includes('2 分'));
+  await p.click('[data-hand]', { force: true }); // 還不能交，但按了要說缺什麼
+  assert.equal(await p.locator('.is-open').count(), 0, '沒有指出依據不能交');
+  assert.ok((await text(p, '[data-sum]')).includes('哪一句'));
+  await p.locator('.why').nth(1).click();
   await p.click('[data-hand]');
   assert.ok((await text(p, '.rule li')).includes('5 分'));
   assert.ok((await text(p, '[data-sum]')).includes('差 3 分'));
