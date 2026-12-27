@@ -63,10 +63,9 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .top { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 0 var(--g); height: 5rem; position: absolute; inset: 0 0 auto; z-index: 10; }
 .top.is-away { position: fixed; inset: 0 0 auto; background: var(--white); translate: 0 -110%; height: 4rem; transition: translate 0.4s var(--pen); }
 .top.is-back, .top.is-away:focus-within { translate: 0 0; }
-.mark { view-transition-name: mark; display: flex; align-items: baseline; white-space: nowrap; font-family: var(--serif); font-weight: 900; font-size: 1.7rem; line-height: 1.3; text-decoration: none; margin-left: -0.5em; }
-.mark b { font-size: 0.82em; letter-spacing: -0.01em; margin-left: -0.1em; }
-.mark span { background: linear-gradient(var(--mint) 0 0) 50% 78% / 0 0.4em no-repeat; transition: background-size 0.4s var(--pen); }
-@media (hover: hover) { .mark:hover span { background-size: 52% 0.4em; } }
+.mark { view-transition-name: mark; display: flex; align-items: baseline; white-space: nowrap; font-family: var(--serif); font-weight: 900; font-size: 1.7rem; line-height: 1.3; text-decoration: none; }
+.mark span { background: linear-gradient(var(--mint) 0 0) 0 78% / 0 0.4em no-repeat; transition: background-size 0.4s var(--pen); }
+@media (hover: hover) { .mark:hover span { background-size: 100% 0.4em; } }
 .links { display: flex; gap: clamp(1rem, 2.6vw, 2.8rem); font-size: 1rem; }
 .menu { display: none; position: relative; }
 .menu summary { list-style: none; min-height: 2.75rem; display: grid; place-items: center; padding: 0 0.3rem; font-weight: 700; }
@@ -74,14 +73,63 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .menu nav { position: absolute; right: 0; top: calc(100% + 0.3rem); width: 13rem; background: var(--mint); color: var(--ink); padding: 0.5rem 0; }
 .menu nav a { display: block; padding: 0.8rem 1.3rem; text-decoration: none; font-weight: 700; font-size: 1.1rem; }
 
-/* 首屏 */
-.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: 2.5rem clamp(2rem, 5vw, 6rem); padding: clamp(1rem, 2.4vw, 2.6rem) 0 0 var(--g); min-height: calc(100svh - 5rem); align-items: stretch; }
-.hero__say { display: flex; flex-direction: column; padding-bottom: clamp(2rem, 4vw, 4rem); }
-.hero h1 { font-size: clamp(3.1rem, 0.7rem + 7.6vw, 9.4rem); line-height: 1.12; letter-spacing: -0.035em; }
-.hero h1 .ph { display: block; width: fit-content; }
-.hero__say > p { max-width: 29rem; margin-top: auto; padding-top: 2rem; }
-.hero__act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; margin-top: 1.6rem; }
+/* 首屏：針板 */
+.dark { background: var(--ink); padding-top: 0; }
+.dark .top:not(.is-away) { color: var(--paper); }
+.dark .top:not(.is-away) .mark span, .dark .top:not(.is-away) .pen { background-image: linear-gradient(var(--mint-ink) 0 0); }
+.dark .menu nav { color: var(--ink); }
+.dark main { background: var(--paper); }
+.hero { position: relative; background: var(--ink); color: var(--paper); display: grid; grid-template: 1fr auto / minmax(0, 0.8fr) minmax(0, 1fr); gap: 0 2rem; min-height: 100vh; min-height: 100svh; padding: 5.5rem var(--g) clamp(1.4rem, 3vh, 2.4rem); overflow: clip; isolation: isolate; }
+.hero :focus-visible { outline-color: var(--mint); }
+.hero__say { align-self: center; padding-bottom: 1.5rem; }
+.hero h1 { font-size: clamp(2.9rem, 0.6rem + 4.9vw, 6.6rem); line-height: 1.18; letter-spacing: -0.03em; }
+.hero h1 .ph { display: block; width: fit-content; white-space: nowrap; }
+.hero__say > p { max-width: 27rem; margin-top: 1.5rem; }
+.hero__act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; margin-top: 1.7rem; }
 .hero__act small { font-size: 0.95rem; }
+.pins { position: relative; z-index: -1; margin: -3rem calc(var(--g) * -1) -1rem clamp(-14rem, -12vw, -4rem); min-height: 24rem; }
+.pins canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pins__l li { display: inline-block; margin: 0.3rem; }
+.pins:not(.is-flat) .pins__l li { position: absolute; left: 0; top: 0; margin: 0; }
+.pins:not(.is-3d, .is-flat) .pins__l { visibility: hidden; }
+.is-flat canvas { display: none; }
+.pins.is-flat { min-height: 0; height: auto; margin-inline: 0; align-self: center; }
+.pins__l button { min-height: 2.5rem; padding: 0.15rem 0.8rem; border: 0; background: var(--ink); color: var(--amber); box-shadow: inset 0 0 0 2px var(--amber); font-weight: 700; white-space: nowrap; transition: background-color 0.25s, color 0.25s; }
+.pins__l [data-at='1'] { background: var(--amber); color: var(--ink); }
+.pins__l [data-at='2'] { background: var(--mint); color: var(--ink); box-shadow: inset 0 0 0 2px var(--mint); }
+.pins__l [aria-pressed='true'] { outline: 3px solid var(--paper); outline-offset: 2px; }
+@media (hover: hover) { .pins__l button:hover { background: var(--amber); color: var(--ink); } .pins__l [data-at='2']:hover { background: var(--paper); } }
+.talkbox { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 2.5rem; align-items: center; padding: 1.1rem clamp(1.1rem, 2.2vw, 2.2rem); background: #1b3831; min-height: 11.6rem; }
+.talkbox__d { display: flex; flex-wrap: wrap; gap: 0 1.6rem; font-size: 0.95rem; }
+.talkbox__d b { color: var(--mint); }
+.talkbox__q { font-size: 1.12em; margin-top: 0.2rem; }
+.talkbox__a { font-family: var(--serif); font-weight: 900; font-size: clamp(1.25rem, 0.9rem + 1.15vw, 2rem); line-height: 1.45; padding-left: 0.5em; text-indent: -1em; margin-left: 0; }
+.talkbox__n { color: var(--mint); font-weight: 700; margin-top: 0.2rem; }
+.talkbox__n.is-short { color: var(--amber); }
+.talkbox__all li b { margin-right: 1em; }
+
+/* 換題目：舊的那張翻過去，後面是只問他的 */
+.ask { background: var(--white); padding: clamp(4.5rem, 9vw, 9rem) var(--g); }
+.ask__h { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.2rem 3rem; align-items: end; }
+.ask ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); margin-top: clamp(2.4rem, 5vw, 5rem); }
+.flip { perspective: 1500px; }
+.flip__in { position: relative; display: grid; height: 100%; transform-style: preserve-3d; transition: transform 1.1s cubic-bezier(0.5, 0, 0.15, 1); }
+.flip:nth-child(2) .flip__in { transition-delay: 0.25s; }
+.flip:nth-child(3) .flip__in { transition-delay: 0.5s; }
+.flip__old s { text-decoration-thickness: 2px; color: var(--soft); }
+.flip__new { display: grid; grid-template-rows: 1fr auto; gap: 1.6rem; background: var(--ink); color: var(--paper); padding: clamp(1.4rem, 2.2vw, 2.2rem); min-height: clamp(19rem, 27vw, 27rem); }
+.flip__q { font-family: var(--serif); font-weight: 900; font-size: clamp(1.45rem, 0.8rem + 1.55vw, 2.45rem); line-height: 1.5; }
+.flip__old { margin-bottom: 0.7rem; font-size: 1.2em; }
+.flip__f { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 1rem; align-items: baseline; font-size: 0.98em; }
+.flip__f mark { justify-self: start; }
+.flip:nth-child(2) mark { --hl: var(--lilac); }
+.flip:nth-child(3) mark { --hl: var(--amber); }
+.motion .flip:not(.is-in) .flip__in { transform: rotateX(-88deg); transform-origin: 50% 0; }
+.flip__in { transform-origin: 50% 0; }
+
+/* 每個分數連回一句話 */
+.case { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: 2.5rem clamp(2rem, 5vw, 6rem); padding: 0 0 0 var(--g); align-items: stretch; }
+.case__say { align-self: center; padding-block: clamp(3rem, 6vw, 6rem); }
 .desk { background: var(--white); padding: clamp(1.4rem, 2.6vw, 2.8rem) var(--g) clamp(2rem, 3.4vw, 3.4rem) clamp(1.2rem, 3vw, 3.2rem); display: flex; flex-direction: column; }
 .desk__t { font-size: 0.95rem; color: var(--soft); }
 .scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1rem; }
@@ -161,20 +209,6 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .wont s .ph + .ph::after { transition-delay: 0.3s; }
 .motion .wont s:not(.is-in) .ph::after { scale: 0 1; }
 
-/* 流程：同一句話從第一步走到最後一步 */
-.flow { background: var(--white); padding: clamp(4.5rem, 8vw, 8.5rem) var(--g); overflow: clip; }
-.flow ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: clamp(2.5rem, 5vw, 5rem); }
-.flow li { display: grid; grid-template-rows: auto auto 1fr; padding-right: 1.4rem; }
-.flow li p { margin-top: 0.4rem; }
-.flow h3 { position: relative; font-family: var(--serif); font-weight: 900; font-size: clamp(1.4rem, 1rem + 1vw, 2.1rem); padding-top: 1.5rem; margin-right: -1.4rem; background: linear-gradient(var(--hk) 0 0) left top / 100% 4px no-repeat; transition: background-size 0.5s linear calc(var(--i) * 0.4s); }
-.flow h3::before { content: ''; position: absolute; left: 0; top: -0.4rem; width: 1.05rem; height: 1.05rem; border-radius: 50%; background: var(--hk); }
-.flow li .flow__eg { order: -1; margin: 0 0 1.8rem; font-family: var(--serif); font-weight: 900; font-size: clamp(1.1rem, 0.65rem + 1.08vw, 1.9rem); line-height: 1.6; min-height: 3.2em; }
-.flow li { --hl: var(--mint); --hk: var(--mint-ink); }
-.flow li:nth-child(2n) { --hl: var(--lilac); --hk: var(--lilac-ink); }
-.flow__eg mark { transition: background-size 0.5s var(--pen) calc(var(--i) * 0.4s); }
-.motion .flow li:not(.is-in) h3 { background-size: 0 4px; }
-.motion .flow li:not(.is-in) mark { background-size: 0 100%; }
-
 /* 費用 */
 .cost { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 2.4rem clamp(2rem, 6vw, 7rem); padding: clamp(4.5rem, 9vw, 9.5rem) var(--g); }
 .cost__h > p { margin-top: 1.4rem; max-width: 26rem; }
@@ -247,20 +281,22 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .lost h1 { font-size: clamp(6rem, 24vw, 26rem); line-height: 1; letter-spacing: -0.05em; margin-left: -0.05em; }
 .lost p { font-family: var(--serif); font-weight: 900; font-size: clamp(1.35rem, 1rem + 1.6vw, 2.5rem); line-height: 1.6; }
 
+@media (max-width: 1280px) { .pins { margin-left: 0; } }
 @media (max-width: 900px) {
   .links { display: none; }
   .menu { display: block; }
-  .hero, .blind, .cost, .faq, .wont li, .mhead, .mrules article, .foot__row { grid-template-columns: minmax(0, 1fr); }
-  .hero { padding-left: 0; min-height: 0; }
-  .hero__say { padding: 0 var(--g); }
-  .hero h1 { font-size: clamp(3.1rem, 16vw, 7rem); }
-  .hero__say > p { margin-top: 0; padding-top: 1.4rem; }
+  .case, .ask__h, .ask ol, .blind, .cost, .faq, .wont li, .mhead, .mrules article, .foot__row { grid-template-columns: minmax(0, 1fr); }
+  .hero { grid-template: auto auto auto / minmax(0, 1fr); min-height: 0; padding-top: 5.2rem; }
+  .hero__say { padding-bottom: 0; }
+  .hero h1 { font-size: clamp(2.6rem, 13.2vw, 6rem); }
+  .hero__say > p { margin-top: 1rem; }
+  .pins { margin: 0 calc(var(--g) * -1) 0; min-height: 0; height: clamp(18rem, 76vw, 34rem); }
+  .case { padding-left: 0; gap: 0; }
+  .case__say { padding-inline: var(--g); }
+  .flip__new { min-height: 0; }
   .desk { padding-left: var(--g); }
   .talk { padding-left: 1.4rem; }
   .desk__n { margin-left: 1.4rem; }
-  .flow ol { grid-template-columns: minmax(0, 1fr); gap: 2.8rem; }
-  .flow li, .flow h3 { padding-right: 0; margin-right: 0; }
-  .flow li .flow__eg { margin-bottom: 1.3rem; min-height: 0; }
   .faq > h2 { position: static; }
   .mrules h2::after { display: none; }
   .mrules aside { position: relative; padding: 0 0 0 1.2rem; }
@@ -270,7 +306,10 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
   .foot__row nav { display: grid; grid-template-columns: repeat(2, max-content); gap: 0.2rem 2.5rem; }
   .lost { align-content: start; gap: 1.6rem; }
   .lost h1 { font-size: 44vw; }
-  .flow li .flow__eg { font-size: 1.35rem; }
+  .talkbox { grid-template-columns: minmax(0, 1fr); margin-inline: calc(var(--g) * -1); padding-inline: var(--g); }
+  .talkbox__t { min-height: 13.5rem; }
+  .talkbox .btn { justify-content: center; }
+  .pins__l button { padding-inline: 0.5rem; font-size: 0.95rem; min-height: 2.1rem; }
   .rule__go { flex-direction: column; align-items: stretch; }
   .rule__go .btn { justify-content: center; }
   .ln { grid-template-columns: minmax(0, 1fr); }

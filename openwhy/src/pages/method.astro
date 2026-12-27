@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Ground from '../components/Ground.astro';
 import Phrase from '../components/Phrase.astro';
 import { more } from '../data/site';
 const how = [
@@ -10,23 +9,21 @@ const how = [
   { h: '最後補上|你的看法', p: '用一句話說你從這件事看出什麼，以及到了這份工作你會怎麼用。這一句讓人記得你有在想。' },
 ];
 ---
-<Base title="怎麼拆一個面試問題" description="面試官的每一題，底下都有一個擔心。這裡用四個常見問題，示範怎麼聽出底下那一題，再用自己真的做過的事回答。">
+<Base title="怎麼拆一個面試問題" description="面試官的每一題，背後都有一個擔心。這裡用四個常見問題，示範怎麼聽出他真正想知道的，再用自己真的做過的事回答。">
   <header class="mhead">
     <h1><Phrase text="先聽懂，|再開口" /></h1>
     <p>要答到重點，得先弄懂對方為什麼問。這一頁把我們拆題的方法攤開來，沒有 App 也能照著做。</p>
-    <Ground color="var(--step)" />
   </header>
   <section class="mhow" aria-label="四個動作">
     {how.map((x) => <article><h2><Phrase text={x.h} /></h2><p>{x.p}</p></article>)}
   </section>
   <section class="mlist" aria-labelledby="mlist-h">
-    <h2 id="mlist-h">再挖四題看看</h2>
+    <h2 id="mlist-h">再看四題</h2>
     <div class="mlist__g">
       {more.map((x) => (
         <article>
           <div class="mlist__up"><p class="who">他問</p><h3><Phrase text={x.ask} /></h3></div>
-          <div class="mlist__low" data-rise>
-            <Ground />
+          <div class="mlist__low">
             <p class="who">他想知道</p>
             <p class="mlist__r"><Phrase text={x.real} /></p>
             <p><b>可以這樣準備</b>{x.say}</p>
@@ -34,6 +31,6 @@ const how = [
         </article>
       ))}
     </div>
-    <div class="mlist__end"><p><Phrase text="四題挖完了，|換你站上去" /></p><a class="btn" href="/#practice"><span>換你答一題</span></a></div>
+    <div class="mlist__end"><p><Phrase text="四題看完了，|換你說說看" /></p><a class="btn" href="/#practice"><span>練一題</span></a></div>
   </section>
 </Base>

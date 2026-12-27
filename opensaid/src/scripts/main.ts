@@ -1,13 +1,58 @@
 import { gsap } from 'gsap';
-import { marks, blind, talk } from '../data/site';
+import { marks, blind, talk, board as plan } from '../data/site';
 import { quote, money, detail } from '../data/cost';
+import { pins } from './pins';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.documentElement.classList.toggle('motion', !calm);
 
-/* 分數連回原話：線從分數出發，停在被劃記的那一句 */
+/* 針板：問一題，頂起一塊 */
+const host = $('[data-board]');
+if (host) {
+  const needs = plan.needs, view = pins($('[data-pins]', host)!, needs, calm);
+  const state = needs.map(() => 0); // 0 還沒問、1 還差一點、2 頂到了
+  const next = $('[data-next]', host)!, q = $('[data-q]', host)!, a = $('[data-a]', host)!, note = $('[data-n1]', host)!;
+  if (view) note.textContent = plan.pins;
+  let last = -1;
+  /** 下一個要問誰：剛才沒答完的先追問，再問沒問過的，最後回頭追問。按鈕的字也看這裡。 */
+  const target = () => (last >= 0 && state[last] === 1 ? last : state.includes(0) ? state.indexOf(0) : state.indexOf(1));
+  const ask = (i: number) => {
+    last = i;
+    const n = needs[i], again = state[i] === 1 && n.more;
+    const said = again ? n.more! : state[i] === 2 && n.more ? n.more : n;
+    if (state[i] < 2) state[i] = again || n.got >= 1 ? 2 : 1;
+    q.hidden = a.hidden = false;
+    q.textContent = `${again ? '追問：' : ''}${said.q}`;
+    a.textContent = `「${said.a}」`;
+    note.textContent = said.note;
+    note.classList.toggle('is-short', state[i] === 1);
+    view?.raise(i, state[i] === 2 ? 1 : n.got);
+    $$('[data-need]', host).forEach((b, k) => {
+      b.setAttribute('aria-pressed', String(k === i));
+      b.dataset.at = String(state[k]);
+      $('[data-state]', b)!.textContent = ['，還沒問', '，還差一點', '，頂到了'][state[k]];
+    });
+    const hit = state.filter((x) => x === 2).length, to = target();
+    $('[data-tally]', host)!.textContent = `頂到 ${hit}／${needs.length}`;
+    $('span', next)!.textContent = to < 0 ? '重新問一次' : to === i ? '追問下去' : state[to] === 1 ? '回去追問' : '問下一題';
+    if (!calm) gsap.fromTo([q, a, note], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.16, ease: 'power3.out', overwrite: true });
+  };
+  $$('[data-need]', host).forEach((b, i) => b.addEventListener('click', () => ask(i)));
+  next.addEventListener('click', () => {
+    if (target() < 0) { state.fill(0); needs.forEach((_, i) => view?.raise(i, 0)); }
+    ask(target());
+  });
+  $('[data-start]', host)!.addEventListener('click', (e) => { // 直接問第一題；針板和回答要同時看得到
+    e.preventDefault();
+    if (last < 0) ask(0);
+    next.focus({ preventScroll: true });
+    if ($('.talkbox', host)!.getBoundingClientRect().bottom > innerHeight) $('[data-pins]', host)!.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  });
+}
+
+/* 分數連回他說的話：線從分數出發，停在被劃記的那一句 */
 const trace = $('[data-trace]');
 if (trace) {
   const svg = $<SVGSVGElement>('[data-wire]', trace)!, path = $<SVGPathElement>('path', svg)!, run = $<SVGPathElement>('.run', svg)!, dot = $<SVGCircleElement>('circle', svg)!;
@@ -49,7 +94,7 @@ if (trace) {
     $$('[data-quote]', trace).forEach((q) => q.classList.toggle('on', q.dataset.quote === id));
     none.hidden = m.score !== null;
     const said = talk.flatMap((l) => l.say).find((x) => x.m === id)?.t.replace('|', '');
-    const sr = Object.assign(document.createElement('span'), { className: 'sr', textContent: said ? `依據是應徵者說的：「${said}」` : '沒有對應的原話。' });
+    const sr = Object.assign(document.createElement('span'), { className: 'sr', textContent: said ? `依據是應徵者說的：「${said}」` : '沒有對應的話。' });
     note.replaceChildren(m.note, sr);
     route();
     if (!calm) gsap.fromTo(s, { draw: 0 }, { draw: 1, duration: 0.8, ease: 'power3.inOut', overwrite: true, onUpdate: paint });
@@ -152,7 +197,7 @@ if (!calm) {
     io.unobserve(e.target);
     e.target.classList.add('is-in');
   }), { threshold: 0.6 });
-  $$('[data-mark], .wont s, .flow li, .mrules article').forEach((el) => io.observe(el));
+  $$('[data-mark], .wont s, .flip, .mrules article').forEach((el) => io.observe(el));
 }
 
 /* 往回捲時頁首會回來 */

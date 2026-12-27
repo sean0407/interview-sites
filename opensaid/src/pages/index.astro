@@ -1,19 +1,50 @@
 ---
 import Base from '../layouts/Base.astro';
 import Phrase from '../components/Phrase.astro';
-import { hero, marks, talk, blind, wont, flow, cost, plans, faq, site } from '../data/site';
+import { hero, board, ask, trace, marks, talk, blind, wont, cost, plans, faq, site } from '../data/site';
 import { quote, money, detail } from '../data/cost';
 const first = quote(35);
 ---
-<Base>
-  <section class="hero" data-trace>
+<Base dark>
+  <section class="hero" data-board>
     <div class="hero__say">
       <h1><Phrase text={hero.title} /></h1>
-      <p><Phrase text={hero.text} /></p>
-      <div class="hero__act"><a class="btn" href="#score"><span>{hero.cta}</span></a><small>{site.status}</small></div>
+      <p>{hero.text}</p>
+      <div class="hero__act"><a class="btn btn--mint" href="#try" data-start><span>{hero.cta}</span></a><small>{site.status}</small></div>
     </div>
+    <div class="pins" data-pins data-js>
+      <canvas aria-hidden="true"></canvas>
+      <ul class="pins__l" aria-label="這份工作需要的五件事，點選就問那一題">{board.needs.map((n) => <li data-tag={n.id}><button type="button" data-need={n.id} aria-pressed="false">{n.name}<em class="sr" data-state>，還沒問</em></button></li>)}</ul>
+    </div>
+    <div class="talkbox" id="try">
+      <div class="talkbox__t">
+        <p class="talkbox__d"><span>{board.demo}</span><b data-tally data-js>頂到 0／{board.needs.length}</b></p>
+        <div aria-live="polite" data-say>
+          <p class="talkbox__q" data-q hidden></p>
+          <p class="talkbox__a" data-a hidden></p>
+          <p class="talkbox__n" data-n1>{board.start}</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn--mint" data-js data-next><span>問第一題</span></button>
+      <noscript><ul class="talkbox__all">{board.needs.map((n) => <li><b>{n.name}</b>{n.q}</li>)}</ul></noscript>
+    </div>
+  </section>
+
+  <section class="ask" id="ask" aria-labelledby="ask-h">
+    <div class="ask__h"><h2 id="ask-h"><Phrase text={ask.title} /></h2><p>{ask.text}</p></div>
+    <ol>{ask.list.map((x) => (
+      <li class="flip">
+        <div class="flip__in">
+          <p class="flip__old"><s><Phrase text={x.old} /></s></p>
+          <div class="flip__new"><p class="flip__q"><Phrase text={x.q} /></p><p class="flip__f"><span>{x.from}寫的</span><mark>{x.bit}</mark><span>要看的是</span><b>{x.see}</b></p></div>
+        </div>
+      </li>))}</ol>
+  </section>
+
+  <section class="case" id="trace" data-trace aria-labelledby="case-h">
+    <div class="hero__say case__say"><h2 id="case-h"><Phrase text={trace.title} /></h2><p>{trace.text}</p></div>
     <div class="desk">
-      <p class="desk__t">{hero.demo}</p>
+      <p class="desk__t">{trace.demo}</p>
       <ul class="scores" aria-label="分數，點選可看依據">
         {marks.map((m, i) => (
           <li>
@@ -66,11 +97,6 @@ const first = quote(35);
   <section class="wont" aria-labelledby="wont-h">
     <h2 id="wont-h"><Phrase text={wont.title} /></h2>
     <ul>{wont.list.map((w) => <li><p class="wont__t"><s><Phrase text={w.t} /></s></p><p>{w.d}</p></li>)}</ul>
-  </section>
-
-  <section class="flow" id="flow" aria-labelledby="flow-h">
-    <h2 id="flow-h"><Phrase text={flow.title} /></h2>
-    <ol>{flow.list.map((f, i) => <li style={`--i:${i}`}><h3>{f.t}</h3><p>{f.d}</p><p class="flow__eg"><mark><Phrase text={f.eg} /></mark></p></li>)}</ol>
   </section>
 
   <section class="cost" id="cost" aria-labelledby="cost-h">

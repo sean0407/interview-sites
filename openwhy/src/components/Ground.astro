@@ -1,7 +1,0 @@
----
-// 地面的邊緣。沒有 JavaScript 或要求減少動態時是一條直線。
-const { color = 'var(--deep)' } = Astro.props as { color?: string };
----
-<svg class="ground" data-ground aria-hidden="true" viewBox="0 0 1200 80" preserveAspectRatio="none" style={`color:${color}`}>
-  <path d="M0 40H1200V82H0Z" fill="currentColor"></path>
-</svg>

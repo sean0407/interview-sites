@@ -1,14 +1,10 @@
-// 練習區的四根柱子。只看有沒有出現，不判斷好壞；這件事在畫面上也有說明。
+// 練習區的四塊積木。只看有沒有出現，不判斷好壞；這件事在畫面上也有說明。
 export const pillars = [
   { id: 'event', label: '一件|真的事', miss: '補上時間或場合，例如「去年十月」「有一次」。' },
   { id: 'self', label: '你做了|什麼', miss: '用「我」開頭，說你動手做的那一步。' },
   { id: 'number', label: '一個|數字', miss: '給一個數字：幾件、幾天、從多少到多少。' },
   { id: 'result', label: '後來|怎樣', miss: '說結果，或你學到什麼。' },
 ] as const;
-
-/** 橫樑傾斜的角度，正數是右邊往下沉：哪一邊少柱子，就往哪一邊倒。 */
-export const tilt = (up: boolean[]) =>
-  up.some(Boolean) ? up.reduce((a, on, i) => a + (on ? 1.5 - i : 0), 0) * 1.7 : 5;
 
 export type PillarId = (typeof pillars)[number]['id'];
 

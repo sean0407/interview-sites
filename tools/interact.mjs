@@ -3,15 +3,24 @@ import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(new URL('../openwhy/package.json', import.meta.url))('playwright');
 const Y = 'http://127.0.0.1:4401/', H = 'http://127.0.0.1:4402/';
-const browser = await chromium.launch();
-const run = async (name, url, opts, fn) => {
+const browser = await chromium.launch({ args: ['--use-angle=metal'] });
+const run = async (name, url, { noGL, still, ...opts }, fn) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...opts });
   const p = await ctx.newPage();
+  const errors = []; p.on('pageerror', (e) => errors.push(e.message));
+  if (noGL) await p.addInitScript(() => { const f = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return t === 'webgl2' ? null : f.call(this, t, ...a); }; });
+  if (still) await p.route(url, async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace('data-stage', 'data-stage data-sway="0"') }); });
   try {
-    await p.goto(url); await p.waitForTimeout(500); await fn(p); console.log('通過', name); return true;
+    await p.goto(url); await p.waitForTimeout(500); await fn(p); assert.deepEqual(errors, []); console.log('通過', name); return true;
   } catch (e) { console.log('沒過', name, e.message.slice(0, 300)); return false; } finally { await ctx.close(); }
 };
 const text = (p, s) => p.locator(s).first().innerText();
+/** 兩張截圖有多少比例的點明顯不同。 */
+const differ = (p, a, b) => p.evaluate(async (l) => {
+  const [x, y] = await Promise.all(l.map(async (d) => { const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${d}`)).blob()); const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height).data; }));
+  let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - y[i]) + Math.abs(x[i + 1] - y[i + 1]) + Math.abs(x[i + 2] - y[i + 2]) > 90) n++;
+  return n / (x.length / 4);
+}, [a, b].map((s) => s.toString('base64')));
 const blind = async (p) => {
   await p.focus('input[name=score]');
   await p.keyboard.press('Space');
@@ -29,26 +38,56 @@ const blind = async (p) => {
   assert.ok((await text(p, '[data-sum]')).includes('差 2 分'), '交出後改分要重算');
 };
 const ok = await Promise.all([
-  run('問底：連按五次上鍵就拉到底', Y, {}, async (p) => {
-    await p.focus('[data-handle]');
-    await p.waitForTimeout(1500);
-    for (let i = 0; i < 5; i++) await p.keyboard.press('ArrowUp');
-    await p.waitForTimeout(700);
-    assert.equal(await p.getAttribute('[data-handle]', 'aria-valuenow'), '100');
+  run('OpenWhy：換職缺，字和三個連結一起換', Y, {}, async (p) => {
+    await p.waitForSelector('.is-3d'); await p.waitForTimeout(1200);
+    const before = await p.locator('[data-link]').allInnerTexts();
+    await p.click('[data-job=care]'); await p.waitForTimeout(1500);
+    assert.equal(await p.getAttribute('[data-hero-word]', 'data-word'), '客服');
+    const after = await p.locator('[data-link]').allInnerTexts();
+    after.forEach((t, i) => assert.notEqual(t, before[i]));
   }),
-  run('問底：用滑鼠拖地面，換題會放回去', Y, {}, async (p) => {
-    const h = p.locator('[data-handle]');
-    await h.scrollIntoViewIfNeeded(); await p.waitForTimeout(1500);
-    const b = await h.boundingBox();
-    await p.mouse.move(b.x + 40, b.y + 40); await p.mouse.down(); await p.mouse.move(b.x + 40, b.y - 260, { steps: 8 }); await p.mouse.up();
-    await p.waitForTimeout(1100);
-    assert.equal(await h.getAttribute('aria-valuenow'), '100');
-    await p.locator('[data-q=pay]').dispatchEvent('click');
-    await p.waitForTimeout(1200);
-    assert.equal(await h.getAttribute('aria-valuenow'), '0');
+  run('OpenWhy：積木可以拖著轉，放手馬上換字也會轉正', Y, { still: true }, async (p) => {
+    await p.waitForSelector('.is-3d'); await p.waitForTimeout(2300);
+    const slot = p.locator('[data-hero-word]'), b = await slot.boundingBox();
+    const shot = async () => { await p.mouse.move(5, 5); await p.waitForTimeout(1200); return p.screenshot({ clip: { x: b.x, y: b.y, width: b.width, height: b.height } }); };
+    const drag = async () => { await p.mouse.move(b.x + 100, b.y + 100); await p.mouse.down(); await p.mouse.move(b.x + 400, b.y + 100, { steps: 6 }); };
+    const rest = await shot();
+    await drag(); await p.waitForTimeout(150);
+    const mid = await p.screenshot({ clip: { x: b.x, y: b.y, width: b.width, height: b.height } });
+    assert.ok(await differ(p, rest, mid) > 0.2, '拖了要轉');
+    await p.mouse.up(); await p.click('[data-job=care]'); await p.waitForTimeout(2500);
+    await p.click('[data-job=shop]'); await p.waitForTimeout(2500);
+    const d = await differ(p, rest, await shot()); assert.ok(d < 0.05, `放手後要轉回來，差了 ${d}`);
+    assert.equal(await slot.evaluate((e) => getComputedStyle(e).touchAction), 'pan-y');
+  }),
+  run('OpenWhy：找不到頁面時積木照樣出現', Y + 'nope', {}, async (p) => { await p.waitForSelector('.is-3d', { timeout: 4000 }); }),
+  run('OpenWhy：顯示卡收走畫面時換回平面的字', Y, {}, async (p) => {
+    await p.waitForSelector('.is-3d');
+    await p.evaluate(() => document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+    await p.waitForTimeout(300); assert.ok(await p.locator('[data-hero-word] b').isVisible());
+  }),
+  run('OpenWhy：沒有立體繪圖時，字還是看得到', Y, { noGL: true }, async (p) => {
+    assert.equal(await p.locator('.is-3d').count(), 0);
+    assert.ok(await p.locator('[data-hero-word] b').isVisible());
+    await p.click('[data-job=plan]'); assert.equal(await text(p, '[data-hero-word] b'), '企劃');
+  }),
+  run('OpenWhy：門開了才讀得到後面，換題會先關上', Y, {}, async (p) => {
+    assert.ok(await p.locator('[data-behind]').evaluate((e) => e.inert));
+    await p.click('[data-knob]'); await p.waitForTimeout(1300);
+    assert.equal(await p.getAttribute('[data-knob]', 'aria-expanded'), 'true');
+    assert.ok(!(await p.locator('[data-behind]').evaluate((e) => e.inert)));
+    await p.click('[data-q=pay]'); await p.waitForTimeout(900);
+    assert.equal(await p.getAttribute('[data-knob]', 'aria-expanded'), 'false');
     assert.ok((await text(p, '[data-ask]')).includes('薪水'));
   }),
-  run('問底：柱子數跟文字走，文字不送出', Y, {}, async (p) => {
+  run('OpenWhy：快速連點開門與換題，內容和按鈕一致', Y, {}, async (p) => {
+    await p.click('[data-knob]'); await p.click('[data-q=pay]'); await p.click('[data-q=weak]'); await p.click('[data-knob]');
+    await p.waitForTimeout(1800);
+    const on = await p.locator('[data-q][aria-pressed=true]').getAttribute('data-q');
+    assert.equal(on, 'weak'); assert.ok((await text(p, '[data-real]')).includes('出錯'));
+    assert.equal(await p.getAttribute('[data-knob]', 'aria-expanded'), 'true');
+  }),
+  run('OpenWhy：積木跟文字走，文字不送出', Y, {}, async (p) => {
     const sent = []; p.on('request', (r) => sent.push(r.url()));
     assert.equal(await text(p, '[data-count]'), '2');
     await p.click('[data-sample]'); assert.equal(await text(p, '[data-count]'), '4');
@@ -56,28 +95,56 @@ const ok = await Promise.all([
     await p.fill('#answer', '我只花一天就把退貨單整理完'); assert.equal(await text(p, '[data-count]'), '2');
     assert.deepEqual(sent, []);
   }),
-  run('問底：減少動態時內容全部看得到', Y, { reducedMotion: 'reduce' }, async (p) => {
-    assert.ok(await p.locator('[data-say]').isVisible()); assert.ok(!(await p.locator('[data-handle]').isVisible()));
+  run('OpenWhy：減少動態時內容全部看得到', Y, { reducedMotion: 'reduce' }, async (p) => {
+    assert.ok(await p.locator('[data-say]').isVisible()); assert.ok(!(await p.locator('[data-knob]').isVisible()));
     await p.click('[data-q=weak]'); assert.ok((await text(p, '[data-real]')).includes('出錯'));
   }),
-  run('問底：沒有 JS 時不留沒反應的按鈕', Y, { javaScriptEnabled: false }, async (p) => {
+  run('OpenWhy：沒有 JS 時不留沒反應的按鈕', Y, { javaScriptEnabled: false }, async (p) => {
     assert.ok(await p.locator('[data-say]').isVisible());
-    for (const s of ['.dig__tabs', '.prac__act', '.scene']) assert.ok(!(await p.locator(s).isVisible()), s);
+    for (const s of ['.hero .tabs', '.why .tabs', '[data-knob]', '.prac__act', '.wall']) assert.ok(!(await p.locator(s).isVisible()), s);
   }),
-  run('原話：分數連到原話，報讀也聽得到', H, {}, async (p) => {
+  run('OpenSaid：問到底，差一截的要追問才會頂到', H, {}, async (p) => {
+    const next = '[data-next]', tally = () => text(p, '[data-tally]');
+    await p.click('[data-need=plan]');
+    assert.ok((await tally()).includes('0／5')); assert.ok((await p.textContent('[data-need=plan]')).includes('還差一點'));
+    await p.click(next); assert.ok((await text(p, '[data-q]')).startsWith('追問')); assert.ok((await tally()).includes('1／5'));
+    for (let i = 0; i < 4; i++) await p.click(next);
+    assert.ok((await tally()).includes('5／5')); assert.equal(await text(p, next), '重新問一次');
+    await p.click(next); assert.ok((await tally()).includes('1／5'));
+  }),
+  run('OpenSaid：按鈕寫什麼就做什麼', H, {}, async (p) => {
+    for (const id of ['find', 'calm', 'plan', 'find']) await p.click(`[data-need=${id}]`);
+    assert.equal(await text(p, '[data-next]'), '問下一題'); await p.click('[data-next]');
+    assert.ok((await text(p, '[data-q]')).includes('最難教'));
+    for (const id of ['num', 'plan', 'find']) await p.click(`[data-need=${id}]`);
+  }),
+  run('OpenSaid：主按鈕直接問第一題，針板還看得到', H, {}, async (p) => {
+    await p.click('[data-start]'); await p.waitForTimeout(900);
+    assert.ok((await text(p, '[data-tally]')).includes('1／5'));
+    const b = await p.locator('[data-need=find]').boundingBox(); assert.ok(b.y > 0 && b.y < 800);
+  }),
+  run('OpenSaid：標籤不會跑掉，點得到', H, {}, async (p) => {
+    const at = () => p.locator('[data-need]').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y].map(Math.round).join(); }));
+    await p.waitForSelector('.is-3d'); const a = await at(); await p.mouse.move(900, 300); await p.waitForTimeout(900);
+    assert.deepEqual(await at(), a);
+  }),
+  run('OpenSaid：沒有立體繪圖時照樣能問', H, { noGL: true }, async (p) => {
+    await p.click('[data-need=lead]'); assert.ok((await text(p, '[data-a]')).includes('第三週'));
+  }),
+  run('OpenSaid：分數連到他說的話，報讀也聽得到', H, {}, async (p) => {
     assert.ok((await p.textContent('[data-note]')).includes('退貨單'));
     await p.click('[data-score=judge]');
     assert.ok((await p.textContent('[data-note]')).includes('尺寸'));
     await p.click('[data-score=team]'); assert.ok(await p.locator('[data-none]').isVisible());
   }),
-  run('原話：交出去才看得到別人的分數', H, {}, blind),
-  run('原話：減少動態時一樣可以交分', H, { reducedMotion: 'reduce' }, blind),
-  run('原話：拖場次時總價與報讀一致', H, {}, async (p) => {
+  run('OpenSaid：交出去才看得到別人的分數', H, {}, blind),
+  run('OpenSaid：減少動態時一樣可以交分', H, { reducedMotion: 'reduce' }, blind),
+  run('OpenSaid：拖場次時總價與報讀一致', H, {}, async (p) => {
     await p.fill('#n', '83'); await p.waitForTimeout(700);
     assert.equal(await text(p, '[data-total]'), '8,480'); assert.equal(await p.getAttribute('#n', 'aria-valuetext'), '83 場，NT$8,480');
   }),
-  run('原話：沒有 JS 時不留沒反應的控制項', H, { javaScriptEnabled: false }, async (p) => {
-    for (const s of ['.cost__in', '.rule__go']) assert.ok(!(await p.locator(s).isVisible()), s);
+  run('OpenSaid：沒有 JS 時不留沒反應的控制項', H, { javaScriptEnabled: false }, async (p) => {
+    for (const s of ['.cost__in', '.rule__go', '[data-next]']) assert.ok(!(await p.locator(s).isVisible()), s);
     assert.ok((await text(p, '.cost')).includes('例如一季面試 35 場'));
   }),
 ]);

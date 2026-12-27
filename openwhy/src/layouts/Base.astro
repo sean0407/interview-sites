@@ -1,14 +1,13 @@
 ---
 import { site, nav } from '../data/site';
-import Ground from '../components/Ground.astro';
 import '../styles/site.css';
 interface Props { title?: string; description?: string; noindex?: boolean }
 const { title, description = site.description, noindex } = Astro.props;
-const full = title ? `${title}｜${site.full}` : `${site.full}｜${site.role}`;
+const full = title ? `${title}｜${site.name}` : `${site.name}｜${site.role}`;
 const url = new URL(Astro.url.pathname, site.url).href;
 const og = new URL('/og.png', site.url).href;
 const here = Astro.url.pathname;
-const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.full, alternateName: [site.name, site.en], url: site.url, description: site.description, inLanguage: 'zh-Hant-TW' };
+const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: site.url, description: site.description, inLanguage: 'zh-Hant-TW' };
 ---
 <!doctype html>
 <html lang="zh-Hant-TW">
@@ -19,12 +18,12 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.fu
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={url} />
-    <meta name="theme-color" content="#FFB938" />
+    <meta name="theme-color" content="#D9EAF5" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/goround-900.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={site.full} />
+    <meta property="og:site_name" content={site.name} />
     <meta property="og:locale" content="zh_TW" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
@@ -42,7 +41,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.fu
   <body>
     <a class="skip" href="#main">跳到主要內容</a>
     <header class="top">
-      <a class="mark" href="/" aria-label={`${site.full} 首頁`}><span>問<b lang="en">Open</b></span><span>底<b lang="en">Why</b></span></a>
+      <a class="mark" href="/" aria-label="OpenWhy 首頁"><i aria-hidden="true"></i><span>Open</span><span>Why</span></a>
       <nav class="links" aria-label="主要">
         {nav.map((n) => <a class="rise" href={n.href} aria-current={here === n.href ? 'page' : undefined}>{n.label}</a>)}
       </nav>
@@ -54,15 +53,14 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.fu
     </header>
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="foot">
-      <Ground />
       <div class="foot__in">
         <div class="foot__row">
-          <p>{site.full}，{site.role}。{site.status}。</p>
-          <nav aria-label="頁尾">{nav.map((n) => <a class="rise" href={n.href}>{n.label}</a>)}<a class="rise" href="/#faq">常見問題</a></nav>
+          <p>{site.name}，{site.role}。{site.status}。</p>
+          <nav aria-label="頁尾">{nav.map((n) => <a class="rise" href={n.href}>{n.label}</a>)}<a class="rise" href="/method/">拆題方法</a><a class="rise" href="/#faq">常見問題</a></nav>
         </div>
         <p class="foot__type">字型：昭源環方（Chiron GoRound TC），SIL OFL 授權。</p>
       </div>
-      <p class="foot__big" aria-hidden="true">問到底</p>
+      <p class="foot__big" aria-hidden="true"><span>Open</span><span>Why</span></p>
     </footer>
     <script>
       import '../scripts/main';

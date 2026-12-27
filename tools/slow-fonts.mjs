@@ -1,5 +1,5 @@
 // 字型很慢才到時，頁面不能報錯，標題也要看得到。
-// 起因：「原話」首屏的連線動畫曾在字型載入前讀到空的線而報錯。
+// 起因：OpenSaid 的連線動畫曾在字型載入前讀到空的線而報錯。
 // 用法：node tools/slow-fonts.mjs <url> [url…]
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(new URL('../openwhy/package.json', import.meta.url))('playwright');
