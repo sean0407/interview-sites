@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { quote } from '../src/data/cost.ts';
-import { marks, talk, board } from '../src/data/site.ts';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { marks, talk, board, plans, freeCount, cost, faq, shots, shotNote } from '../src/data/site.ts';
 
 test('前 3 場免費', () => { assert.equal(quote(1).total, 0); assert.equal(quote(3).total, 0); });
 test('一包 20 場', () => { const q = quote(23); assert.equal(q.total, 2490); assert.equal(q.left, 0); });
@@ -28,4 +30,34 @@ test('1 到 300 場都是最便宜的買法', () => {
 test('針板：每項需要都有題目與回答，只有還差的那項要追問', () => {
   assert.equal(board.needs.length, 5);
   for (const n of board.needs) { assert.ok(n.q && n.a && n.note, n.name); assert.equal(n.got < 1, !!n.more, n.name); }
+});
+
+/* 網站說的要和產品一致 */
+const root = new URL('../src/', import.meta.url);
+const source = readdirSync(root, { recursive: true }).filter((f) => /\.(astro|ts)$/.test(f)).map((f) => [f, readFileSync(new URL(f, root), 'utf8')]);
+test('方案、免費場次與退款和收款程式一致，金額只寫一次', () => {
+  assert.deepEqual(plans, [{ count: 20, price: 2490 }, { count: 60, price: 5990 }]);
+  assert.equal(freeCount, 3);
+  for (const w of ['測試價，含稅', '7 天內', '全額退']) assert.ok(cost.note.includes(w), w);
+  for (const n of [/2,?490/g, /5,?990/g]) assert.equal(source.map(([, t]) => t.match(n)?.length ?? 0).reduce((a, b) => a + b), 1, String(n));
+});
+test('線上會議還沒開放，不能說可以用', () => {
+  const a = faq.find((x) => x.q.includes('線上')).a;
+  assert.match(a, /線上會議還沒開放/);
+  for (const [f, t] of source) assert.doesNotMatch(t, /兩種都支援|線上面試(可以|能)用|支援線上|收電腦的聲音/, f);
+});
+test('說過頭的話不能再出現', () => {
+  const never = [/改過的分數也會留著|舊的分數也留著|談完可以改分/, /每個(分數|判斷)都(連回|附)/, /下一題追問|提醒面試官追問/, /保留到職缺結案/, /書面同意/, /就先訂好/, /評分前先拿掉/, /保證(符合|合法)/];
+  for (const [f, t] of source) for (const n of never) assert.doesNotMatch(t, n, f);
+});
+test('產品畫面：每張都有四個檔，大小和頁面寫的一樣，標明虛構', async () => {
+  const sharp = createRequire(import.meta.url)('sharp');
+  assert.match(shotNote, /虛構/);
+  for (const s of Object.values(shots)) for (const size of ['wide', 'phone']) for (const type of ['avif', 'webp']) {
+    const file = readFileSync(new URL(`../public/shots/${s.file}-${size}.${type}`, import.meta.url));
+    const m = await sharp(file).metadata();
+    assert.deepEqual([m.width, m.height], s[size], `${s.file}-${size}.${type}`);
+    assert.ok(file.length < 45000, `${s.file}-${size}.${type} 太大：${file.length}`);
+    assert.ok(!m.exif && !m.xmp, '圖檔不能帶拍攝資訊');
+  }
 });

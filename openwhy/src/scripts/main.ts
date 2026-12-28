@@ -109,18 +109,14 @@ menu?.addEventListener('click', (e) => { if ((e.target as Element).closest('a'))
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu?.open) { menu.open = false; $('summary', menu)!.focus(); } });
 addEventListener('pointerdown', (e) => { if (menu?.open && !menu.contains(e.target as Node)) menu.open = false; });
 
-/* 往回捲時頁首會回來 */
+/* 離開首屏後，頁首固定在上面 */
 const top = $('.top')!;
-let was = scrollY;
-addEventListener('scroll', () => {
-  const y = scrollY;
-  if (y <= 4) top.classList.remove('is-away', 'is-back');
-  else if (y > innerHeight * 0.7 || top.classList.contains('is-away')) {
-    top.classList.add('is-away');
-    if (Math.abs(y - was) > 6) top.classList.toggle('is-back', y < was || !!menu?.open);
-  }
-  if (Math.abs(y - was) > 6) was = y;
-}, { passive: true });
+const stick = () => {
+  if (scrollY <= 4) top.classList.remove('is-fixed');
+  else if (scrollY > innerHeight * 0.7) top.classList.add('is-fixed');
+};
+addEventListener('scroll', stick, { passive: true });
+stick();
 
 /* 進場：從側面轉正，每段只做一次 */
 if (!calm) {

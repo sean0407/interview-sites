@@ -1,0 +1,17 @@
+---
+import Phrase from './Phrase.astro';
+import { shots, shotNote } from '../data/site';
+interface Props { name: keyof typeof shots; flip?: boolean }
+const { name, flip = false } = Astro.props;
+const s = shots[name];
+const src = (size: string, type: string) => `/shots/${s.file}-${size}.${type}`;
+---
+<figure class:list={['shot', { 'shot--flip': flip }]} style={`--w:${s.wide[0] / 2}px`}>
+  <figcaption><h3><Phrase text={s.title} /></h3><p>{s.text}</p><p class="shot__n">{shotNote}</p></figcaption>
+  <picture>
+    <source media="(max-width: 560px)" type="image/avif" srcset={src('phone', 'avif')} width={s.phone[0]} height={s.phone[1]} />
+    <source media="(max-width: 560px)" type="image/webp" srcset={src('phone', 'webp')} width={s.phone[0]} height={s.phone[1]} />
+    <source type="image/avif" srcset={src('wide', 'avif')} width={s.wide[0]} height={s.wide[1]} />
+    <img src={src('wide', 'webp')} width={s.wide[0]} height={s.wide[1]} alt={s.alt} loading="lazy" decoding="async" />
+  </picture>
+</figure>

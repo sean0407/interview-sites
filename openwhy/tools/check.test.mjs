@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { check } from '../src/data/check.ts';
-import { practice, jobs, past, same } from '../src/data/site.ts';
+import { readFileSync, readdirSync } from 'node:fs';
+import { practice, jobs, past, same, price, faq } from '../src/data/site.ts';
 
 const on = (t) => Object.entries(check(t)).filter(([, v]) => v).map(([k]) => k);
 
@@ -26,4 +27,23 @@ test('每個職缺都接得上同樣三件事，拼的字不重複', () => {
   for (const j of jobs) assert.equal(j.link.length, past.length, j.name);
   const words = [...jobs, ...same.list].map((x) => x.word);
   assert.equal(new Set(words).size, words.length);
+});
+
+/* 網站說的要和產品一致 */
+const root = new URL('../src/', import.meta.url);
+const source = readdirSync(root, { recursive: true }).filter((f) => /\.(astro|ts)$/.test(f)).map((f) => [f, readFileSync(new URL(f, root), 'utf8')]);
+test('價格只有一個，全站只寫在一個地方', () => {
+  assert.equal(price.amount, 129);
+  assert.deepEqual(Object.values(price).filter((v) => typeof v === 'number'), [129]);
+  assert.match(price.note, /測試價，含稅/);
+  assert.equal(source.map(([, t]) => t.match(/129/g)?.length ?? 0).reduce((a, b) => a + b), 1, '129 只能出現在 site.ts 一次');
+  for (const [f, t] of source) assert.doesNotMatch(t, /\b99\b|\b149\b|price\.(low|high)/, f);
+});
+test('退款寫的和服務做的一樣', () => {
+  const a = faq.find((x) => x.q.includes('退')).a;
+  for (const w of ['7 天內', '還沒用過', '全額退', '刪除帳號']) assert.ok(a.includes(w), w);
+});
+test('說過頭的話不能再出現', () => {
+  const never = [/每一題說了什麼都留著/, /建議只用你給過的經歷/, /[^不]保證(錄取|上榜)/, /(點此|立即|馬上)下載/, /不會被發現|對方看不到/, /完全不(上傳|外傳)/];
+  for (const [f, t] of source) for (const n of never) assert.doesNotMatch(t, n, f);
 });

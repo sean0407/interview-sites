@@ -1,0 +1,25 @@
+---
+// App 的真實畫面。src/shots/ 裡有圖才輸出，沒有就整塊不存在。
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { shots, shotNote } from '../data/site';
+interface Props { name: keyof typeof shots }
+const { file, alt } = shots[Astro.props.name];
+const files = import.meta.glob<{ default: ImageMetadata }>('../shots/*.png', { eager: true });
+const pick = (n: string) => files[`../shots/${n}.png`]?.default;
+const wide = pick(file), phone = pick(`${file}-phone`);
+const make = async (src: ImageMetadata, widths: number[]) => Promise.all((['avif', 'webp'] as const).map((format) =>
+  getImage({ src, format, quality: 70, width: Math.min(src.width, widths.at(-1)!), widths: widths.filter((w) => w <= src.width) })));
+const big = wide && await make(wide, [900, 1400, 2000]), small = phone && await make(phone, [780]);
+const sizes = '(max-width: 900px) 92vw, 62vw';
+---
+{big && (
+  <figure class="shot">
+    <picture>
+      {small?.map((x) => <source media="(max-width: 560px)" type={`image/${x.options.format}`} srcset={x.src} width={x.attributes.width} height={x.attributes.height} />)}
+      <source type="image/avif" srcset={big[0].srcSet.attribute || big[0].src} sizes={sizes} />
+      <img src={big[1].src} srcset={big[1].srcSet.attribute || undefined} sizes={sizes} width={big[1].attributes.width} height={big[1].attributes.height} alt={alt} loading="lazy" decoding="async" />
+    </picture>
+    <figcaption>{shotNote}</figcaption>
+  </figure>
+)}

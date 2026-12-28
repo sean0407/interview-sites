@@ -119,30 +119,29 @@ const box = $('[data-blind]');
 if (box) {
   const rows = $$('.rule li', box), sum = $('[data-sum]', box)!;
   const hand = $<HTMLButtonElement>('[data-hand]', box)!;
-  let open = false, mine = 0;
+  let mine = 0;
   const why = $$<HTMLInputElement>('input[name=why]', box);
   const cited = () => why.some((w) => w.checked);
   const step = () => {
     hand.setAttribute('aria-disabled', String(!(mine && cited())));
     sum.textContent = !mine ? '還沒給分。選一個分數，再交出去。'
       : !cited() ? `你給 ${mine} 分。依據是哪一句？點上面那段話。`
-      : `你給 ${mine} 分，依據也標好了，可以交了。`;
+      : `你給 ${mine} 分，依據也標好了。交了就不能改。`;
   };
-  why.forEach((w) => { w.checked = false; w.addEventListener('change', () => { if (!open) step(); }); });
+  why.forEach((w) => { w.checked = false; w.addEventListener('change', () => { step(); }); });
   $$<HTMLInputElement>('input[name=score]', box).forEach((r) => {
     r.checked = false;
     r.addEventListener('change', () => {
       mine = +r.value;
-      if (open) compare();
-      else step();
+      step();
     });
   });
   const compare = () => {
       const all = [mine, ...blind.others.map((o) => o.score)];
       const gap = Math.max(...all) - Math.min(...all);
       sum.textContent = gap >= 3
-        ? `最高和最低差 ${gap} 分。先不平均，回去看各自引用的是哪一句。`
-        : `最高和最低差 ${gap} 分。正式版裡，改過的分數也會留著。`;
+        ? `最高和最低差 ${gap} 分。先不平均，回去看各自的理由。`
+        : `最高和最低差 ${gap} 分。交了就不能改，才看得出每個人原本怎麼想。`;
   };
   hand.addEventListener('click', () => {
       if (!mine || !cited()) {
@@ -153,9 +152,9 @@ if (box) {
         miss.scrollIntoView({ block: 'nearest' });
         return;
       }
-      open = true;
       compare();
-      $<HTMLInputElement>('input[name=score]:checked', box)!.focus({ preventScroll: true });
+      $$<HTMLInputElement>('input', box).forEach((x) => { x.disabled = true; }); // 跟產品一樣，交了就不能改
+      sum.focus({ preventScroll: true });
       hand.hidden = true;
       box.classList.add('is-open');
       $$('[data-peer]', box).forEach((p) => { p.hidden = false; });
@@ -200,6 +199,12 @@ if (!calm) {
     e.target.classList.add('is-in');
   }), { threshold: 0.6 });
   $$('[data-mark], .wont s, .flip, .mrules article').forEach((el) => io.observe(el));
+}
+
+/* 從同一站的別頁過來：螢光筆劃過這一頁要看的標題 */
+if (!calm && document.referrer.startsWith(location.origin + '/') && performance.getEntriesByType('navigation').some((e) => (e as PerformanceNavigationTiming).type === 'navigate')) {
+  const to = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  $(to ? 'h2' : 'h1', to ?? document)?.classList.add('is-swept');
 }
 
 /* 往回捲時頁首會回來 */

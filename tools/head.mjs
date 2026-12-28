@@ -1,4 +1,4 @@
-// 頁首往回捲會回來、頁面不跳動、選單可操作；換頁後內容正常。
+// OpenWhy 的頁首離開首屏後一直都在；OpenSaid 往下捲收起、往回捲會回來。頁面不跳動、選單可操作；換頁後內容正常。
 // 用法：node tools/head.mjs <url> <截圖資料夾>
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -23,10 +23,11 @@ await Promise.all([[chromium, 'chromium', 1440], [chromium, 'chromium', 375], [w
   await p.screenshot({ path: `${out}/${name}-${w}-back.png` });
   if (w < 800) { await p.click('.menu summary'); await p.waitForTimeout(300); await p.screenshot({ path: `${out}/${name}-${w}-menu.png` }); await p.keyboard.press('Escape'); }
   await p.focus('.foot a'); await p.waitForTimeout(500);
-  if (w < 800) { await p.click('.foot nav a[href="/method/"]'); } else { await to(0); await p.click('.links a[href="/method/"]'); }
+  await p.click('.foot nav a[href="/method/"]'); // 規則頁只在頁尾有連結
   await p.waitForURL('**/method/'); await p.waitForTimeout(1200);
   await p.screenshot({ path: `${out}/${name}-${w}-method.png` });
-  const ok = hidden <= 0 && shown > 30 && Math.abs(a - b1) < 2 && !errors.length;
+  const stays = (await p.title()).includes('OpenWhy'); // 兩站做法不同
+  const ok = (stays ? hidden > 40 && hidden < 90 : hidden <= 0) && shown > 30 && Math.abs(a - b1) < 2 && !errors.length;
   if (!ok) bad++;
   console.log(ok ? '通過' : '沒過', name, w, { hidden, shown, jump: Math.round(b1 - a), errors });
   await br.close();
