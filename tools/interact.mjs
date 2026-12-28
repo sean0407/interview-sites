@@ -49,17 +49,21 @@ const ok = await Promise.all([
     after.forEach((t, i) => assert.notEqual(t, before[i]));
   }),
   run('OpenWhy：積木可以拖著轉，放手馬上換字也會轉正', Y, { still: true }, async (p) => {
-    await p.waitForSelector('.is-3d'); await p.waitForTimeout(2300);
+    await p.waitForSelector('.is-3d'); await p.waitForTimeout(1100);
     const slot = p.locator('[data-hero-word]'), b = await slot.boundingBox();
     const shot = async () => { await p.mouse.move(5, 5); await p.waitForTimeout(1200); return p.screenshot({ clip: { x: b.x, y: b.y, width: b.width, height: b.height } }); };
     const drag = async () => { await p.mouse.move(b.x + 100, b.y + 100); await p.mouse.down(); await p.mouse.move(b.x + 400, b.y + 100, { steps: 6 }); };
-    const rest = await shot();
+    // 開場動畫停了才算正面；慢的電腦會停得比較晚
+    const end = Date.now() + 20000;
+    let rest = await shot();
+    for (let next; (next = await shot(), await differ(p, rest, next)) > 0.002; rest = next) assert.ok(Date.now() < end, '開場動畫沒有停');
     await drag(); await p.waitForTimeout(150);
     const mid = await p.screenshot({ clip: { x: b.x, y: b.y, width: b.width, height: b.height } });
     assert.ok(await differ(p, rest, mid) > 0.2, '拖了要轉');
     await p.mouse.up(); await p.click('[data-job=care]'); await p.waitForTimeout(2500);
     await p.click('[data-job=shop]'); await p.waitForTimeout(2500);
-    const d = await differ(p, rest, await shot()); assert.ok(d < 0.05, `放手後要轉回來，差了 ${d}`);
+    const late = Date.now() + 15000;
+    let d; while ((d = await differ(p, rest, await shot())) >= 0.05) assert.ok(Date.now() < late, `放手後要轉回來，差了 ${d}`);
     assert.equal(await slot.evaluate((e) => getComputedStyle(e).touchAction), 'pan-y');
   }),
   run('OpenWhy：找不到頁面時積木照樣出現', Y + 'nope', {}, async (p) => { await p.waitForSelector('.is-3d', { timeout: 4000 }); }),
