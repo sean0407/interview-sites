@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { quote } from '../src/data/cost.ts';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { marks, talk, board, plans, freeCount, cost, faq, shots, shotNote } from '../src/data/site.ts';
+import { marks, talk, board, plans, freeCount, cost, faq, removed, shots, shotNote } from '../src/data/site.ts';
 
 test('前 3 場免費', () => { assert.equal(quote(1).total, 0); assert.equal(quote(3).total, 0); });
 test('一包 20 場', () => { const q = quote(23); assert.equal(q.total, 2490); assert.equal(q.left, 0); });
@@ -60,4 +60,17 @@ test('產品畫面：每張都有四個檔，大小和頁面寫的一樣，標�
     assert.ok(file.length < 45000, `${s.file}-${size}.${type} 太大：${file.length}`);
     assert.ok(!m.exif && !m.xmp, '圖檔不能帶拍攝資訊');
   }
+});
+test('什麼會用掉一場、誰標說話的人、要什麼電腦，都說清楚', () => {
+  assert.match(cost.text, /存下第一句逐字稿，才算用掉一場/);
+  assert.match(cost.text, /手寫記錄，都不扣/);
+  assert.match(faq.find((x) => x.q.includes('誰在說話')).a, /^分不出來。.*面試官按一個鍵/);
+  assert.match(faq.find((x) => x.q.includes('電腦')).a, /Apple 晶片，macOS 26 以上/);
+});
+test('送給 AI 前拿掉的東西只有一份；說得出送給誰，逐字稿的地點沒決定就說沒決定', () => {
+  const sent = faq.find((x) => x.q.includes('送給 AI')).a, method = source.find(([f]) => f.endsWith('method.astro'))[1];
+  assert.ok(sent.includes(removed)); assert.ok(method.includes('${removed}'));
+  assert.match(sent, /Anthropic.*Claude/);
+  assert.doesNotMatch(method, /說過的話或履歷/);
+  assert.match(faq.find((x) => x.q.includes('逐字稿存在')).a, /還沒決定/);
 });

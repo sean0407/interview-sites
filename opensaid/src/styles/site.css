@@ -142,13 +142,15 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .motion .flip:not(.is-in) .flip__new { transform: rotateX(-62deg); }
 
 /* 產品的實際畫面：圖照原本的樣子放，只加框 */
-.shot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--w), 58%)); gap: 1.6rem clamp(2rem, 5vw, 6rem); align-items: center; margin-top: clamp(3.5rem, 7vw, 7rem); }
+/* 產品畫面放在墨綠的板子上，板子貼到頁面邊緣，和首屏同一塊顏色。畫面只裁切，不改色、不加字 */
+.shot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.6rem clamp(2rem, 5vw, 6rem); align-items: center; margin-top: clamp(3.5rem, 7vw, 7rem); }
 .shot h3 { font-family: var(--serif); font-weight: 900; font-size: clamp(1.6rem, 1.1rem + 1.7vw, 2.8rem); letter-spacing: -0.02em; }
 .shot p { margin-top: 0.8rem; max-width: 27rem; }
 .shot .shot__n { font-size: 0.95rem; padding-left: 0.8rem; background: linear-gradient(var(--mint-ink) 0 0) left / 3px 100% no-repeat; }
-.shot img { display: block; width: 100%; height: auto; border: 2px solid var(--ink); background: #fff; }
-.shot--flip { grid-template-columns: minmax(0, var(--w)) minmax(0, 1fr); }
-.shot--flip picture { grid-area: 1 / 1; }
+.shot picture { display: grid; justify-items: center; padding: clamp(1.4rem, 3.4vw, 3.4rem); margin-right: calc(var(--g) * -1); background: var(--ink); }
+.shot img { display: block; width: 100%; max-width: calc(var(--w) * 1.25); height: auto; }
+.shot--flip { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.shot--flip picture { grid-area: 1 / 1; margin: 0 0 0 calc(var(--g) * -1); }
 .shot--flip figcaption { grid-area: 1 / 2; }
 .case .shot { grid-column: 1 / -1; margin: clamp(1rem, 3vw, 3rem) 0 0; padding: 0 var(--g) clamp(4rem, 7vw, 7rem) 0; }
 
@@ -344,11 +346,6 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .priv__l h2 { font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.8rem); line-height: 1.4; letter-spacing: 0; }
 .priv__l p { max-width: 42rem; }
 .priv .ring { margin-top: clamp(2.5rem, 5vw, 5rem); }
-.blind__n { background: var(--ink); padding: 0 var(--g) clamp(4rem, 5.6vw, 6.5rem); }
-.blind__n .ring { background: var(--mint); }
-.blind__n .ring :focus-visible { outline-color: var(--ink); }
-.blind__n .ring__w, .blind__n .ring__m.is-bad { color: var(--ink); }
-.blind__n .btn { --mint: var(--white); } /* 滑過時換成白底，不和綠底混在一起 */
 .cost .ring { grid-column: 1 / -1; }
 .priv { background: var(--white); padding: clamp(2.5rem, 5vw, 5rem) var(--g) clamp(4.5rem, 9vw, 9rem); }
 .priv .ring { background: var(--paper); }
@@ -365,6 +362,7 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
   .pins { margin: 0 calc(var(--g) * -1) 0; min-height: 0; height: clamp(16.5rem, 74vw, 34rem); }
   .shot, .shot--flip { grid-template-columns: minmax(0, 1fr); }
   .shot--flip picture, .shot--flip figcaption { grid-area: auto; }
+  .shot picture, .shot--flip picture { margin-inline: calc(var(--g) * -1); padding: var(--g); }
   .case .shot { padding-inline: var(--g); margin-top: 3rem; }
   .mrules .blank aside { padding-left: 0; }
   .mrules .blank aside::before { display: none; }
