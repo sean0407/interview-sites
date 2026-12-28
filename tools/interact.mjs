@@ -15,6 +15,8 @@ const run = async (name, url, { noGL, still, ...opts }, fn) => {
   } catch (e) { console.log('沒過', name, e.message.slice(0, 300)); return false; } finally { await ctx.close(); }
 };
 const text = (p, s) => p.locator(s).first().innerText();
+/** 等到出現這幾個字。畫面卡頓時動畫會自己放慢，所以不能只等固定的時間。 */
+const shows = (p, s, want) => p.waitForFunction(([s, want]) => document.querySelector(s).textContent.includes(want), [s, want], { timeout: 15000 });
 /** 兩張截圖有多少比例的點明顯不同。 */
 const differ = (p, a, b) => p.evaluate(async (l) => {
   const [x, y] = await Promise.all(l.map(async (d) => { const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${d}`)).blob()); const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height).data; }));
@@ -76,13 +78,15 @@ const ok = await Promise.all([
     await p.click('[data-knob]'); await p.waitForTimeout(1300);
     assert.equal(await p.getAttribute('[data-knob]', 'aria-expanded'), 'true');
     assert.ok(!(await p.locator('[data-behind]').evaluate((e) => e.inert)));
-    await p.click('[data-q=pay]'); await p.waitForTimeout(900);
+    await p.click('[data-q=pay]');
     assert.equal(await p.getAttribute('[data-knob]', 'aria-expanded'), 'false');
-    assert.ok((await text(p, '[data-ask]')).includes('薪水'));
+    await shows(p, '[data-ask]', '薪水');
+    assert.equal(await p.getAttribute('[data-knob]', 'aria-expanded'), 'false');
   }),
   run('OpenWhy：快速連點開門與換題，內容和按鈕一致', Y, {}, async (p) => {
     await p.click('[data-knob]'); await p.click('[data-q=pay]'); await p.click('[data-q=weak]'); await p.click('[data-knob]');
-    await p.waitForTimeout(1800);
+    await shows(p, '[data-real]', '出錯');
+    await p.waitForTimeout(700); // 換好之後不能又被前一題蓋掉
     const on = await p.locator('[data-q][aria-pressed=true]').getAttribute('data-q');
     assert.equal(on, 'weak'); assert.ok((await text(p, '[data-real]')).includes('出錯'));
     assert.equal(await p.getAttribute('[data-knob]', 'aria-expanded'), 'true');
