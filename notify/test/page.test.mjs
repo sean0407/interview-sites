@@ -1,4 +1,4 @@
-// 真瀏覽器：四個登記位置、取消、每一種錯誤、關掉 JavaScript。Turnstile 的網頁程式用假的代替。
+// 真瀏覽器：兩站的登記區、取消、每一種錯誤、關掉 JavaScript。Turnstile 的網頁程式用假的代替。
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -160,11 +160,52 @@ test('AC10：只用鍵盤也能登記，欄位字級至少 16px', async () => {
   await done();
 });
 
-test('畫面：固定的說明不壓到登記區；按鈕滑過時仍和底色分得開；說明頁標題不斷字', async () => {
+/** 捲過登記區的每一段，找出和它疊在一起的字、欄位、按鈕。頁首會蓋在內容上，另外在下一個測試看。 */
+const covers = (p, sel) => p.evaluate(async (sel) => {
+  const ring = document.querySelector(sel), hit = new Set(), top = ring.getBoundingClientRect().top + scrollY;
+  const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || e.matches('input, button, img, svg:not([aria-hidden])');
+  const others = [...document.querySelectorAll('main *, footer *')].filter((e) => !ring.contains(e) && !e.contains(ring) && !e.closest('.sr, details:not([open]) > :not(summary)') && own(e));
+  for (let y = top - innerHeight; y < top + ring.offsetHeight + 100; y += 120) {
+    scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const a = ring.getBoundingClientRect();
+    for (const e of others) for (const b of e.getClientRects()) if (b.width && b.height && b.left < a.right - 1 && b.right > a.left + 1 && b.top < a.bottom - 1 && b.bottom > a.top + 1) hit.add(e.className || e.tagName);
+  }
+  return [...hit];
+}, sel);
+test('畫面：費用、方案和問答捲到哪裡都不壓到登記區；真的壓到時抓得出來', async () => {
+  for (const [site, place] of [['openwhy', 'price'], ['opensaid', 'cost']]) for (const width of [375, 1440]) {
+    const { p, done } = await visit(site, '/', { width }), sel = `#notify-${place}`;
+    assert.deepEqual(await covers(p, sel), [], `${site} ${width}`);
+    // 反過來試：登記區往上擠，或後面的標題蓋上來，都要抓到
+    const undo = await p.addStyleTag({ content: `${sel} { margin-top: -9rem !important; }` });
+    assert.notDeepEqual(await covers(p, sel), [], `${site} ${width} 往上擠要抓到`);
+    await undo.evaluate((e, sel) => { // 問答的標題是會黏住的，把它移到登記區中間
+      e.textContent = '';
+      const h = document.querySelector('.faq > h2'), a = document.querySelector(sel).getBoundingClientRect();
+      h.style.position = 'relative'; h.style.top = `${a.top + a.height / 2 - h.getBoundingClientRect().top}px`;
+    }, sel);
+    assert.notDeepEqual(await covers(p, sel), [], `${site} ${width} 標題蓋上來要抓到`);
+    await done();
+  }
+});
+
+test('畫面：用鍵盤走到登記區，欄位和按鈕不會躲在頁首下面', async () => {
+  for (const [site, place] of [['openwhy', 'price'], ['opensaid', 'cost']]) for (const width of [375, 1440]) {
+    const { p, done } = await visit(site, '/', { width }), f = form(p, place);
+    await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })); await p.waitForTimeout(200);
+    await f.locator('a').focus();
+    for (const s of ['button', 'input']) { // 往回走時頁首會出來
+      await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(500);
+      const got = await f.locator(s).evaluate((e) => { const b = e.getBoundingClientRect(), at = document.elementFromPoint(b.x + b.width / 2, b.y + 4); return { on: document.activeElement === e, seen: e === at || e.contains(at) }; });
+      assert.deepEqual(got, { on: true, seen: true }, `${site} ${width} ${s}`);
+    }
+    await done();
+  }
+});
+
+test('畫面：按鈕滑過時仍和底色分得開；說明頁標題不斷字', async () => {
   const { p, done } = await visit('opensaid', '/', { width: 1440 }), ring = p.locator('#notify-cost');
   await ring.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
-  const [a, b] = [await p.locator('.blind__l').boundingBox(), await ring.boundingBox()];
-  assert.ok(a.y + a.height <= b.y, `說明底 ${a.y + a.height}，登記區頂 ${b.y}`);
   await ring.locator('button').hover();
   const [over, base] = await ring.evaluate((e) => [getComputedStyle(e.querySelector('button')).backgroundImage, getComputedStyle(e).backgroundColor]);
   assert.ok(!over.includes(base), `${over} 和底色 ${base} 相同`);
