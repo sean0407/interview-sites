@@ -198,6 +198,10 @@ const ok = await Promise.all([
     await p.click('.mrules .btn'); await p.waitForURL('**/#score'); await p.waitForSelector('#blind-h.is-swept');
     assert.equal(await p.locator('.is-swept').count(), 1);
   }),
+  ...[['OpenWhy', Y, 'a.mark'], ['OpenSaid', H, '.mrules .btn']].map(([name, url, link]) => run(`${name}：瀏覽器略過換頁動畫時不留錯誤`, url + 'method/', {}, async (p) => { // 電腦忙的時候瀏覽器會自己略過
+    await p.addInitScript(() => addEventListener('pagereveal', (e) => { if (e.viewTransition) { window.skipped = true; e.viewTransition.skipTransition(); } }));
+    await p.locator(link).first().click(); await p.waitForURL((u) => u.pathname === '/'); await p.waitForFunction(() => window.skipped); await p.waitForTimeout(300);
+  })),
   run('OpenSaid：減少動態時換頁不劃標題', H + 'method/', { reducedMotion: 'reduce' }, async (p) => {
     await p.click('.mrules .btn'); await p.waitForURL('**/#score'); await p.waitForTimeout(600);
     assert.equal(await p.locator('.is-swept').count(), 0);
