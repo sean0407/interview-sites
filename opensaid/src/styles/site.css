@@ -132,8 +132,8 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .flip:nth-child(2) .flip__new { transition-delay: 0.2s; }
 .flip:nth-child(3) .flip__new { transition-delay: 0.4s; }
 .flip__old s { text-decoration-thickness: 2px; color: var(--soft); }
-.flip__new { display: grid; grid-template-rows: 1fr auto; gap: 1.6rem; background: var(--ink); color: var(--paper); padding: clamp(1.4rem, 2.2vw, 2.2rem); min-height: clamp(19rem, 27vw, 27rem); }
-.flip__q { font-family: var(--serif); font-weight: 900; font-size: clamp(1.45rem, 0.8rem + 1.55vw, 2.45rem); line-height: 1.5; }
+.flip__new { container-type: inline-size; display: grid; grid-template-rows: 1fr auto; gap: 1.6rem; background: var(--ink); color: var(--paper); padding: clamp(1.4rem, 2.2vw, 2.2rem); min-height: clamp(19rem, 27vw, 27rem); }
+.flip__q { font-family: var(--serif); font-weight: 900; font-size: min(clamp(1.45rem, 0.8rem + 1.55vw, 2.45rem), 10.8cqi); line-height: 1.5; } /* 一行最多九個字，字型還沒載好時也放得下 */
 .flip__old { margin-bottom: 0.7rem; font-size: 1.2em; }
 .flip__f { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 1rem; align-items: baseline; font-size: 0.98em; }
 .flip__f mark { justify-self: start; }

@@ -41,7 +41,10 @@ await Promise.all(pages.map(async (url) => {
   const page = await browser.newPage();
   for (const width of [320, 375, 768, 1024, 1366, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(url); await page.evaluate(() => document.fonts.ready);
+    await page.goto(url);
+    // 要用網站自己的字型量：fonts.ready 可能在字型開始下載之前就好了
+    const fonts = await page.evaluate(() => Promise.all([...document.fonts].map((f) => f.load().then(() => '', () => `${f.family} ${f.weight}`))));
+    if (fonts.some(Boolean)) { cut++; console.log('字型沒載到', url, width, fonts.join(' ')); continue; }
     const found = await page.evaluate((titles) => {
       const words = new Intl.Segmenter('zh-Hant', { granularity: 'word' }), out = [];
       const check = (e, strict) => { // 逐字看位置，找出換行的地方
