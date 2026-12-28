@@ -19,7 +19,7 @@ const patch = (x: number, y: number) => {
 export async function stage(root: HTMLElement, calm: boolean) {
   const canvas = root.querySelector('canvas')!;
   const slots = [...root.querySelectorAll<HTMLElement>('[data-word]')];
-  await document.fonts.load('900 30px GoRound', slots.map((s) => s.dataset.word).join(''));
+  await document.fonts.load('500 50px GoRound', slots.map((s) => s.dataset.word).join(''));
   await document.fonts.ready;
   const r = renderer(canvas);
   if (!r) return null;

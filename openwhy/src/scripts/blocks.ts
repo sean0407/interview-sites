@@ -3,33 +3,34 @@
 export type Piece = { p: [number, number, number]; h: [number, number, number] };
 export type Shape = { pieces: Piece[]; w: number; tall: number };
 
-const CELL = 30;
-const DEPTH = 5; // 每塊的厚度
+const CELL = 50; // 一個字切成幾格。太少時，筆畫多的字（像「客服」）中間的空隙會糊掉
+const LONG = 18; // 一塊最長幾格
+const DEPTH = 7; // 每塊的厚度
 
 /** 把字畫小，再把塗滿的格子併成長短不一的方塊。 */
 export function shape(word: string, font: string, rnd: () => number): Shape {
   const n = [...word].length, W = n * CELL + 4, H = CELL + 6;
   const c = Object.assign(document.createElement('canvas'), { width: W, height: H });
   const x = c.getContext('2d', { willReadFrequently: true })!;
-  x.font = `900 ${CELL}px ${font}`;
+  x.font = `500 ${CELL}px ${font}`; // 用細的那一種字重：方塊有厚度，粗的會把字裡的空隙填滿
   x.textAlign = 'center'; x.textBaseline = 'middle';
   [...word].forEach((ch, i) => x.fillText(ch, 2 + CELL * (i + 0.5), H / 2 + 1));
   const d = x.getImageData(0, 0, W, H).data;
-  const on = new Uint8Array(W * H).map((_, i) => (d[i * 4 + 3] > 120 ? 1 : 0));
-  // 每次都拿走剩下最大的一塊（最長 13 格），筆畫才會是整條，不會碎成細條。
+  const on = new Uint8Array(W * H).map((_, i) => (d[i * 4 + 3] > 90 ? 1 : 0));
+  // 每次都拿走剩下最大的一塊（最長 LONG 格），筆畫才會是整條，不會碎成細條。
   const rects: [number, number, number, number][] = [];
   let l = W, r = 0, t = H, u = 0;
   for (;;) {
     let top = 0, at = [0, 0, 0, 0];
     const up = new Int16Array(W);
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      up[i] = on[j * W + i] ? Math.min(13, up[i] + 1) : 0;
-      for (let k = i, h = 13; k > i - 13 && k >= 0 && up[k]; k--) {
+      up[i] = on[j * W + i] ? Math.min(LONG, up[i] + 1) : 0;
+      for (let k = i, h = LONG; k > i - LONG && k >= 0 && up[k]; k--) {
         h = Math.min(h, up[k]);
         if (h * (i - k + 1) > top) { top = h * (i - k + 1); at = [k, j - h + 1, i - k + 1, h]; }
       }
     }
-    if (top < 2) break; // 剩下的單格是筆畫邊緣，拿掉比較乾淨
+    if (top < 4) break; // 剩下的碎格是筆畫邊緣，拿掉比較乾淨
     const [i, j, w, h] = at;
     for (let q = j; q < j + h; q++) for (let k = i; k < i + w; k++) on[q * W + k] = 0;
     rects.push([i, j, w, h]);
@@ -140,7 +141,7 @@ export function renderer(canvas: HTMLCanvasElement) {
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
       gl.uniform1f(U.uYaw, v.yaw); gl.uniform1f(U.uPitch, v.pitch); gl.uniform1f(U.uD, v.dist);
-      gl.uniform1f(U.uFloor, v.floor); gl.uniform1f(U.uR, 0.42);
+      gl.uniform1f(U.uFloor, v.floor); gl.uniform1f(U.uR, 0.6);
       gl.uniform2f(U.uMid, ...v.mid); gl.uniform2f(U.uFit, ...v.fit); gl.uniform3f(U.uBg, v.bg[0], v.bg[1], v.bg[2]);
       for (const shade of [1, 0]) {
         gl.uniform1f(U.uShade, shade);
