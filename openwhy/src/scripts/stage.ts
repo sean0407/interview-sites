@@ -34,7 +34,7 @@ export async function stage(root: HTMLElement, calm: boolean) {
   const from = new Float32Array(n * STRIDE), to = new Float32Array(n * STRIDE), now = new Float32Array(n * STRIDE);
   const lag = Float32Array.from({ length: n }, (_, i) => seeded(i * 71 + 5)() * 0.45);
   const s = { t: 1, base: 0, spin: 0, drag: 0, near: 0, w: 1, tall: 1 };
-  let slot: HTMLElement | null = null, was: HTMLElement | null = null, word = '', seen = true, look = 0, drawn = '';
+  let slot: HTMLElement | null = null, word = '', seen = true, look = 0, drawn = '';
 
   const aim = (w: string, tone: string | undefined, instant: boolean) => {
     const sh = shapes.get(w)!;
@@ -69,7 +69,8 @@ export async function stage(root: HTMLElement, calm: boolean) {
       return d(b) < d(a) ? b : a;
     });
     if (next !== slot || next.dataset.word !== word) {
-      was = slot; slot = next;
+      // 積木在新的位置原地拼起來，不從上一個字飛過去，才不會蓋到句子。沒輪到的字用平面的留著
+      slot?.classList.remove('is-on'); slot = next; slot.classList.add('is-on');
       aim(next.dataset.word!, next.dataset.tone, calm);
     }
     const e = gsap.parseEase('power2.inOut');
@@ -77,10 +78,8 @@ export async function stage(root: HTMLElement, calm: boolean) {
       const k = e(gsap.utils.clamp(0, 1, (s.t - lag[i]) / 0.55));
       for (let a = 0; a < STRIDE; a++) { const j = i * STRIDE + a; now[j] = from[j] + (to[j] - from[j]) * k; }
     }
-    const a = box(slot!), b = was ? box(was) : a, k = calm ? 1 : e(Math.min(1, s.t * 1.2));
-    const L = (x: number, y: number) => x + (y - x) * k;
-    const cx = L(b.left + b.width / 2, a.left + a.width / 2) - host.left, cy = L(b.top + b.height / 2, a.top + a.height / 2) - host.top;
-    const px = Math.min(L(b.width, a.width) / s.w, L(b.height, a.height) / s.tall);
+    const a = box(slot!), cx = a.left + a.width / 2 - host.left, cy = a.top + a.height / 2 - host.top;
+    const px = Math.min(a.width / s.w, a.height / s.tall);
     look += (s.near - look) * 0.06;
     const key = [host.width, host.height, cx, cy, px, s.t, s.spin, s.drag].join();
     if (calm && key === drawn) return; // 減少動態時，畫面沒變就不重畫

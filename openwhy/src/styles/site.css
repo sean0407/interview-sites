@@ -105,9 +105,13 @@ main:focus { outline: none; }
 .same > h2, .same__d { padding: 0 var(--g); }
 .same__d { margin-top: 1rem; }
 .show > canvas[hidden] { display: none; }
-.turn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 7rem); align-items: center; min-height: 74vh; min-height: 74svh; padding: 2rem var(--g); }
+.turn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 7rem); align-items: center; padding: clamp(1.8rem, 3.8vw, 4rem) var(--g); }
 .turn:nth-of-type(even) .turn__t { order: 2; }
-.turn .slot { height: clamp(14rem, 46vh, 30rem); }
+.turn .slot { height: clamp(13rem, 40vh, 27rem); container-type: size; }
+/* 沒輪到的字先用平面的留在原地，畫面才不會空一塊（用深一階的顏色，對比才夠）；輪到時積木在同一個位置拼起來 */
+.turn .slot b { position: static; color: var(--ci); font-size: min(calc(96cqw / var(--n)), 92cqh); transition: opacity 0.35s; }
+.is-3d .turn .slot b { visibility: visible; }
+.is-3d .turn .slot.is-on b { opacity: 0; }
 .turn__from { font-size: 1.1em; }
 .turn__from s { margin-left: 0.6em; padding: 0.15em 0.6em; background: #fff; border-radius: 0.4em; text-decoration: none; }
 .turn h3 .ph { text-indent: 0; }
@@ -142,7 +146,7 @@ main:focus { outline: none; }
 .prac__form label { display: block; font-weight: 900; font-size: 1.5em; line-height: 1.3; }
 .prac__form textarea { display: block; width: 100%; margin-top: 1rem; padding: 1.1rem 1.2rem; min-height: 14rem; border: 0; border-radius: 0.7rem; background: var(--sky); resize: vertical; line-height: 1.7; }
 .prac__form textarea::placeholder { color: #4d6080; opacity: 1; }
-.prac__act { display: flex; flex-wrap: wrap; gap: 0.9rem 1.4rem; align-items: center; margin-top: 1.3rem; }
+.prac__act { display: flex; flex-wrap: wrap; gap: 0.9rem 1.4rem; align-items: center; margin-top: 1rem; }
 .prac__note { margin-top: 2.5rem; max-width: 46rem; font-size: 1rem; color: var(--soft); }
 .wall ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.4rem, 0.8vw, 0.8rem); perspective: 1100px; }
 .wall li { aspect-ratio: 1.42; transform-style: preserve-3d; }
@@ -169,6 +173,7 @@ main:focus { outline: none; }
 
 /* 三個時刻 */
 .steps { background: var(--navy); color: #fff; padding: clamp(4.5rem, 9vw, 9rem) var(--g); perspective: 1600px; overflow: clip; }
+.steps__only { margin-top: 1.2rem; max-width: 46rem; font-weight: 900; }
 .steps ol { margin-top: clamp(2rem, 4vw, 4rem); }
 .steps li { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem clamp(1.5rem, 4vw, 5rem); align-items: center; padding: clamp(1.6rem, 3vw, 3rem) 0; border-top: 3px solid #32456f; transform-origin: 0 50%; transition: transform 0.9s var(--turn); }
 .motion .steps li:not(.is-in) { transform: rotateY(-34deg); }
@@ -284,9 +289,9 @@ main:focus { outline: none; }
   .hero { padding-top: 5.6rem; gap: 1.2rem; align-content: start; }
   .hero h1 { font-size: clamp(2.35rem, 12.4vw, 6rem); }
   .hero__see .slot { height: clamp(10rem, 27vh, 20rem); }
-  .turn { align-content: center; min-height: 0; padding-block: 2.5rem; gap: 1.4rem; }
-  .turn:nth-of-type(n) .turn__t { order: 2; }
-  .turn .slot { height: 30vh; order: 1; }
+  .turn { padding-block: 2rem; gap: 1.2rem; }
+  .turn:nth-of-type(n) .turn__t { order: 0; }
+  .turn .slot { height: clamp(8rem, 22vh, 13rem); }
   .price__n { justify-content: flex-start; font-size: 30vw; transform-origin: 0 50%; }
   .price__n span { font-size: 0.24em; }
   .steps li { align-items: start; }
@@ -318,7 +323,6 @@ main:focus { outline: none; }
   .prac__form { display: contents; }
   .prac__grid { gap: 0; margin-top: 1.4rem; }
   .prac__form textarea { min-height: 0; height: 9.6rem; padding: 0.8rem 1rem; resize: none; line-height: 1.6; }
-  .prac__act { order: 1; }
   .wall ul { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0.8rem; }
   .wall li { aspect-ratio: 1.1; }
   .wall .cube { --z: 0.5rem; }
