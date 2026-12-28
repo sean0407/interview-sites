@@ -13,11 +13,12 @@ const first = quote(35);
       <h1><Phrase text={hero.title} /></h1>
       <p>{hero.text}</p>
       <div class="hero__act"><a class="btn btn--mint" href="#try" data-start><span>{hero.cta}</span></a><small>{site.status}</small></div>
+      <p class="hero__only">{hero.only}</p>
     </div>
     <div class="pins" data-pins data-js>
       <canvas aria-hidden="true"></canvas>
       <p class="pins__k" aria-hidden="true"><i></i>這份工作需要的<b></b>他說得出來的</p>
-      <ul class="pins__l" aria-label="這份工作需要的五件事，點選就問那一題">{board.needs.map((n) => <li data-tag={n.id}><button type="button" data-need={n.id} aria-pressed="false">{n.name}<em class="sr" data-state>，還沒問</em></button></li>)}</ul>
+      <ul class="pins__l" aria-label="這份工作需要的事，點選就問那一題">{board.needs.map((n) => <li data-tag={n.id}><button type="button" data-need={n.id} aria-pressed="false">{n.name}<em class="sr" data-state>，還沒問</em></button></li>)}</ul>
     </div>
     <div class="talkbox" id="try">
       <div class="talkbox__t">
@@ -68,7 +69,7 @@ const first = quote(35);
         <p class="talk__none" data-none hidden>找不到依據，所以寫「證據不足」，不給低分。</p>
       </div>
     </div>
-    <Shot name="score" flip />
+    <Shot name="score" tone="lilac" flip />
     <svg class="wire" data-wire aria-hidden="true"><path></path><path class="run"></path><circle r="6" cx="-20"></circle></svg>
   </section>
 
@@ -102,11 +103,11 @@ const first = quote(35);
   <section class="wont" aria-labelledby="wont-h">
     <h2 id="wont-h"><Phrase text={wont.title} /></h2>
     <ul>{wont.list.map((w) => <li><p class="wont__t"><s><Phrase text={w.t} /></s></p><p>{w.d}</p></li>)}</ul>
-    <Shot name="compare" />
+    <Shot name="compare" tone="amber" />
   </section>
 
   <section class="cost" id="cost" aria-labelledby="cost-h">
-    <div class="cost__h"><h2 id="cost-h"><Phrase text={cost.title} /></h2><p>{cost.text}</p><p class="cost__n">{cost.note}</p></div>
+    <div class="cost__h"><h2 id="cost-h"><Phrase text={cost.title} /></h2><p><b>{hero.only}</b></p><p>{cost.text}</p><p class="cost__n">{cost.note}</p></div>
     <div class="cost__c">
       <label for="n" data-js>這一季打算面試幾場</label>
       <noscript><p><b>例如一季面試 35 場</b></p></noscript>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { quote } from '../src/data/cost.ts';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { marks, talk, board, plans, freeCount, cost, faq, removed, shots, shotNote } from '../src/data/site.ts';
+import { hero, marks, talk, board, plans, freeCount, cost, faq, removed, shots, shotNote } from '../src/data/site.ts';
 
 test('前 3 場免費', () => { assert.equal(quote(1).total, 0); assert.equal(quote(3).total, 0); });
 test('一包 20 場', () => { const q = quote(23); assert.equal(q.total, 2490); assert.equal(q.left, 0); });
@@ -63,7 +63,7 @@ test('產品畫面：每張都有四個檔，大小和頁面寫的一樣，標�
 });
 test('什麼會用掉一場、誰標說話的人、要什麼電腦，都說清楚', () => {
   assert.match(cost.text, /存下第一句逐字稿，才算用掉一場/);
-  assert.match(cost.text, /手寫記錄，都不扣/);
+  assert.match(cost.text, /手動記錄，都不扣/);
   assert.match(faq.find((x) => x.q.includes('誰在說話')).a, /^分不出來。.*面試官按一個鍵/);
   assert.match(faq.find((x) => x.q.includes('電腦')).a, /Apple 晶片，macOS 26 以上/);
 });
@@ -73,4 +73,17 @@ test('送給 AI 前拿掉的東西只有一份；說得出送給誰，逐字稿�
   assert.match(sent, /Anthropic.*Claude/);
   assert.doesNotMatch(method, /說過的話或履歷/);
   assert.match(faq.find((x) => x.q.includes('逐字稿存在')).a, /還沒決定/);
+});
+test('只能面對面：首屏和費用都看得到，不用打開問答', () => {
+  assert.match(hero.only, /面對面.*線上會議還沒開放/);
+  assert.equal(source.find(([f]) => f.endsWith('pages/index.astro'))[1].match(/\{hero\.only\}/g).length, 2);
+});
+test('首屏、示範和產品畫面是同一場面試：能力、分數、原話對得上', () => {
+  const by = Object.fromEntries(marks.map((m) => [m.name, m]));
+  assert.deepEqual(marks.map((m) => [m.name, m.score]), [['找原因', 5], ['排班', 4], ['帶新人', null]]); // 產品畫面上的樣子
+  const words = (t) => t.replace(/[|，。]/g, '');
+  const said = talk.flatMap((l) => l.say).filter((x) => x.m).map((x) => words(x.t));
+  assert.deepEqual(said, ['我把兩個月的退貨單全部攤開來對', '有一半是尺寸買錯所以先改尺寸說明', '我平常就先問好兩個可以備班的人']);
+  for (const n of board.needs) if (by[n.name]) assert.ok(said.some((x) => words((n.more ?? n).a).includes(x)), n.name);
+  assert.ok(!board.needs.some((n) => by[n.name]?.score === null), '證據不足的那項，首屏不能已經問到了');
 });

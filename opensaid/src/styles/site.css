@@ -92,6 +92,7 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .hero__say > p { max-width: 27rem; margin-top: 1.5rem; }
 .hero__act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; margin-top: 1.7rem; }
 .hero__act small { font-size: 0.95rem; }
+.hero__say > .hero__only { margin-top: 1.1rem; font-weight: 700; color: var(--mint); }
 .pins { position: relative; z-index: -1; margin: -3rem calc(var(--g) * -1) -1rem clamp(-14rem, -12vw, -4rem); min-height: 24rem; }
 .pins canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pins__k { position: absolute; right: var(--g); bottom: 1.4rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; }
@@ -141,16 +142,19 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .flip__new { transform-origin: 50% 0; transition: transform 1s cubic-bezier(0.5, 0, 0.15, 1); }
 .motion .flip:not(.is-in) .flip__new { transform: rotateX(-62deg); }
 
-/* 產品的實際畫面：圖照原本的樣子放，只加框 */
-/* 產品畫面放在墨綠的板子上，板子貼到頁面邊緣，和首屏同一塊顏色。畫面只裁切，不改色、不加字 */
+/* 產品的實際畫面：放在墨綠的板子上，板子貼到頁面邊緣，和首屏同一塊顏色。
+   板子上緣寫這是產品的哪一頁、內容是虛構的；左邊那道螢光筆和分數卡同一種。畫面只裁切，不改色、不加字，也不畫假的視窗 */
 .shot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.6rem clamp(2rem, 5vw, 6rem); align-items: center; margin-top: clamp(3.5rem, 7vw, 7rem); }
 .shot h3 { font-family: var(--serif); font-weight: 900; font-size: clamp(1.6rem, 1.1rem + 1.7vw, 2.8rem); letter-spacing: -0.02em; }
 .shot p { margin-top: 0.8rem; max-width: 27rem; }
-.shot .shot__n { font-size: 0.95rem; padding-left: 0.8rem; background: linear-gradient(var(--mint-ink) 0 0) left / 3px 100% no-repeat; }
-.shot picture { display: grid; justify-items: center; padding: clamp(1.4rem, 3.4vw, 3.4rem); margin-right: calc(var(--g) * -1); background: var(--ink); }
-.shot img { display: block; width: 100%; max-width: calc(var(--w) * 1.25); height: auto; }
+.shot__b { padding: clamp(1.2rem, 2.6vw, 2.6rem) clamp(1.4rem, 3.4vw, 3.4rem) clamp(1.4rem, 3.4vw, 3.4rem); margin-right: calc(var(--g) * -1); background: var(--ink); color: var(--paper); }
+.shot .shot__b > * { max-width: calc(var(--w) * 1.25 + 2.6rem); margin-inline: auto; }
+.shot .shot__n { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; margin-block: 0 0.9rem; font-size: 0.95rem; }
+.shot__n b { font-family: var(--serif); font-weight: 900; font-size: 1.25rem; }
+.shot picture { display: block; padding: 0.9rem 0.8rem 0.9rem 1.2rem; background: linear-gradient(var(--hl, var(--mint)) 0 0) left / 0.45rem 100% no-repeat, #fff; }
+.shot img { display: block; width: 100%; height: auto; }
 .shot--flip { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-.shot--flip picture { grid-area: 1 / 1; margin: 0 0 0 calc(var(--g) * -1); }
+.shot--flip .shot__b { grid-area: 1 / 1; margin: 0 0 0 calc(var(--g) * -1); }
 .shot--flip figcaption { grid-area: 1 / 2; }
 .case .shot { grid-column: 1 / -1; margin: clamp(1rem, 3vw, 3rem) 0 0; padding: 0 var(--g) clamp(4rem, 7vw, 7rem) 0; }
 
@@ -225,7 +229,7 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .btn[hidden] { display: none; }
 .why { position: relative; padding-block: 0.25em; cursor: pointer; text-indent: 0; }
 .why mark { --hl: var(--mint); background-size: 0 0.14em; background-position: left 100%; color: inherit; padding: 0; transition: background-size 0.45s var(--pen), color 0.25s; }
-@media (hover: hover) { .why:not(:has(:disabled)):hover mark { background-size: 100% 0.14em; } }
+@media (hover: hover) { .why:not(:has(:disabled, :checked)):hover mark { background-size: 100% 0.14em; } }
 .why input:checked + mark { background-size: 100% 100%; color: var(--ink); }
 .why input:focus-visible + mark { outline: 3px solid var(--mint); outline-offset: 3px; }
 .is-open .why.amber input:not(:checked) + mark { --hl: var(--amber); background-size: 100% 100%; color: var(--ink); }
@@ -361,8 +365,9 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
   .hero__say > p { margin-top: 1rem; }
   .pins { margin: 0 calc(var(--g) * -1) 0; min-height: 0; height: clamp(16.5rem, 74vw, 34rem); }
   .shot, .shot--flip { grid-template-columns: minmax(0, 1fr); }
-  .shot--flip picture, .shot--flip figcaption { grid-area: auto; }
-  .shot picture, .shot--flip picture { margin-inline: calc(var(--g) * -1); padding: var(--g); }
+  .shot--flip .shot__b, .shot--flip figcaption { grid-area: auto; }
+  .shot .shot__b, .shot--flip .shot__b { margin-inline: calc(var(--g) * -1); padding: var(--g); }
+  .shot picture { padding: 0.4rem 0 0.4rem 0.45rem; }
   .case .shot { padding-inline: var(--g); margin-top: 3rem; }
   .mrules .blank aside { padding-left: 0; }
   .mrules .blank aside::before { display: none; }
@@ -378,6 +383,9 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
   .mrules aside::before { content: ''; position: absolute; left: 0; top: -1.4rem; bottom: calc(100% - 1.4rem); width: 1rem; border: solid var(--ci); border-width: 0 0 3px 3px; }
 }
 @media (max-width: 560px) {
+  .ask, .blind, .wont, .cost, .faq { padding-block: 3.2rem; } /* 一欄到底的時候，段落之間不用留那麼多 */
+  .shot { margin-top: 2.6rem; }
+  .case .shot { margin-top: 1.6rem; padding-bottom: 3.2rem; }
   .ring { margin-inline: calc(var(--g) * -0.4); }
   .ring__in { flex-direction: column; }
   .ring__in input { flex: none; }

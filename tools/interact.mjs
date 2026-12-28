@@ -32,7 +32,12 @@ const blind = async (p) => {
   await p.click('[data-hand]', { force: true }); // 還不能交，但按了要說缺什麼
   assert.equal(await p.locator('.is-open').count(), 0, '沒有指出依據不能交');
   assert.ok((await text(p, '[data-sum]')).includes('哪一句'));
-  await p.locator('.why').nth(1).click();
+  // 用滑鼠點的，游標還停在上面時，選到的那句要整句劃滿、字是深色，不能深底深字看不見
+  for (const i of [0, 2, 3, 1]) {
+    await p.locator('.why').nth(i).click(); await p.waitForTimeout(700); await p.locator('.why mark').nth(i).hover(); await p.waitForTimeout(500); // 頁面可能還在捲，再移到那句上面
+    const m = await p.locator('.why mark').nth(i).evaluate((e) => { const s = getComputedStyle(e); return { hover: e.matches(':hover'), size: s.backgroundSize, ink: s.color }; });
+    assert.deepEqual(m, { hover: true, size: '100% 100%', ink: 'rgb(16, 36, 31)' }, `第 ${i + 1} 句選了要看得見`);
+  }
   await p.click('[data-hand]');
   assert.ok((await text(p, '.rule li')).includes('5 分'));
   assert.ok((await text(p, '[data-sum]')).includes('差 3 分'));
@@ -153,7 +158,7 @@ const ok = await Promise.all([
   run('OpenSaid：按鈕寫什麼就做什麼', H, {}, async (p) => {
     for (const id of ['find', 'calm', 'plan', 'find']) await p.click(`[data-need=${id}]`);
     assert.equal(await text(p, '[data-next]'), '問下一題'); await p.click('[data-next]');
-    assert.ok((await text(p, '[data-q]')).includes('最難教'));
+    assert.ok((await text(p, '[data-q]')).includes('進貨'));
     for (const id of ['num', 'plan', 'find']) await p.click(`[data-need=${id}]`);
   }),
   run('OpenSaid：主按鈕直接問第一題，針板還看得到', H, {}, async (p) => {
@@ -167,13 +172,13 @@ const ok = await Promise.all([
     assert.deepEqual(await at(), a);
   }),
   run('OpenSaid：沒有立體繪圖時照樣能問', H, { noGL: true }, async (p) => {
-    await p.click('[data-need=lead]'); assert.ok((await text(p, '[data-a]')).includes('第三週'));
+    await p.click('[data-need=order]'); assert.ok((await text(p, '[data-a]')).includes('每週訂兩次'));
   }),
   run('OpenSaid：分數連到他說的話，報讀也聽得到', H, {}, async (p) => {
-    assert.ok((await p.textContent('[data-note]')).includes('退貨單'));
-    await p.click('[data-score=judge]');
-    assert.ok((await p.textContent('[data-note]')).includes('尺寸'));
-    await p.click('[data-score=team]'); assert.ok(await p.locator('[data-none]').isVisible());
+    for (const w of ['退貨單', '尺寸買錯']) assert.ok((await p.textContent('[data-note]')).includes(w), w);
+    await p.click('[data-score=plan]');
+    assert.ok((await p.textContent('[data-note]')).includes('備班'));
+    await p.click('[data-score=lead]'); assert.ok(await p.locator('[data-none]').isVisible());
   }),
   run('OpenSaid：交出去才看得到別人的分數', H, {}, blind),
   run('OpenSaid：減少動態時一樣可以交分', H, { reducedMotion: 'reduce' }, blind),
