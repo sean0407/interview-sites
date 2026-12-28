@@ -94,7 +94,7 @@ if (trace) {
     $$('[data-score]', trace).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.score === id)));
     $$('[data-quote]', trace).forEach((q) => q.classList.toggle('on', q.dataset.quote === id));
     none.hidden = m.score !== null;
-    const said = talk.flatMap((l) => l.say).find((x) => x.m === id)?.t.replace('|', '');
+    const said = talk.flatMap((l) => l.say).find((x) => x.m === id)?.t.replaceAll('|', '');
     const sr = Object.assign(document.createElement('span'), { className: 'sr', textContent: said ? `依據是應徵者說的：「${said}」` : '沒有對應的話。' });
     note.replaceChildren(m.note, sr);
     route();

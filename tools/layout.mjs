@@ -34,6 +34,37 @@ await Promise.all(pages.flatMap((url) => [320, 375].flatMap((width) => [[0, 0], 
   if (!ok) { bad++; console.log('沒過', url, width, long ? '長內容' : acted ? '按過之後' : '', JSON.stringify({ ...r, errors })); }
   await page.close();
 }))));
+// 標題不能斷在詞中間，六種寬度都看：有「|」的，每一段（.ph）都要放得進一行；沒有的，用斷詞判斷。
+const titles = 'h1, h2, h3, .steps__w, .door__q, .steps__eg, .flip__q, .mlist__r, .mrules__q, .foot__q, .foot__a, .scale span, .desk mark, .prac label, .faq summary';
+let cut = 0;
+await Promise.all(pages.map(async (url) => {
+  const page = await browser.newPage();
+  for (const width of [320, 375, 768, 1024, 1366, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(url); await page.evaluate(() => document.fonts.ready);
+    const found = await page.evaluate((titles) => {
+      const words = new Intl.Segmenter('zh-Hant', { granularity: 'word' }), out = [];
+      const check = (e, strict) => { // 逐字看位置，找出換行的地方
+        const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let text = ''; const at = [];
+        for (let n; (n = walk.nextNode());) for (let i = 0; i < n.data.length; i++) {
+          const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + 1);
+          const b = g.getClientRects()[0]; if (b?.width && !n.parentElement.closest('.sr')) { text += n.data[i]; at.push(b); }
+        }
+        const starts = new Set([...words.segment(text)].map((s) => s.index));
+        for (let i = 1; i < text.length; i++) if (at[i].top - at[i - 1].top > at[i].height * 0.4 && (strict || !starts.has(i))) out.push(`${text.slice(0, i)}／${text.slice(i)}`);
+      };
+      for (const e of document.querySelectorAll(titles)) {
+        if (!e.checkVisibility()) continue;
+        const parts = e.querySelectorAll('.ph');
+        if (parts.length > 1) parts.forEach((p) => check(p, true)); else check(e, false);
+      }
+      return [...new Set(out)];
+    }, titles);
+    if (found.length) { cut += found.length; console.log('斷在詞中間', url, width, found.join(' | ')); }
+  }
+  await page.close();
+}));
+bad += cut;
 await browser.close();
-console.log(bad ? `${bad} 個沒過` : `手機版面 ${pages.length * 6} 個組合都通過`);
+console.log(bad ? `${bad} 個沒過` : `手機版面 ${pages.length * 6} 個組合都通過，標題在六種寬度都沒有斷在詞中間`);
 process.exit(bad ? 1 : 0);

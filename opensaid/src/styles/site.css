@@ -142,7 +142,7 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .motion .flip:not(.is-in) .flip__new { transform: rotateX(-62deg); }
 
 /* 產品的實際畫面：圖照原本的樣子放，只加框 */
-.shot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--w)); gap: 1.6rem clamp(2rem, 5vw, 6rem); align-items: center; margin-top: clamp(3.5rem, 7vw, 7rem); }
+.shot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--w), 58%)); gap: 1.6rem clamp(2rem, 5vw, 6rem); align-items: center; margin-top: clamp(3.5rem, 7vw, 7rem); }
 .shot h3 { font-family: var(--serif); font-weight: 900; font-size: clamp(1.6rem, 1.1rem + 1.7vw, 2.8rem); letter-spacing: -0.02em; }
 .shot p { margin-top: 0.8rem; max-width: 27rem; }
 .shot .shot__n { font-size: 0.95rem; padding-left: 0.8rem; background: linear-gradient(var(--mint-ink) 0 0) left / 3px 100% no-repeat; }

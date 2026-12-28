@@ -39,19 +39,19 @@ export const hero = {
 };
 
 export const same = {
-  title: '同一件事，|他要聽的是另一種說法',
+  title: '同一件事，|他要聽的是|另一種說法',
   demo: '下面三段都是虛構示範。',
   list: [
-    { word: '不慌', tone: 'coral', from: '超商大夜班一年', say: '「半夜停電，我一個人先把冰櫃的貨移走，再打電話回報。」', need: '職缺寫的是「能獨立處理突發狀況」。' },
-    { word: '帶人', tone: 'blue', from: '社團迎新總召', say: '「沒有人想搬東西，我就先排好輪班表，自己搬第一趟。」', need: '職缺寫的是「帶領五人團隊」。' },
-    { word: '找原因', tone: 'leaf', from: '賣場工讀', say: '「退貨特別多，我把單子攤開來看，一半是尺寸買錯。」', need: '職缺寫的是「改善門市營運」。' },
+    { word: '不慌', tone: 'coral', from: '超商大夜班一年', say: '「半夜停電，|我一個人先把|冰櫃的貨移走，|再打電話回報。」', need: '職缺寫的是「能獨立處理突發狀況」。' },
+    { word: '帶人', tone: 'blue', from: '社團迎新總召', say: '「沒有人想搬東西，|我就先排好輪班表，|自己搬第一趟。」', need: '職缺寫的是「帶領五人團隊」。' },
+    { word: '找原因', tone: 'leaf', from: '賣場工讀', say: '「退貨特別多，|我把單子攤開來看，|一半是尺寸買錯。」', need: '職缺寫的是「改善門市營運」。' },
   ],
 };
 
 export type Question = { id: string; tab: string; ask: string; real: string; worry: string; say: string };
 export const questions: Question[] = [
   {
-    id: 'leave', tab: '離職原因', ask: '你為什麼想|離開現在的|公司？', real: '你會不會半年後，|也這樣離開我們？',
+    id: 'leave', tab: '離職原因', ask: '你為什麼想|離開現在的|公司？', real: '你會不會|半年後，|也這樣|離開我們？',
     worry: '他怕招到一個在逃跑的人。你抱怨得越仔細，他越擔心下一個被抱怨的是自己。',
     say: '說你在找什麼，而且這裡剛好有。離開只用一句話帶過。',
   },
@@ -90,7 +90,7 @@ export const practice = {
 };
 
 export const steps = {
-  title: '從睡不著的前一晚，|到走出那扇門',
+  title: '從睡不著的|前一晚，|到走出那扇門',
   list: [
     { shot: 'practice', when: '前一晚', what: '不用背稿', text: '匯入履歷、貼上職缺。它照你的經歷和這份工作出五題，用 Mac 的聲音問你，你用說的回答。', eg: '「你在履歷寫負責客服。|最難的是哪一通？」' },
     { shot: 'interview', when: '坐下來之後', what: '腦袋空白也不怕', text: '題目用大字留在畫面上，旁邊提醒你他在擔心什麼、你哪件事答得上。要先讓對方知道並同意；對方只同意轉成文字，就不會有建議。', eg: '他問你的缺點。|想知道的是：你知不知道|自己會在哪裡出錯。' },

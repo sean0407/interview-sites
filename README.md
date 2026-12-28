@@ -17,7 +17,7 @@ cd openwhy && npm install && npm run build && npm run serve
 | `node tools/interact.mjs` | 互動，含減少動態與沒有 JavaScript |
 | `node tools/head.mjs <url> <資料夾>` | 頁首、選單、換頁（Chrome 與 Safari 核心） |
 | `node tools/look.mjs <url> <資料夾>` | 溢出、擠扁、報錯，逐屏截圖 |
-| `node tools/layout.mjs` | 320 與 375 手機寬度（正常、長內容、按過按鈕之後） |
+| `node tools/layout.mjs` | 320 與 375 手機寬度（正常、長內容、按過按鈕之後）；標題在 320 到 1920 都沒有斷在詞中間 |
 | `node tools/slow-fonts.mjs <url>` | 字型很慢時不報錯 |
 
 單元測試也會核對網站說的話：價格各站只寫一次，和產品收款一致；已經查出不符合產品的說法不能再出現。產品功能改了，先改網站文字，再改測試。

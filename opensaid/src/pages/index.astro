@@ -83,7 +83,7 @@ const first = quote(35);
       <fieldset>
         <legend>{blind.item}</legend>
         <div class="scale">
-          {blind.scale.map((s, i) => <label><input type="radio" name="score" value={i + 1} /><b>{i + 1}</b><i class="peg" style={`--n:${i + 1}`} aria-hidden="true"></i><span>{s}</span><em>{blind.others.map((o, n) => o.score === i + 1 && <u class={`k${n}`} data-peer hidden>{o.short}</u>)}</em></label>)}
+          {blind.scale.map((s, i) => <label><input type="radio" name="score" value={i + 1} /><b>{i + 1}</b><i class="peg" style={`--n:${i + 1}`} aria-hidden="true"></i><span><Phrase text={s} /></span><em>{blind.others.map((o, n) => o.score === i + 1 && <u class={`k${n}`} data-peer hidden>{o.short}</u>)}</em></label>)}
         </div>
       </fieldset>
       <div class="rule" data-rule>
