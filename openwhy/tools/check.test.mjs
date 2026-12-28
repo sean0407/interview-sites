@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { check } from '../src/data/check.ts';
 import { readFileSync, readdirSync } from 'node:fs';
-import { practice, jobs, past, same, price, faq } from '../src/data/site.ts';
+import { practice, practiceADay, steps, jobs, past, same, price, faq } from '../src/data/site.ts';
 
 const on = (t) => Object.entries(check(t)).filter(([, v]) => v).map(([k]) => k);
 
@@ -46,4 +46,20 @@ test('退款寫的和服務做的一樣', () => {
 test('說過頭的話不能再出現', () => {
   const never = [/每一題說了什麼都留著/, /建議只用你給過的經歷/, /[^不]保證(錄取|上榜)/, /(點此|立即|馬上)下載/, /不會被發現|對方看不到/, /完全不(上傳|外傳)/];
   for (const [f, t] of source) for (const n of never) assert.doesNotMatch(t, n, f);
+});
+test('面試當下只有線上能用：三個地方都說，也不寫得像坐在同一個房間', () => {
+  assert.match(steps.only, /只有線上面試能用/);
+  assert.match(price.note, /只有線上面試會用到場次/);
+  assert.match(faq.find((x) => x.q.includes('現場')).a, /面試當下不行/);
+  for (const [f, t] of source) assert.doesNotMatch(t, /坐下來之後|走出來以後|走出那扇門|走進會議室/, f);
+});
+test('練習一天幾次只寫在一個地方，和服務的上限一樣', () => {
+  assert.equal(practiceADay, 3);
+  assert.ok(price.note.includes(`每天可以練 ${practiceADay} 次`));
+  for (const [f, t] of source) assert.doesNotMatch(t, /(每天|一天)[^。]{0,8}[0-9三] ?次/, f);
+});
+test('說得出文字送給誰、伺服器存什麼', () => {
+  assert.match(faq.find((x) => x.q.includes('傳到哪裡')).a, /Anthropic.*Claude/);
+  const a = faq.find((x) => x.q.includes('放在哪裡')).a;
+  for (const w of ['帳號', '用量', '付款紀錄', '只是經過']) assert.ok(a.includes(w), w);
 });
