@@ -23,7 +23,7 @@ export async function stack(ports, opts) {
   /** 每次換一個來源位址，才不會互相吃到限流；要測限流就自己給 ip。 */
   const send = (site, path, body, { headers = {}, ip = `10.0.${n >> 8}.${n++ & 255}`, raw } = {}) => fetch(`${all.sites[site].url}/api/${path}`, {
     method: 'POST', headers: { origin: all.sites[site].url, 'content-type': 'application/json', 'cf-connecting-ip': ip, ...headers },
-    body: raw ?? JSON.stringify({ place: site === 'openwhy' ? 'practice' : 'score', notice: '2026-12-27', token: `real-${n}-${Math.random()}`, ...body }),
+    body: raw ?? JSON.stringify({ place: site === 'openwhy' ? 'price' : 'cost', notice: '2026-12-27', token: `real-${n}-${Math.random()}`, ...body }),
   }).then(async (r) => ({ status: r.status, ...(await r.json()) }));
   return { ...all, own, send, turnstile: (m) => { mode = m; }, stop: async () => { await Promise.all(Object.values(own).map((s) => s.end())); await all.stop(); fake.close(); } };
 }

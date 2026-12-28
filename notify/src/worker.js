@@ -3,7 +3,7 @@
 import postgres from 'postgres';
 import { clean, valid } from './email.js';
 
-const PLACES = ['practice', 'price', 'score', 'cost'];
+const PLACES = ['price', 'cost'];
 const MAX = 4096;
 const reply = (status, error) => Response.json(error ? { error } : { ok: true }, { status, headers: { 'cache-control': 'no-store' } });
 const note = (what, e) => console.error(`notify ${what}`, String(e?.code ?? e?.name ?? 'unknown').slice(0, 40));

@@ -36,6 +36,8 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    {/* 電腦忙的時候瀏覽器會略過換頁動畫，並丟出一個錯誤；換頁照常，所以接住就好。要在第一次畫面之前掛上，不能放進後面的 script */}
+    <script is:inline>addEventListener('pagereveal', (e) => e.viewTransition?.ready.catch(() => {}));</script>
     <noscript><style>[data-js] { display: none !important; }</style></noscript>
   </head>
   <body>

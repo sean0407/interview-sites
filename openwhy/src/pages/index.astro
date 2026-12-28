@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Phrase from '../components/Phrase.astro';
+import Shot from '../components/Shot.astro';
 import Notify from '../../../notify/web/Notify.astro';
 import { hero, past, jobs, same, questions, practice, steps, promise, price, faq, site } from '../data/site';
 import { pillars } from '../data/check';
@@ -13,7 +14,7 @@ const q = questions[0], job = jobs[0];
       <div class="hero__say">
         <h1><Phrase text={hero.title} /></h1>
         <p>{hero.text}</p>
-        <div class="hero__act"><a class="btn" href="#practice"><span>{hero.cta}</span></a><small>{site.status}</small></div>
+        <div class="hero__act"><a class="btn" href="#practice"><span>{hero.cta}</span></a><small>{site.status}<br />{hero.only}</small></div>
       </div>
       <div class="hero__see">
         <div class="hero__pick">
@@ -36,7 +37,7 @@ const q = questions[0], job = jobs[0];
             <h3><Phrase text={x.say} /></h3>
             <p class="turn__need">{x.need}</p>
           </div>
-          <div class="slot" data-word={x.word} data-tone={x.tone} aria-hidden="true"><b>{x.word}</b></div>
+          <div class="slot" data-word={x.word} data-tone={x.tone} style={`--n:${x.word.length}`} aria-hidden="true"><b>{x.word}</b></div>
           <p class="sr">他聽到的是：{x.word}。</p>
         </article>
       ))}
@@ -69,11 +70,11 @@ const q = questions[0], job = jobs[0];
       <form class="prac__form" data-form>
         <label for="answer"><Phrase text={practice.question} /></label>
         <p id="answer-hint">{practice.hint}</p>
-        <textarea id="answer" name="answer" rows="7" maxlength="600" aria-describedby="answer-hint answer-tip" placeholder="去年有一次…" set:text={practice.start}></textarea>
         <div class="prac__act" data-js>
           <button type="button" class="btn" data-sample><span>看完整範例</span></button>
           <button type="button" class="plain" data-clear>清掉，寫我自己的</button>
         </div>
+        <textarea id="answer" name="answer" rows="5" maxlength="600" aria-describedby="answer-hint answer-tip" placeholder="去年有一次…" set:text={practice.start}></textarea>
       </form>
       <div class="wall" data-js>
         <ul>{pillars.map((p) => <li data-pillar={p.id}><div class="cube"><span><Phrase text={p.label} /></span></div><em class="sr" data-state>，還沒有</em></li>)}</ul>
@@ -83,22 +84,23 @@ const q = questions[0], job = jobs[0];
       </div>
     </div>
     <p class="prac__note">{practice.note}</p>
-    <Notify site={site} place="practice" title="App 開放那天，|要告訴你嗎？" />
   </section>
 
   <section class="steps" id="steps" aria-labelledby="steps-h">
     <h2 id="steps-h"><Phrase text={steps.title} /></h2>
-    <ol>{steps.list.map((s) => <li><p class="steps__w">{s.when}</p><div><h3>{s.what}</h3><p>{s.text}</p></div><p class="steps__eg"><Phrase text={s.eg} /></p></li>)}</ol>
+    <p class="steps__only">{steps.only}</p>
+    <ol>{steps.list.map((s) => <li><p class="steps__w">{s.when}</p><div><h3>{s.what}</h3><p>{s.text}</p></div><p class="steps__eg"><Phrase text={s.eg} /></p><Shot name={s.shot} /></li>)}</ol>
   </section>
 
   <section class="vow" aria-labelledby="vow-h">
     <h2 id="vow-h"><Phrase text={promise.title} /></h2>
     <div class="vow__list">{promise.list.map((p) => <div><h3>{p.t}</h3><p>{p.d}</p></div>)}</div>
+    <Shot name="consent" />
   </section>
 
   <section class="price" id="price" aria-labelledby="price-h">
     <div><h2 id="price-h"><Phrase text={price.title} /></h2><p>{price.text}</p><p>{price.note}</p></div>
-    <p class="price__n"><span>NT$</span><b>{price.low}</b><span>到</span><b>{price.high}</b><span>{price.unit}</span></p>
+    <p class="price__n"><span>NT$</span><b>{price.amount}</b><span>{price.unit}</span></p>
     <Notify site={site} place="price" title="現在還買不到，|開放時寄信給你" />
   </section>
 

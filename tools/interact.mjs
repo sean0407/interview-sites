@@ -32,12 +32,22 @@ const blind = async (p) => {
   await p.click('[data-hand]', { force: true }); // 還不能交，但按了要說缺什麼
   assert.equal(await p.locator('.is-open').count(), 0, '沒有指出依據不能交');
   assert.ok((await text(p, '[data-sum]')).includes('哪一句'));
-  await p.locator('.why').nth(1).click();
+  // 用滑鼠點的，游標還停在上面時，選到的那句要整句劃滿、字是深色，不能深底深字看不見
+  for (const i of [0, 2, 3, 1]) {
+    await p.locator('.why').nth(i).click(); await p.waitForTimeout(700); await p.locator('.why mark').nth(i).hover(); await p.waitForTimeout(500); // 頁面可能還在捲，再移到那句上面
+    const m = await p.locator('.why mark').nth(i).evaluate((e) => { const s = getComputedStyle(e); return { hover: e.matches(':hover'), size: s.backgroundSize, ink: s.color }; });
+    assert.deepEqual(m, { hover: true, size: '100% 100%', ink: 'rgb(16, 36, 31)' }, `第 ${i + 1} 句選了要看得見`);
+  }
   await p.click('[data-hand]');
   assert.ok((await text(p, '.rule li')).includes('5 分'));
   assert.ok((await text(p, '[data-sum]')).includes('差 3 分'));
+  // 產品交了就不能改，示範也一樣：滑鼠、鍵盤都改不動，焦點留在結果上
+  assert.equal(await p.evaluate(() => document.activeElement.hasAttribute('data-sum')), true, '交出後焦點要在結果上');
   await p.keyboard.press('ArrowRight');
-  assert.ok((await text(p, '[data-sum]')).includes('差 2 分'), '交出後改分要重算');
+  await p.locator('.scale label').nth(4).click({ force: true });
+  assert.equal(await p.locator('input[name=score]:checked').getAttribute('value'), '2', '交出後不能改分');
+  assert.equal(await p.locator('[data-blind] input:not(:disabled)').count(), 0);
+  assert.ok((await text(p, '[data-sum]')).includes('差 3 分'));
 };
 const ok = await Promise.all([
   run('OpenWhy：換職缺，字和三個連結一起換', Y, {}, async (p) => {
@@ -96,13 +106,38 @@ const ok = await Promise.all([
     assert.equal(await p.getAttribute('[data-knob]', 'aria-expanded'), 'true');
   }),
   run('OpenWhy：積木跟文字走，文字不送出', Y, {}, async (p) => {
-    const sent = []; p.on('request', (r) => sent.push(r.url()));
+    // 打的字不能離開網頁：不能有帶內容的請求，不能連到別的網站，網址和標頭裡也不能有打過的字。
+    // 只有自己網站上、固定的檔案（例如瀏覽器自己抓的圖示）可以再載入。
+    const sent = [], typed = '我只花一天就把退貨單整理完';
+    p.on('request', (r) => sent.push({ url: r.url(), method: r.method(), body: r.postData(), type: r.resourceType(), head: JSON.stringify(r.headers()) }));
+    p.on('websocket', (w) => sent.push({ url: w.url(), method: 'WS' }));
     assert.equal(await text(p, '[data-count]'), '2');
     await p.click('[data-sample]'); assert.equal(await text(p, '[data-count]'), '4');
     await p.click('[data-clear]'); assert.equal(await text(p, '[data-count]'), '0');
-    await p.fill('#answer', '我只花一天就把退貨單整理完'); assert.equal(await text(p, '[data-count]'), '2');
-    assert.deepEqual(sent, []);
+    await p.fill('#answer', typed); assert.equal(await text(p, '[data-count]'), '2');
+    await p.locator('#answer').blur(); await p.waitForTimeout(600); // 晚一點才送的也要抓到
+    const files = ['/favicon.svg', '/favicon.ico', '/apple-touch-icon.png'];
+    const leak = sent.filter((r) => r.method !== 'GET' || r.body || !files.some((f) => r.url === new URL(f, Y).href) || [typed, encodeURIComponent(typed)].some((t) => r.head.includes(t)));
+    assert.deepEqual(leak, []);
   }),
+  run('OpenWhy：往下捲也找得到選單，段落標題不會被蓋住', Y, {}, async (p) => {
+    const bottom = () => p.locator('.top').evaluate((e) => e.getBoundingClientRect().bottom);
+    for (const y of [1500, 2600, 4200]) {
+      await p.evaluate((t) => scrollTo({ top: t, behavior: 'instant' }), y); await p.waitForSelector('.top.is-fixed');
+      await p.locator('.top').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished))); // 滑下來的動畫停了才量
+      const b = await bottom(); assert.ok(b > 40 && b < 90, `捲到 ${y}，頁首底是 ${b}`);
+      assert.ok(await p.locator('.links a').first().isVisible());
+    }
+    await p.click('.links a[href="/#practice"]'); await p.waitForTimeout(1500);
+    assert.ok(await p.locator('#practice').evaluate((e) => e.getBoundingClientRect().top) >= await bottom() - 1);
+  }),
+  ...[[375, 667], [320, 568]].map(([width, height]) => run(`OpenWhy：${width} 手機上，打字區和四塊積木在同一屏`, Y, { viewport: { width, height } }, async (p) => {
+    await p.click('[data-clear]');
+    await p.locator('#answer').evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY - 80, behavior: 'instant' })); await p.waitForTimeout(500);
+    const box = await p.locator('#answer').boundingBox(), last = await p.locator('.wall li').last().boundingBox(), n = await p.locator('.wall__n').boundingBox();
+    assert.ok(box.y >= 62 && last.y > box.y && n.y + n.height < height, JSON.stringify({ box, last, n }));
+    assert.ok(n.y + n.height - box.y < 330, '鍵盤打開時也要看得到');
+  })),
   run('OpenWhy：減少動態時內容全部看得到', Y, { reducedMotion: 'reduce' }, async (p) => {
     assert.ok(await p.locator('[data-say]').isVisible()); assert.ok(!(await p.locator('[data-knob]').isVisible()));
     await p.click('[data-q=weak]'); assert.ok((await text(p, '[data-real]')).includes('出錯'));
@@ -123,7 +158,7 @@ const ok = await Promise.all([
   run('OpenSaid：按鈕寫什麼就做什麼', H, {}, async (p) => {
     for (const id of ['find', 'calm', 'plan', 'find']) await p.click(`[data-need=${id}]`);
     assert.equal(await text(p, '[data-next]'), '問下一題'); await p.click('[data-next]');
-    assert.ok((await text(p, '[data-q]')).includes('最難教'));
+    assert.ok((await text(p, '[data-q]')).includes('進貨'));
     for (const id of ['num', 'plan', 'find']) await p.click(`[data-need=${id}]`);
   }),
   run('OpenSaid：主按鈕直接問第一題，針板還看得到', H, {}, async (p) => {
@@ -137,16 +172,40 @@ const ok = await Promise.all([
     assert.deepEqual(await at(), a);
   }),
   run('OpenSaid：沒有立體繪圖時照樣能問', H, { noGL: true }, async (p) => {
-    await p.click('[data-need=lead]'); assert.ok((await text(p, '[data-a]')).includes('第三週'));
+    await p.click('[data-need=order]'); assert.ok((await text(p, '[data-a]')).includes('每週訂兩次'));
   }),
   run('OpenSaid：分數連到他說的話，報讀也聽得到', H, {}, async (p) => {
-    assert.ok((await p.textContent('[data-note]')).includes('退貨單'));
-    await p.click('[data-score=judge]');
-    assert.ok((await p.textContent('[data-note]')).includes('尺寸'));
-    await p.click('[data-score=team]'); assert.ok(await p.locator('[data-none]').isVisible());
+    for (const w of ['退貨單', '尺寸買錯']) assert.ok((await p.textContent('[data-note]')).includes(w), w);
+    await p.click('[data-score=plan]');
+    assert.ok((await p.textContent('[data-note]')).includes('備班'));
+    await p.click('[data-score=lead]'); assert.ok(await p.locator('[data-none]').isVisible());
   }),
   run('OpenSaid：交出去才看得到別人的分數', H, {}, blind),
   run('OpenSaid：減少動態時一樣可以交分', H, { reducedMotion: 'reduce' }, blind),
+  ...[1280, 375].map((width) => run(`OpenSaid：產品畫面 ${width} 寬載得到、有說明、標明虛構`, H, { viewport: { width, height: 800 } }, async (p) => {
+    const shots = p.locator('.shot'); assert.equal(await shots.count(), 3);
+    for (const s of await shots.all()) {
+      await s.scrollIntoViewIfNeeded(); const img = s.locator('img');
+      await img.evaluate((e) => e.complete || new Promise((r) => { e.onload = e.onerror = r; }));
+      const x = await img.evaluate((e) => ({ src: e.currentSrc, ratio: Math.abs(e.naturalWidth / e.naturalHeight - e.clientWidth / e.clientHeight), alt: e.alt.length, w: e.clientWidth, lazy: e.loading }));
+      assert.ok(x.src.endsWith(width < 561 ? '-phone.avif' : '-wide.avif'), x.src);
+      assert.ok(x.ratio < 0.02 && x.alt > 20 && x.w > 250 && x.lazy === 'lazy', JSON.stringify(x));
+      assert.ok((await s.innerText()).includes('虛構'));
+    }
+  })),
+  run('OpenSaid：從別頁過來，螢光筆只劃過那一個標題', H + 'method/', {}, async (p) => {
+    assert.equal(await p.locator('.is-swept').count(), 0, '直接打開不劃');
+    await p.click('.mrules .btn'); await p.waitForURL('**/#score'); await p.waitForSelector('#blind-h.is-swept');
+    assert.equal(await p.locator('.is-swept').count(), 1);
+  }),
+  ...[['OpenWhy', Y, 'a.mark'], ['OpenSaid', H, '.mrules .btn']].map(([name, url, link]) => run(`${name}：瀏覽器略過換頁動畫時不留錯誤`, url + 'method/', {}, async (p) => { // 電腦忙的時候瀏覽器會自己略過
+    await p.addInitScript(() => addEventListener('pagereveal', (e) => { if (e.viewTransition) { window.skipped = true; e.viewTransition.skipTransition(); } }));
+    await p.locator(link).first().click(); await p.waitForURL((u) => u.pathname === '/'); await p.waitForFunction(() => window.skipped); await p.waitForTimeout(300);
+  })),
+  run('OpenSaid：減少動態時換頁不劃標題', H + 'method/', { reducedMotion: 'reduce' }, async (p) => {
+    await p.click('.mrules .btn'); await p.waitForURL('**/#score'); await p.waitForTimeout(600);
+    assert.equal(await p.locator('.is-swept').count(), 0);
+  }),
   run('OpenSaid：拖場次時總價與報讀一致', H, {}, async (p) => {
     await p.fill('#n', '83');
     await p.waitForFunction(() => document.querySelector('[data-total]').textContent === '8,480', null, { timeout: 5000 }); // 數字會跑一段動畫

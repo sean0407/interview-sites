@@ -1,12 +1,17 @@
 @font-face { font-family: 'YSerif'; font-weight: 900; font-display: swap; src: url('/fonts/serif-900.woff2') format('woff2'); }
 @font-face { font-family: 'YSans'; font-weight: 400 700; font-display: swap; src: url('/fonts/sans.woff2') format('woff2'); }
 @view-transition { navigation: auto; }
-/* 換頁：螢光筆由左往右劃過，新的一頁在筆跡後面 */
-@keyframes mark-over { to { clip-path: inset(0 0 0 100%); } }
-@keyframes mark-off { from { clip-path: inset(0 100% 0 0); } }
-::view-transition { background: #8fe3c0; }
-::view-transition-old(root) { animation: mark-over 0.6s cubic-bezier(0.5, 0, 0.2, 1) both; mix-blend-mode: normal; }
-::view-transition-new(root) { animation: mark-off 0.6s cubic-bezier(0.5, 0, 0.2, 1) 0.12s both; mix-blend-mode: normal; }
+/* 換頁：畫面很快換過去，螢光筆只劃過新頁要看的那個標題 */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+@keyframes sweep {
+  0% { background-size: 0 100%; background-position: 0 0; }
+  45%, 60% { background-size: 100% 100%; color: #10241f; }
+  45% { background-position: 0 0; } 45.1%, 100% { background-position: 100% 0; }
+  100% { background-size: 0 100%; }
+}
+.is-swept .ph, .is-swept:not(:has(.ph)) { background: linear-gradient(#8fe3c0 0 0) 0 0 / 0 100% no-repeat; animation: sweep 1.1s cubic-bezier(0.5, 0, 0.2, 1) 0.25s; }
+.is-swept .ph + .ph { animation-delay: 0.4s; }
+.is-swept .ph + .ph + .ph { animation-delay: 0.55s; }
 @property --s { syntax: '<number>'; inherits: true; initial-value: 3; }
 :root {
   --paper: #e9eeeb; --white: #fbfdfc; --ink: #10241f; --soft: #45564f; --line: #b9c5bf;
@@ -87,6 +92,7 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .hero__say > p { max-width: 27rem; margin-top: 1.5rem; }
 .hero__act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; margin-top: 1.7rem; }
 .hero__act small { font-size: 0.95rem; }
+.hero__say > .hero__only { margin-top: 1.1rem; font-weight: 700; color: var(--mint); }
 .pins { position: relative; z-index: -1; margin: -3rem calc(var(--g) * -1) -1rem clamp(-14rem, -12vw, -4rem); min-height: 24rem; }
 .pins canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pins__k { position: absolute; right: var(--g); bottom: 1.4rem; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; }
@@ -126,8 +132,8 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .flip:nth-child(2) .flip__new { transition-delay: 0.2s; }
 .flip:nth-child(3) .flip__new { transition-delay: 0.4s; }
 .flip__old s { text-decoration-thickness: 2px; color: var(--soft); }
-.flip__new { display: grid; grid-template-rows: 1fr auto; gap: 1.6rem; background: var(--ink); color: var(--paper); padding: clamp(1.4rem, 2.2vw, 2.2rem); min-height: clamp(19rem, 27vw, 27rem); }
-.flip__q { font-family: var(--serif); font-weight: 900; font-size: clamp(1.45rem, 0.8rem + 1.55vw, 2.45rem); line-height: 1.5; }
+.flip__new { container-type: inline-size; display: grid; grid-template-rows: 1fr auto; gap: 1.6rem; background: var(--ink); color: var(--paper); padding: clamp(1.4rem, 2.2vw, 2.2rem); min-height: clamp(19rem, 27vw, 27rem); }
+.flip__q { font-family: var(--serif); font-weight: 900; font-size: min(clamp(1.45rem, 0.8rem + 1.55vw, 2.45rem), 10.8cqi); line-height: 1.5; } /* 一行最多九個字，字型還沒載好時也放得下 */
 .flip__old { margin-bottom: 0.7rem; font-size: 1.2em; }
 .flip__f { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 1rem; align-items: baseline; font-size: 0.98em; }
 .flip__f mark { justify-self: start; }
@@ -135,6 +141,22 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .flip:nth-child(3) mark { --hl: var(--amber); }
 .flip__new { transform-origin: 50% 0; transition: transform 1s cubic-bezier(0.5, 0, 0.15, 1); }
 .motion .flip:not(.is-in) .flip__new { transform: rotateX(-62deg); }
+
+/* 產品的實際畫面：放在墨綠的板子上，板子貼到頁面邊緣，和首屏同一塊顏色。
+   板子上緣寫這是產品的哪一頁、內容是虛構的；左邊那道螢光筆和分數卡同一種。畫面只裁切，不改色、不加字，也不畫假的視窗 */
+.shot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1.6rem clamp(2rem, 5vw, 6rem); align-items: center; margin-top: clamp(3.5rem, 7vw, 7rem); }
+.shot h3 { font-family: var(--serif); font-weight: 900; font-size: clamp(1.6rem, 1.1rem + 1.7vw, 2.8rem); letter-spacing: -0.02em; }
+.shot p { margin-top: 0.8rem; max-width: 27rem; }
+.shot__b { padding: clamp(1.2rem, 2.6vw, 2.6rem) clamp(1.4rem, 3.4vw, 3.4rem) clamp(1.4rem, 3.4vw, 3.4rem); margin-right: calc(var(--g) * -1); background: var(--ink); color: var(--paper); }
+.shot .shot__b > * { max-width: calc(var(--w) * 1.25 + 2.6rem); margin-inline: auto; }
+.shot .shot__n { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; margin-block: 0 0.9rem; font-size: 0.95rem; }
+.shot__n b { font-family: var(--serif); font-weight: 900; font-size: 1.25rem; }
+.shot picture { display: block; padding: 0.9rem 0.8rem 0.9rem 1.2rem; background: linear-gradient(var(--hl, var(--mint)) 0 0) left / 0.45rem 100% no-repeat, #fff; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot--flip { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.shot--flip .shot__b { grid-area: 1 / 1; margin: 0 0 0 calc(var(--g) * -1); }
+.shot--flip figcaption { grid-area: 1 / 2; }
+.case .shot { grid-column: 1 / -1; margin: clamp(1rem, 3vw, 3rem) 0 0; padding: 0 var(--g) clamp(4rem, 7vw, 7rem) 0; }
 
 /* 每個分數連回一句話 */
 .case { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: 2.5rem clamp(2rem, 5vw, 6rem); padding: 0 0 0 var(--g); align-items: stretch; }
@@ -168,7 +190,7 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .peg { display: block; width: 5rem; height: 2.4rem; background: linear-gradient(var(--mint) 0 0) left bottom / calc(var(--n) * 20%) var(--h, 100%) no-repeat, linear-gradient(#4a7063 0 0) left bottom / 100% 28% no-repeat; mask: repeating-linear-gradient(90deg, #000 0 14%, transparent 14% 20%); transition: background-size 0.7s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .scale .peg { width: min(100%, 5rem); --h: 62%; }
 .scale label:has(:checked) .peg { --h: 100%; background-image: linear-gradient(var(--ink) 0 0), linear-gradient(#4a8a73 0 0); }
-@media (hover: hover) { .scale label:hover .peg { --h: 100%; } }
+@media (hover: hover) { .scale label:not(:has(:disabled)):hover .peg { --h: 100%; } }
 .blind__l > p { margin-top: 1.6rem; max-width: 28rem; }
 .blind__ask { color: var(--mint); font-weight: 700; }
 .blind blockquote { font-family: var(--serif); font-weight: 900; font-size: clamp(1.3rem, 1rem + 0.95vw, 1.9rem); line-height: 1.5; margin: 0.6rem 0 0; text-indent: -0.5em; padding-left: 0.5em; }
@@ -179,9 +201,10 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .scale input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .scale b { font-family: var(--serif); font-weight: 900; font-size: clamp(2rem, 3.4vw, 3.4rem); line-height: 1.1; }
 .scale span { font-size: 0.95rem; line-height: 1.45; }
+.scale input:disabled, .why input:disabled + mark { cursor: default; }
 .scale label:has(:checked) { background-size: 100% 100%, auto; color: var(--ink); }
 .scale label:has(:focus-visible) { outline: 3px solid var(--mint); outline-offset: 3px; z-index: 1; }
-@media (hover: hover) { .scale label:hover { background-size: 0.5rem 100%, auto; } .scale label:has(:checked):hover { background-size: 100% 100%, auto; } }
+@media (hover: hover) { .scale label:not(:has(:disabled)):hover { background-size: 0.5rem 100%, auto; } .scale label:has(:checked):hover { background-size: 100% 100%, auto; } }
 .rule { margin-top: 1.2rem; }
 .k0 { --k: var(--lilac); }
 .k1 { --k: var(--amber); }
@@ -206,7 +229,7 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .btn[hidden] { display: none; }
 .why { position: relative; padding-block: 0.25em; cursor: pointer; text-indent: 0; }
 .why mark { --hl: var(--mint); background-size: 0 0.14em; background-position: left 100%; color: inherit; padding: 0; transition: background-size 0.45s var(--pen), color 0.25s; }
-@media (hover: hover) { .why:hover mark { background-size: 100% 0.14em; } }
+@media (hover: hover) { .why:not(:has(:disabled, :checked)):hover mark { background-size: 100% 0.14em; } }
 .why input:checked + mark { background-size: 100% 100%; color: var(--ink); }
 .why input:focus-visible + mark { outline: 3px solid var(--mint); outline-offset: 3px; }
 .is-open .why.amber input:not(:checked) + mark { --hl: var(--amber); background-size: 100% 100%; color: var(--ink); }
@@ -282,6 +305,12 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .mrules h2 + p { margin-top: 1rem; max-width: 34rem; }
 .mrules aside { padding-top: clamp(0.2rem, 0.9vw, 1.1rem); }
 .mrules__q { font-family: var(--serif); font-weight: 900; font-size: clamp(1.35rem, 1rem + 1.2vw, 2.1rem); line-height: 1.75; }
+/* 沒有證據：針全部躺平，不是 1 分 */
+.mrules .blank { background: var(--amber); margin: clamp(1.5rem, 3vw, 3rem) calc(var(--g) * -1); padding: clamp(3rem, 5vw, 5.5rem) var(--g); align-items: center; }
+.blank h2::after { display: none; }
+.blank__v { display: grid; gap: 0.9rem; margin-bottom: 1.6rem; font-family: var(--serif); font-size: clamp(2.6rem, 1.2rem + 5vw, 6.2rem); line-height: 1.1; letter-spacing: -0.03em; }
+.blank__v b { font-weight: 900; }
+.blank__v .peg { width: min(100%, 24rem); height: 3.4rem; background: linear-gradient(var(--ink) 0 0) left bottom / 100% 18% no-repeat; }
 .mrules .split { background: var(--ink); color: var(--paper); margin: clamp(1.5rem, 3vw, 3rem) calc(var(--g) * -1); padding: clamp(3.5rem, 6vw, 6.5rem) var(--g); }
 .split h2 { grid-column: 1; }
 .split h2::after { display: none; }
@@ -321,11 +350,6 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .priv__l h2 { font-size: clamp(1.3rem, 1.1rem + 0.8vw, 1.8rem); line-height: 1.4; letter-spacing: 0; }
 .priv__l p { max-width: 42rem; }
 .priv .ring { margin-top: clamp(2.5rem, 5vw, 5rem); }
-.blind__n { background: var(--ink); padding: 0 var(--g) clamp(4rem, 5.6vw, 6.5rem); }
-.blind__n .ring { background: var(--mint); }
-.blind__n .ring :focus-visible { outline-color: var(--ink); }
-.blind__n .ring__w, .blind__n .ring__m.is-bad { color: var(--ink); }
-.blind__n .btn { --mint: var(--white); } /* 滑過時換成白底，不和綠底混在一起 */
 .cost .ring { grid-column: 1 / -1; }
 .priv { background: var(--white); padding: clamp(2.5rem, 5vw, 5rem) var(--g) clamp(4.5rem, 9vw, 9rem); }
 .priv .ring { background: var(--paper); }
@@ -340,8 +364,15 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
   .hero h1 { font-size: clamp(2.6rem, 13.2vw, 6rem); }
   .hero__say > p { margin-top: 1rem; }
   .pins { margin: 0 calc(var(--g) * -1) 0; min-height: 0; height: clamp(16.5rem, 74vw, 34rem); }
+  .shot, .shot--flip { grid-template-columns: minmax(0, 1fr); }
+  .shot--flip .shot__b, .shot--flip figcaption { grid-area: auto; }
+  .shot .shot__b, .shot--flip .shot__b { margin-inline: calc(var(--g) * -1); padding: var(--g); }
+  .shot picture { padding: 0.4rem 0 0.4rem 0.45rem; }
+  .case .shot { padding-inline: var(--g); margin-top: 3rem; }
+  .mrules .blank aside { padding-left: 0; }
+  .mrules .blank aside::before { display: none; }
   .case { padding-left: 0; gap: 0; }
-  .case__say { padding-inline: var(--g); }
+  .case__say { padding-inline: var(--g); padding-bottom: 2.4rem; }
   .flip__new { min-height: 0; }
   .desk { padding-left: var(--g); }
   .talk { padding-left: 1.4rem; }
@@ -352,6 +383,9 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
   .mrules aside::before { content: ''; position: absolute; left: 0; top: -1.4rem; bottom: calc(100% - 1.4rem); width: 1rem; border: solid var(--ci); border-width: 0 0 3px 3px; }
 }
 @media (max-width: 560px) {
+  .ask, .blind, .wont, .cost, .faq { padding-block: 3.2rem; } /* 一欄到底的時候，段落之間不用留那麼多 */
+  .shot { margin-top: 2.6rem; }
+  .case .shot { margin-top: 1.6rem; padding-bottom: 3.2rem; }
   .ring { margin-inline: calc(var(--g) * -0.4); }
   .ring__in { flex-direction: column; }
   .ring__in input { flex: none; }

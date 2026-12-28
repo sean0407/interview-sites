@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Phrase from '../components/Phrase.astro';
+import Shot from '../components/Shot.astro';
 import Notify from '../../../notify/web/Notify.astro';
 import { hero, board, ask, trace, marks, talk, blind, wont, cost, plans, faq, site } from '../data/site';
 import { quote, money, detail } from '../data/cost';
@@ -12,11 +13,12 @@ const first = quote(35);
       <h1><Phrase text={hero.title} /></h1>
       <p>{hero.text}</p>
       <div class="hero__act"><a class="btn btn--mint" href="#try" data-start><span>{hero.cta}</span></a><small>{site.status}</small></div>
+      <p class="hero__only">{hero.only}</p>
     </div>
     <div class="pins" data-pins data-js>
       <canvas aria-hidden="true"></canvas>
       <p class="pins__k" aria-hidden="true"><i></i>這份工作需要的<b></b>他說得出來的</p>
-      <ul class="pins__l" aria-label="這份工作需要的五件事，點選就問那一題">{board.needs.map((n) => <li data-tag={n.id}><button type="button" data-need={n.id} aria-pressed="false">{n.name}<em class="sr" data-state>，還沒問</em></button></li>)}</ul>
+      <ul class="pins__l" aria-label="這份工作需要的事，點選就問那一題">{board.needs.map((n) => <li data-tag={n.id}><button type="button" data-need={n.id} aria-pressed="false">{n.name}<em class="sr" data-state>，還沒問</em></button></li>)}</ul>
     </div>
     <div class="talkbox" id="try">
       <div class="talkbox__t">
@@ -41,6 +43,7 @@ const first = quote(35);
           <div class="flip__new"><p class="flip__q"><Phrase text={x.q} /></p><p class="flip__f"><span>{x.from}寫的</span><mark>{x.bit}</mark><span>要看的是</span><b>{x.see}</b></p></div>
         </div>
       </li>))}</ol>
+    <Shot name="standard" />
   </section>
 
   <section class="case" id="trace" data-trace aria-labelledby="case-h">
@@ -51,7 +54,7 @@ const first = quote(35);
         {marks.map((m, i) => (
           <li>
             <button type="button" class={`sc ${m.tone}`} data-score={m.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-              <b class:list={{ none: m.score === null }}>{m.score ?? '不給分'}</b><span>{m.name}</span>
+              <b class:list={{ none: m.score === null }}>{m.score ?? '證據不足'}</b><span>{m.name}</span>
             </button>
           </li>
         ))}
@@ -66,6 +69,7 @@ const first = quote(35);
         <p class="talk__none" data-none hidden>找不到依據，所以寫「證據不足」，不給低分。</p>
       </div>
     </div>
+    <Shot name="score" tone="lilac" flip />
     <svg class="wire" data-wire aria-hidden="true"><path></path><path class="run"></path><circle r="6" cx="-20"></circle></svg>
   </section>
 
@@ -80,12 +84,12 @@ const first = quote(35);
       <fieldset>
         <legend>{blind.item}</legend>
         <div class="scale">
-          {blind.scale.map((s, i) => <label><input type="radio" name="score" value={i + 1} /><b>{i + 1}</b><i class="peg" style={`--n:${i + 1}`} aria-hidden="true"></i><span>{s}</span><em>{blind.others.map((o, n) => o.score === i + 1 && <u class={`k${n}`} data-peer hidden>{o.short}</u>)}</em></label>)}
+          {blind.scale.map((s, i) => <label><input type="radio" name="score" value={i + 1} /><b>{i + 1}</b><i class="peg" style={`--n:${i + 1}`} aria-hidden="true"></i><span><Phrase text={s} /></span><em>{blind.others.map((o, n) => o.score === i + 1 && <u class={`k${n}`} data-peer hidden>{o.short}</u>)}</em></label>)}
         </div>
       </fieldset>
       <div class="rule" data-rule>
         <div class="rule__go" data-js>
-          <p class="rule__sum" data-sum role="status">選一個分數，再點出依據的那一句。</p>
+          <p class="rule__sum" data-sum role="status" tabindex="-1">選一個分數，再點出依據的那一句。</p>
           <button type="button" class="btn btn--mint" data-hand aria-disabled="true"><span>交出我的分數</span></button>
         </div>
         <noscript><p class="rule__sum">這段示範要開啟 JavaScript 才能操作。</p></noscript>
@@ -95,15 +99,15 @@ const first = quote(35);
       </div>
     </div>
   </section>
-  <div class="blind__n"><Notify site={site} place="score" title="下一場面試，|想用這套方法評？" /></div>
 
   <section class="wont" aria-labelledby="wont-h">
     <h2 id="wont-h"><Phrase text={wont.title} /></h2>
     <ul>{wont.list.map((w) => <li><p class="wont__t"><s><Phrase text={w.t} /></s></p><p>{w.d}</p></li>)}</ul>
+    <Shot name="compare" tone="amber" />
   </section>
 
   <section class="cost" id="cost" aria-labelledby="cost-h">
-    <div class="cost__h"><h2 id="cost-h"><Phrase text={cost.title} /></h2><p>{cost.text}</p><p class="cost__n">{cost.note}</p></div>
+    <div class="cost__h"><h2 id="cost-h"><Phrase text={cost.title} /></h2><p><b>{hero.only}</b></p><p>{cost.text}</p><p class="cost__n">{cost.note}</p></div>
     <div class="cost__c">
       <label for="n" data-js>這一季打算面試幾場</label>
       <noscript><p><b>例如一季面試 35 場</b></p></noscript>
