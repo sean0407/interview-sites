@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { check } from '../src/data/check.ts';
 import { readFileSync, readdirSync } from 'node:fs';
-import { practice, practiceADay, steps, jobs, past, same, price, faq } from '../src/data/site.ts';
+import { hero, practice, practiceADay, steps, jobs, past, same, price, faq } from '../src/data/site.ts';
 
 const on = (t) => Object.entries(check(t)).filter(([, v]) => v).map(([k]) => k);
 
@@ -48,6 +48,7 @@ test('說過頭的話不能再出現', () => {
   for (const [f, t] of source) for (const n of never) assert.doesNotMatch(t, n, f);
 });
 test('面試當下只有線上能用：三個地方都說，也不寫得像坐在同一個房間', () => {
+  assert.match(hero.only, /只有線上面試能用/);
   assert.match(steps.only, /只有線上面試能用/);
   assert.match(price.note, /只有線上面試會用到場次/);
   assert.match(faq.find((x) => x.q.includes('現場')).a, /面試當下不行/);
@@ -61,5 +62,5 @@ test('練習一天幾次只寫在一個地方，和服務的上限一樣', () =>
 test('說得出文字送給誰、伺服器存什麼', () => {
   assert.match(faq.find((x) => x.q.includes('傳到哪裡')).a, /Anthropic.*Claude/);
   const a = faq.find((x) => x.q.includes('放在哪裡')).a;
-  for (const w of ['帳號', '用量', '付款紀錄', '只是經過']) assert.ok(a.includes(w), w);
+  for (const w of ['帳號', '用量', '付款紀錄', '只經過我們的伺服器']) assert.ok(a.includes(w), w);
 });
