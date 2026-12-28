@@ -101,12 +101,19 @@ const ok = await Promise.all([
     assert.equal(await p.getAttribute('[data-knob]', 'aria-expanded'), 'true');
   }),
   run('OpenWhy：積木跟文字走，文字不送出', Y, {}, async (p) => {
-    const sent = []; p.on('request', (r) => sent.push(r.url()));
+    // 打的字不能離開網頁：不能有帶內容的請求，不能連到別的網站，網址和標頭裡也不能有打過的字。
+    // 只有自己網站上、固定的檔案（例如瀏覽器自己抓的圖示）可以再載入。
+    const sent = [], typed = '我只花一天就把退貨單整理完';
+    p.on('request', (r) => sent.push({ url: r.url(), method: r.method(), body: r.postData(), type: r.resourceType(), head: JSON.stringify(r.headers()) }));
+    p.on('websocket', (w) => sent.push({ url: w.url(), method: 'WS' }));
     assert.equal(await text(p, '[data-count]'), '2');
     await p.click('[data-sample]'); assert.equal(await text(p, '[data-count]'), '4');
     await p.click('[data-clear]'); assert.equal(await text(p, '[data-count]'), '0');
-    await p.fill('#answer', '我只花一天就把退貨單整理完'); assert.equal(await text(p, '[data-count]'), '2');
-    assert.deepEqual(sent, []);
+    await p.fill('#answer', typed); assert.equal(await text(p, '[data-count]'), '2');
+    await p.locator('#answer').blur(); await p.waitForTimeout(600); // 晚一點才送的也要抓到
+    const files = ['/favicon.svg', '/favicon.ico', '/apple-touch-icon.png'];
+    const leak = sent.filter((r) => r.method !== 'GET' || r.body || !files.some((f) => r.url === new URL(f, Y).href) || [typed, encodeURIComponent(typed)].some((t) => r.head.includes(t)));
+    assert.deepEqual(leak, []);
   }),
   run('OpenWhy：往下捲也找得到選單，段落標題不會被蓋住', Y, {}, async (p) => {
     const bottom = () => p.locator('.top').evaluate((e) => e.getBoundingClientRect().bottom);
