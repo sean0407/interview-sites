@@ -8,7 +8,7 @@ begin;
 -- Email 的格式和 src/email.js 是同一條，改一邊要改另一邊（測試會比對）。
 create table waitlist (
   email       text primary key check (email = lower(email) and length(email) between 6 and 254 and email ~ '^[a-z0-9_][a-z0-9_.+''&=~-]*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$'),
-  place       text not null check (place in ('practice', 'price', 'score', 'cost')),
+  place       text not null check (place in ('price', 'cost')),
   notice      text not null check (length(notice) <= 10), -- 登記時看到的說明版本
   created_at  timestamptz not null default now(),
   notified_at timestamptz                                  -- 開放通知寄出的時間

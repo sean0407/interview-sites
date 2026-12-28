@@ -28,7 +28,7 @@ const form = (p, place) => p.locator(`[data-notify][data-place=${place}]`);
 const said = (f, want) => f.locator('[data-msg]').filter({ hasText: want }).waitFor({ timeout: 5000 });
 const has = async (site, email) => (await s.own[site]`select place, notice from waitlist where email = ${email}`)[0];
 
-for (const [site, place] of [['openwhy', 'practice'], ['openwhy', 'price'], ['opensaid', 'score'], ['opensaid', 'cost']]) {
+for (const [site, place] of [['openwhy', 'price'], ['opensaid', 'cost']]) {
   test(`AC1：${site} 的 ${place} 可以登記；碰欄位之前不載入 Turnstile`, async () => {
     const { p, asked, done } = await visit(site), f = form(p, place), email = `${place}@example.com`;
     await p.waitForTimeout(300);
@@ -85,7 +85,7 @@ test('AC3：真人檢查被擋或出錯時說明原因，恢復後不用重新�
   await f.locator('button').click();
   await said(f, '登記好了');
   await a.done();
-  const b = await visit('opensaid', '/', { script: `window.__break = true; ${FAKE}` }), g = form(b.p, 'score');
+  const b = await visit('opensaid', '/', { script: `window.__break = true; ${FAKE}` }), g = form(b.p, 'cost');
   await g.locator('input').fill('broken@example.com');
   await b.p.waitForTimeout(200); // 還沒按就先壞了
   await g.locator('button').click();
@@ -115,7 +115,7 @@ test('AC3：真人檢查偶爾失敗會自己重試；設定錯誤不重試', as
 });
 
 test('連按兩次只送一次', async () => {
-  const { p, done } = await visit('openwhy'), f = form(p, 'practice');
+  const { p, done } = await visit('openwhy'), f = form(p, 'price');
   let n = 0;
   await p.route('**/api/notify', async (r) => { n++; await new Promise((ok) => setTimeout(ok, 300)); await r.continue(); });
   await f.locator('input').fill('twice@example.com');
@@ -138,7 +138,7 @@ test('AC12：關掉 JavaScript 時沒有按了沒反應的表單，並說明怎�
 test('AC4：按鈕旁與說明頁寫齊該寫的事，沒有預先勾選', async () => {
   for (const site of ['openwhy', 'opensaid']) {
     const { p, done } = await visit(site), near = await p.locator('.ring__w').allInnerTexts();
-    assert.equal(near.length, 2);
+    assert.equal(near.length, 1);
     for (const t of near) for (const w of ['收下', '寄一封', '30 天', '12 個月', '取消']) assert.ok(t.includes(w), w);
     assert.equal(await p.locator('[data-notify] [type=checkbox]').count(), 0);
     await p.goto(`${s.sites[site].url}/privacy/`);
@@ -161,7 +161,7 @@ test('AC10：只用鍵盤也能登記，欄位字級至少 16px', async () => {
 });
 
 test('畫面：固定的說明不壓到登記區；按鈕滑過時仍和底色分得開；說明頁標題不斷字', async () => {
-  const { p, done } = await visit('opensaid', '/', { width: 1440 }), ring = p.locator('#notify-score');
+  const { p, done } = await visit('opensaid', '/', { width: 1440 }), ring = p.locator('#notify-cost');
   await ring.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const [a, b] = [await p.locator('.blind__l').boundingBox(), await ring.boundingBox()];
   assert.ok(a.y + a.height <= b.y, `說明底 ${a.y + a.height}，登記區頂 ${b.y}`);

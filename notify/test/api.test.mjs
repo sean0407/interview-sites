@@ -23,7 +23,7 @@ test('Email 格式：該收的收，該擋的擋', () => {
 test('AC1、AC2：登記一筆；大小寫、全形、重複登記都只有一筆，回應相同', async () => {
   await wipe();
   const a = await s.send('openwhy', 'notify', { email: 'Mei@Example.com' });
-  const b = await s.send('openwhy', 'notify', { email: ' mei@example.com ', place: 'price' });
+  const b = await s.send('openwhy', 'notify', { email: ' mei@example.com ', place: 'cost' });
   const c = await s.send('openwhy', 'notify', { email: 'ｍｅｉ＠example.com' });
   assert.deepEqual([a, b, c], Array(3).fill({ status: 200, ok: true }));
   assert.deepEqual(await list('openwhy'), ['mei@example.com']);
@@ -224,7 +224,7 @@ test('AC14：看人數與匯出；連錯站會擋、檔案不覆蓋、只有自�
   assert.match(await run(['opensaid', 'count']), /不是 opensaid 的/);
   const file = path.join(s.tmp, 'list.csv');
   assert.match(await run(['openwhy', 'export', file]), /匯出 2 筆/);
-  assert.match(await readFile(file, 'utf8'), /"a@example\.com","practice","\d{4}-/);
+  assert.match(await readFile(file, 'utf8'), /"a@example\.com","price","\d{4}-/);
   assert.equal((await stat(file)).mode & 0o777, 0o600);
   assert.match(await run(['openwhy', 'export', file]), /沒有覆蓋/);
 });

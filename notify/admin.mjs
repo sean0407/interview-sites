@@ -6,7 +6,7 @@ import postgres from 'postgres';
 import { open, readFile } from 'node:fs/promises';
 
 const [, , site, act, file] = process.argv;
-const PLACES = { openwhy: ['practice', 'price'], opensaid: ['score', 'cost'] }[site];
+const PLACES = { openwhy: ['price'], opensaid: ['cost'] }[site];
 const wrong = !PLACES || !['count', 'export', 'notified'].includes(act) || (act !== 'count' && !file) ? '用法：node admin.mjs <openwhy 或 opensaid> count、export <要存的檔案>，或 notified <寄完的名單檔>'
   : !process.env.NOTIFY_ADMIN_URL ? '先設定 NOTIFY_ADMIN_URL（資料庫擁有者的連線網址）。' : '';
 if (wrong) { console.error(wrong); process.exit(1); }
