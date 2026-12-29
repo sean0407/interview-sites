@@ -10,7 +10,7 @@ await Promise.all(pages.flatMap((url) => [320, 375].flatMap((width) => [[0, 0], 
   await page.route('https://challenges.cloudflare.com/**', (r) => r.abort());
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(url); await page.waitForTimeout(900);
-  if (acted) for (const s of ['[data-job=care]', '[data-q=weak]', '[data-knob]', '[data-sample]', '[data-need=plan]', '[data-next]', '[data-score=team]']) if (await page.locator(s).count()) await page.click(s);
+  if (acted) for (const s of ['[data-job=care]', '[data-q=weak]', '[data-knob]', '[data-sample]', '[data-need=plan]', '[data-next]', '[data-score=lead]']) if (await page.locator(s).count()) await page.click(s);
   if (acted) for (const f of await page.locator('[data-notify]').all()) { await f.locator('input').fill(`${'long'.repeat(15)}@${'example'.repeat(12)}`); await f.locator('button').click(); }
   if (acted) await page.waitForTimeout(1500);
   const r = await page.evaluate((stuff) => {
@@ -67,7 +67,28 @@ await Promise.all(pages.map(async (url) => {
   }
   await page.close();
 }));
-bad += cut;
+// 看得到的按鈕、連結和選項都要點得到，不能被別的東西蓋住。只看 1280 寬時漏掉過一次：針板的「找原因」在 1366 被大標題蓋住。
+let covered = 0;
+await Promise.all([4401, 4402].flatMap((p) => [[320, 700], [375, 700], [768, 1024], [1024, 768], [1280, 800], [1366, 900], [1440, 900], [1920, 1080]].map(async ([width, height]) => {
+  const url = `http://127.0.0.1:${p}/`, page = await browser.newPage({ viewport: { width, height } });
+  await page.route('https://challenges.cloudflare.com/**', (r) => r.abort());
+  await page.goto(url); await page.waitForTimeout(1500);
+  const found = await page.evaluate(async () => {
+    const out = [];
+    for (const e of document.querySelectorAll('main a, main button, main summary, main label:has(input), footer a')) {
+      if (!e.checkVisibility({ visibilityProperty: true }) || e.closest('.sr, .skip, [inert]')) continue;
+      e.scrollIntoView({ block: 'center', behavior: 'instant' });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const b = [...e.getClientRects()].find((r) => r.width > 1 && r.height > 1); if (!b) continue;
+      const top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+      if (!top || !e.contains(top)) out.push(`${e.textContent.trim().slice(0, 12)} 被 ${top?.tagName}.${top?.className} 蓋住`);
+    }
+    return out;
+  });
+  if (found.length) { covered += found.length; console.log('點不到', url, width, found.join(' | ')); }
+  await page.close();
+})));
+bad += cut + covered;
 await browser.close();
-console.log(bad ? `${bad} 個沒過` : `手機版面 ${pages.length * 6} 個組合都通過，標題在六種寬度都沒有斷在詞中間`);
+console.log(bad ? `${bad} 個沒過` : `手機版面 ${pages.length * 6} 個組合都通過，標題在六種寬度都沒有斷在詞中間，首頁剛打開時的按鈕和連結在八種寬度都點得到`);
 process.exit(bad ? 1 : 0);

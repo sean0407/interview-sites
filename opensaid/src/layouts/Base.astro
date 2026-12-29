@@ -3,7 +3,7 @@ import { site, nav } from '../data/site';
 import Phrase from '../components/Phrase.astro';
 import '../styles/site.css';
 interface Props { title?: string; description?: string; noindex?: boolean; ask?: string; reply?: string; dark?: boolean }
-const { title, description = site.description, noindex, ask = '「我們當初|為什麼選這個人？」', reply = '翻開紀錄，|那句話還在。', dark = false } = Astro.props;
+const { title, description = site.description, noindex, ask = '「我們當初|為什麼選這個人？」', reply, dark = false } = Astro.props;
 const full = title ? `${title}｜${site.name}` : `${site.name}｜${site.role}`;
 const url = new URL(Astro.url.pathname, site.url).href;
 const og = new URL('/og.png', site.url).href;
@@ -37,8 +37,8 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
     <script type="application/ld+json" set:html={JSON.stringify(ld)} />
-    {/* 電腦忙的時候瀏覽器會略過換頁動畫，並丟出一個錯誤；換頁照常，所以接住就好。要在第一次畫面之前掛上，不能放進後面的 script */}
-    <script is:inline>addEventListener('pagereveal', (e) => e.viewTransition?.ready.catch(() => {}));</script>
+    {/* 電腦忙的時候瀏覽器會略過換頁動畫，在離開的或進來的那一頁丟出一個錯誤；換頁照常，所以接住就好。要在第一次畫面之前掛上，不能放進後面的 script */}
+    <script is:inline>for (const t of ['pageswap', 'pagereveal']) addEventListener(t, (e) => e.viewTransition?.ready.catch(() => {}));</script>
     <noscript><style>[data-js] { display: none !important; }</style></noscript>
   </head>
   <body class:list={{ dark }}>
@@ -56,7 +56,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="foot">
       <p class="foot__q"><Phrase text={ask} /></p>
-      <p class="foot__a"><mark data-mark><Phrase text={reply} /></mark></p>
+      <p class="foot__a">{reply ? <mark data-mark><Phrase text={reply} /></mark> : <a href="/#trace" data-back><mark data-mark><Phrase text="翻開紀錄，|那句話還在。" /></mark></a>}</p>
       <div class="foot__row">
         <p>{site.name}，{site.role}。<br />{site.status}。</p>
         <nav aria-label="頁尾">{nav.map((n) => <a class="pen" href={n.href}>{n.label}</a>)}<a class="pen" href="/method/">評分規則</a><a class="pen" href="/#faq">常見問題</a><a class="pen" href="/privacy/">個資說明</a></nav>

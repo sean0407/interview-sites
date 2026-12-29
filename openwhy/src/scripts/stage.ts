@@ -5,10 +5,10 @@ const HEX: Record<string, string> = { coral: '#ff6247', blue: '#2f5bea', leaf: '
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 const seeded = (s: number) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 const mixTones = ['coral', 'blue', 'leaf'];
-/** 三件事各佔幾片區域，不要一塊一個顏色，字才好認。 */
+/** 三件事各佔一兩大片，不要一塊一個顏色，字才好認。 */
 const patch = (x: number, y: number) => {
   let best = 0, near = Infinity;
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 5; i++) {
     const a = seeded(i * 53 + 11), d = Math.hypot(x - (a() * 2 - 1) * 1.05, (y - (a() * 2 - 1) * 1.05) * 0.6);
     if (d < near) { near = d; best = i; }
   }
@@ -29,7 +29,7 @@ export async function stage(root: HTMLElement, calm: boolean) {
   shapes.forEach((s) => pad(s, n));
   root.classList.add('is-3d');
 
-  const sway = Number(root.dataset.sway ?? 0.03); // 404 頁轉得大，字只有經過對的角度才看得到
+  const sway = Number(root.dataset.sway ?? 0.012); // 404 頁轉得大，字只有經過對的角度才看得到
   const bg = rgb('#d9eaf5');
   const from = new Float32Array(n * STRIDE), to = new Float32Array(n * STRIDE), now = new Float32Array(n * STRIDE);
   const lag = Float32Array.from({ length: n }, (_, i) => seeded(i * 71 + 5)() * 0.45);
@@ -87,7 +87,7 @@ export async function stage(root: HTMLElement, calm: boolean) {
     r.size(host.width, host.height);
     r.draw(now, {
       yaw: s.spin + s.drag + look + (calm ? 0 : Math.sin(time * 0.6) ** 3 * sway), pitch: 0,
-      dist: s.w * 2.3, floor: -s.tall * 0.78,
+      dist: s.w * 2.3, floor: -s.tall * 0.68,
       mid: [(cx / host.width) * 2 - 1, 1 - (cy / host.height) * 2], fit: [(px * 2) / host.width, (px * 2) / host.height], bg,
     });
   };

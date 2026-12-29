@@ -93,6 +93,8 @@ main:focus { outline: none; }
 .hero__say > p { margin-top: clamp(1.2rem, 2vw, 2rem); max-width: 31rem; }
 .hero__act { display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem 1.4rem; margin-top: 1.8rem; }
 .hero__act small, .hero__pick p { font-size: 1rem; }
+.hero__act small { flex: 1; min-width: 0; line-height: 1.5; }
+.hero__n { display: inline-block; min-height: 24px; font-weight: 700; text-underline-offset: 0.25em; }
 .hero__see .slot { height: clamp(14rem, 42vh, 30rem); margin-top: 1rem; }
 .hero__pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .tie { display: grid; gap: 0.25rem; margin-top: clamp(2.5rem, 12vh, 7rem); min-height: 6.6em; }
@@ -108,9 +110,9 @@ main:focus { outline: none; }
 .turn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 7rem); align-items: center; padding: clamp(1.8rem, 3.8vw, 4rem) var(--g); }
 .turn:nth-of-type(even) .turn__t { order: 2; }
 .turn .slot { height: clamp(13rem, 40vh, 27rem); container-type: size; }
-/* 沒輪到的字先用平面的留在原地，畫面才不會空一塊（用深一階的顏色，對比才夠）；輪到時積木在同一個位置拼起來 */
+/* 沒輪到的字在原地留一個空框，等積木來拼（和積木一樣用 500 字重，外框用深一階的顏色）。沒有立體時是實心的字 */
 .turn .slot b { position: static; color: var(--ci); font-size: min(calc(96cqw / var(--n)), 92cqh); transition: opacity 0.35s; }
-.is-3d .turn .slot b { visibility: visible; }
+.is-3d .turn .slot b { visibility: visible; font-weight: 500; color: #cbdff0; color: color-mix(in srgb, var(--c) 14%, var(--sky)); -webkit-text-stroke: 0.035em var(--ci); paint-order: stroke fill; }
 .is-3d .turn .slot.is-on b { opacity: 0; }
 .turn__from { font-size: 1.1em; }
 .turn__from s { margin-left: 0.6em; padding: 0.15em 0.6em; background: #fff; border-radius: 0.4em; text-decoration: none; }
@@ -119,21 +121,21 @@ main:focus { outline: none; }
 .turn__need { font-weight: 900; color: var(--ci); font-size: 1.1em; }
 
 /* 門 */
-.why { background: var(--blue); color: #fff; padding: clamp(4.5rem, 8vw, 8rem) var(--g); overflow: clip; }
+.why { background: var(--blue); color: #fff; padding: clamp(4.5rem, 8vw, 8rem) var(--g) clamp(3rem, 5.3vw, 5.3rem); overflow: clip; }
 .why__bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.6rem 3rem; }
 .why .tabs button { background: #1f45c0; color: #fff; box-shadow: 0 0.3rem 0 #173594; }
 .why .tabs button[aria-pressed='true'] { background: #fff; color: var(--navy); box-shadow: 0 0 0 #173594; }
 @media (hover: hover) { .why .tabs button:not([aria-pressed='true']):hover { box-shadow: 0 0.45rem 0 #173594; } }
 .door { display: grid; gap: 2rem; margin: clamp(2rem, 4vw, 4rem) 0 clamp(2.4rem, 4vw, 3.6rem); perspective: 2200px; perspective-origin: 60% 40%; }
 .door__q { font-size: clamp(2.3rem, 1rem + 6vw, 7.4rem); letter-spacing: -0.04em; margin-top: 0.25em; }
-.door__in, .door__leaf { padding: clamp(1.5rem, 4vw, 4rem); border-radius: 0.4rem; }
+.door__in, .door__leaf { padding: clamp(1.5rem, 2.6vw, 2.4rem) clamp(1.5rem, 4vw, 4rem); border-radius: 0.4rem; }
 .door__in { background: #fff; color: var(--navy); }
 .door__in .door__q { color: var(--coral-ink); font-size: clamp(2rem, 1rem + 3.6vw, 4.8rem); }
-.door__more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem clamp(1.5rem, 4vw, 4rem); margin-top: clamp(1.4rem, 2.6vw, 2.6rem); }
+.door__more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem clamp(1.5rem, 4vw, 4rem); margin-top: clamp(1.2rem, 2vw, 2rem); }
 .door__leaf { position: relative; background: var(--navy); color: #fff; display: grid; align-content: center; }
 .door__leaf i { display: none; }
 .door.is-live { gap: 0; }
-.door.is-live > * { grid-area: 1 / 1; min-height: clamp(22rem, 58vh, 38rem); }
+.door.is-live > * { grid-area: 1 / 1; min-height: clamp(21rem, 39vh, 25rem); }
 .is-live .door__leaf { transform-origin: 0 50%; cursor: pointer; backface-visibility: visible; will-change: transform; transform-style: preserve-3d; box-shadow: 0 0 0 0.5rem #1f45c0; }
 .is-live .door__in { box-shadow: 0 0 0 0.5rem #1f45c0; align-content: center; display: grid; }
 .is-live .door__leaf i { display: block; position: absolute; right: clamp(1.2rem, 3vw, 3rem); top: 50%; width: 1.3rem; height: 4.6rem; margin-top: -2.3rem; border-radius: 0.7rem; background: var(--coral); transform: translateZ(1.6rem); box-shadow: 0.2rem 0.5rem 0 #0a1430; transition: rotate 0.35s var(--turn); }
@@ -141,13 +143,13 @@ main:focus { outline: none; }
 @media (hover: hover) { .is-live .door__leaf:hover i { rotate: 14deg; } }
 
 /* 練習：四塊積木 */
-.prac { background: #fff; padding: clamp(4.5rem, 9vw, 9rem) var(--g) clamp(4rem, 7vw, 7rem); }
+.prac { background: #fff; padding: clamp(4.5rem, 9vw, 9rem) var(--g) clamp(2.7rem, 4.6vw, 4.6rem); }
 .prac__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 7rem); margin-top: clamp(2rem, 4vw, 4rem); align-items: start; }
 .prac__form label { display: block; font-weight: 900; font-size: 1.5em; line-height: 1.3; }
-.prac__form textarea { display: block; width: 100%; margin-top: 1rem; padding: 1.1rem 1.2rem; min-height: 14rem; border: 0; border-radius: 0.7rem; background: var(--sky); resize: vertical; line-height: 1.7; }
+.prac__form textarea { display: block; width: 100%; margin-top: 1rem; padding: 1.1rem 1.2rem; min-height: 14rem; max-height: 32rem; field-sizing: content; border: 0; border-radius: 0.7rem; background: var(--sky); resize: vertical; line-height: 1.7; }
 .prac__form textarea::placeholder { color: #4d6080; opacity: 1; }
 .prac__act { display: flex; flex-wrap: wrap; gap: 0.9rem 1.4rem; align-items: center; margin-top: 1rem; }
-.prac__note { margin-top: 2.5rem; max-width: 46rem; font-size: 1rem; color: var(--soft); }
+.prac__note { margin-top: 1.7rem; max-width: 46rem; font-size: 1rem; color: var(--soft); }
 .wall ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.4rem, 0.8vw, 0.8rem); perspective: 1100px; }
 .wall li { aspect-ratio: 1.42; transform-style: preserve-3d; }
 .cube { --z: 1.5rem; position: relative; height: 100%; transform-style: preserve-3d; transform: rotateY(42deg) rotateX(-20deg) scale(0.74); transition: transform 0.8s var(--turn); }
@@ -182,6 +184,17 @@ main:focus { outline: none; }
 .steps li:nth-child(2) .steps__w { color: #9db6ff; }
 .steps li:nth-child(3) .steps__w { color: #6fe0bd; }
 .steps h3 { margin-bottom: 0.4rem; }
+.steps__no { margin-top: 0.7rem; font-weight: 900; }
+/* 三個時刻的小積木：每過一個時刻多放一塊，第三個剛好拼完 */
+.steps__h { display: grid; gap: 1.1rem; }
+.pile { display: grid; grid-template-columns: 2.2rem 2.2rem; gap: 0.3rem 0.18rem; width: max-content; padding-bottom: 0.3rem; }
+.pile b { height: 1.7rem; border-radius: 0.35rem; background: #2a3c68; }
+.pile b:nth-child(1) { grid-area: 2 / 1; background: var(--coral); box-shadow: 0 0.3rem 0 #a83220; }
+.pile b:nth-child(2) { grid-area: 2 / 2; }
+.pile b:nth-child(3) { grid-area: 1 / 1 / 2 / 3; }
+.steps li:nth-child(n + 2) .pile b:nth-child(2) { background: #4d76ff; box-shadow: 0 0.3rem 0 #2546b4; }
+.steps li:nth-child(3) .pile b:nth-child(3) { background: #16b385; box-shadow: 0 0.3rem 0 #0b7556; }
+.steps__eg small { display: block; margin-bottom: 0.3rem; font-size: 1rem; color: #9db6ff; }
 .steps__eg { padding: 1.1rem 1.3rem; border-radius: 0.6rem; background: #24365f; font-weight: 900; line-height: 1.55; }
 
 /* 承諾 */
@@ -210,9 +223,12 @@ main:focus { outline: none; }
 .faq details { border-bottom: 3px solid var(--sky); }
 .faq summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.1rem 0; font-weight: 900; font-size: clamp(1.2rem, 1rem + 0.7vw, 1.6rem); line-height: 1.35; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary i { flex: none; width: 1.5rem; height: 1.5rem; margin: 0.4rem; border-radius: 0.35rem; background: var(--blue); rotate: 45deg; transition: rotate 0.45s var(--turn), background-color 0.3s; }
-.faq details[open] summary i { rotate: 0deg; background: var(--leaf); }
-@media (hover: hover) { .faq summary:hover i { rotate: 20deg; } }
+.faq summary i { flex: none; position: relative; width: 1.5rem; height: 1.5rem; margin: 0.4rem; transition: rotate 0.45s var(--turn); }
+/* 收著是加號，打開時直的那條轉平，變成減號 */
+.faq summary i::before, .faq summary i::after { content: ''; position: absolute; inset: 0.5rem 0; border-radius: 0.18rem; background: var(--blue); transition: rotate 0.45s var(--turn); }
+.faq summary i::after { rotate: 90deg; }
+.faq details[open] summary i::after { rotate: 0deg; }
+@media (hover: hover) { .faq details:not([open]) summary:hover i { rotate: 90deg; } }
 .faq details p { padding: 0 3.6rem 1.6rem 0; max-width: 40rem; }
 
 /* 頁尾 */
@@ -288,13 +304,19 @@ main:focus { outline: none; }
   .hero, .turn, .prac__grid, .steps li, .vow, .price, .faq, .mhead, .door__more, .mlist__g { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-top: 5.6rem; gap: 1.2rem; align-content: start; }
   .hero h1 { font-size: clamp(2.35rem, 12.4vw, 6rem); }
-  .hero__see .slot { height: clamp(10rem, 27vh, 20rem); }
-  .turn { padding-block: 2rem; gap: 1.2rem; }
+  /* 按了職缺，三行結果要在同一屏看得到：放在按鈕和積木中間 */
+  .hero__see { display: grid; }
+  .hero__see .slot { order: 2; height: clamp(10rem, 27vh, 20rem); margin: 1.4rem 0 3rem; }
+  .tie { margin-top: 1.2rem; min-height: 0; gap: 0.1rem; }
+  .turn { padding-block: 1.3rem 1.7rem; gap: 0.9rem; }
   .turn:nth-of-type(n) .turn__t { order: 0; }
   .turn .slot { height: clamp(8rem, 22vh, 13rem); }
   .price__n { justify-content: flex-start; font-size: 30vw; transform-origin: 0 50%; }
   .price__n span { font-size: 0.24em; }
   .steps li { align-items: start; }
+  .steps__h { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.9rem; }
+  .pile { grid-template-columns: 1.5rem 1.5rem; gap: 0.24rem 0.15rem; }
+  .pile b { height: 1.2rem; border-radius: 0.28rem; }
   .steps .shot { grid-column: auto; }
   .mhow article { grid-template-columns: 4.6rem minmax(0, 1fr); gap: 0.8rem 1.4rem; }
   .mhow p { grid-column: 1 / -1; }
@@ -306,23 +328,28 @@ main:focus { outline: none; }
   .top { gap: 0.7rem; }
   .top .btn--s { padding-inline: 0.8rem; }
   .mark { font-size: 1.4rem; }
-  .hero { padding-bottom: 2rem; }
-  .hero__act { margin-top: 1.2rem; }
-  .hero__say > p { margin-top: 0.8rem; line-height: 1.6; }
-  .tie li { grid-template-columns: minmax(0, 1fr); }
-  .tie { gap: 0.6rem; margin-top: 3.4rem; }
-  .tie b { padding-left: 1.3em; }
+  /* 第一屏要看得到大半個字：狀態放在按鈕旁邊，間距收緊 */
+  .hero { padding: 4.7rem var(--g) 1rem; gap: 0.9rem; }
+  .hero__act { flex-wrap: nowrap; gap: 0.9rem; margin-top: 0.9rem; }
+  .hero__act .btn { min-height: 3.1rem; padding-inline: 1.1rem; }
+  .hero__act small { font-size: 0.875rem; line-height: 1.4; }
+  .hero__say > p { margin-top: 0.6rem; line-height: 1.55; }
+  .hero__pick { gap: 0.3rem 1rem; }
+  .hero__see .slot { height: clamp(9rem, 22vh, 12rem); margin: 0.8rem 0 1.8rem; }
+  .same { padding: 2.4rem 0 1.6rem; }
+  .tie { margin-top: 0.8rem; gap: 0; font-size: 1rem; line-height: 1.6; }
+  .tie li { grid-template-columns: 7.4rem minmax(0, 1fr); gap: 0 0.6rem; }
   .tabs { gap: 0.6rem 0.4rem; }
   .tabs button { padding-inline: 0.8rem; font-size: 1rem; }
   .why .tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-  .door.is-live > * { min-height: 27rem; }
+  .door.is-live > * { min-height: 25.2rem; }
   .is-live .door__leaf i { top: auto; bottom: 1.4rem; margin: 0; }
   .is-live .door__leaf .door__q { padding-right: 0; }
   .cube { --z: 0.9rem; }
   /* 打字區和四塊積木放進同一屏：先打字，積木排成一排緊接在下面 */
   .prac__form { display: contents; }
   .prac__grid { gap: 0; margin-top: 1.4rem; }
-  .prac__form textarea { min-height: 0; height: 9.6rem; padding: 0.8rem 1rem; resize: none; line-height: 1.6; }
+  .prac__form textarea { min-height: 9.6rem; max-height: 16rem; padding: 0.8rem 1rem; resize: none; line-height: 1.6; }
   .wall ul { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0.8rem; }
   .wall li { aspect-ratio: 1.1; }
   .wall .cube { --z: 0.5rem; }
@@ -330,6 +357,7 @@ main:focus { outline: none; }
   .wall__n { margin-top: 0.6rem; }
   .wall__n b { font-size: 2em; }
   .wall__tip { min-height: 0; }
+  .wall__go { margin-top: 0.8rem; }
   .faq details p { padding-right: 0; }
 }
 @media (max-width: 350px) { .mark i { display: none; } }

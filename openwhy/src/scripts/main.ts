@@ -80,7 +80,17 @@ if (door) {
 const field = $<HTMLTextAreaElement>('#answer');
 if (field) {
   const tip = $('[data-tip]')!;
+  const grow = CSS.supports('field-sizing', 'content') ? () => {} : () => { // 跟著內容長高；上下限寫在 CSS
+    field.style.height = '0';
+    field.style.height = `${field.scrollHeight}px`;
+  };
+  const bare = (t: string) => t.replace(/[\s，。、]/g, '');
+  const is = (t: string) => bare(field.value) === bare(t);
+  const opening = () => bare(practice.start).startsWith(bare(field.value)); // 只有網站給的開頭，最多刪了幾個字
+  // 自己寫的和範例（改過就是改過的）各留一份，兩個按鈕只是換著看，哪一份都不會弄丟
+  let mine = '', shown = practice.sample, sampled = false;
   const render = () => {
+    grow();
     const r = check(field.value), up = pillars.filter((p) => r[p.id]);
     pillars.forEach((p) => {
       const li = $(`[data-pillar="${p.id}"]`)!;
@@ -88,17 +98,27 @@ if (field) {
       $('[data-state]', li)!.textContent = r[p.id] ? '，有了' : '，還沒有';
     });
     $('[data-count]')!.textContent = String(up.length);
-    const say = up.length === 4 ? '四樣都說到了。唸出聲音一次，超過一分鐘就再剪短。' : pillars.find((p) => !r[p.id])!.miss;
+    const demo = is(practice.sample);
+    const say = demo ? '這是虛構的範例，四塊都有。換你寫一件自己的事。' : up.length === 4 ? '四樣都說到了。唸出聲音一次，超過一分鐘就再剪短。' : pillars.find((p) => !r[p.id])!.miss;
     $('[data-done]')!.hidden = up.length < 4;
+    $('[data-copy]')!.hidden = demo; $('[data-own]')!.hidden = !demo; // 範例不給複製，只請人寫自己的
     if (tip.textContent !== say) tip.textContent = say; // 沒變就不寫，報讀才不會一直重念
   };
-  field.addEventListener('input', render);
-  $('[data-sample]')!.addEventListener('click', () => { field.value = practice.sample; render(); });
+  field.addEventListener('input', () => { if (!field.value) sampled = false; render(); }); // 清空後寫的就是自己的
+  addEventListener('resize', grow);
+  $('[data-sample]')!.addEventListener('click', () => {
+    if (!sampled) mine = opening() ? '' : field.value;
+    sampled = true; field.value = shown; render();
+  });
   $('[data-copy]')!.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(field.value); tip.textContent = '複製好了，貼到筆記裡，面試前唸一次。'; }
     catch { field.focus(); field.select(); tip.textContent = '這個瀏覽器不讓我們複製，已經幫你選起來了。'; }
   });
-  $('[data-clear]')!.addEventListener('click', () => { field.value = ''; render(); field.focus(); });
+  const own = () => { // 只清掉網站放進去的字，自己寫的不動
+    if (sampled) { shown = field.value; field.value = mine; } else if (opening()) field.value = '';
+    sampled = false; render(); field.focus();
+  };
+  $$('[data-clear], [data-own]').forEach((b) => b.addEventListener('click', own));
   $('[data-form]')!.addEventListener('submit', (e) => e.preventDefault());
   render();
 }
