@@ -36,8 +36,11 @@ const first = quote(35);
   </section>
 
   <section class="how" aria-labelledby="how-h">
+    <div class="how__l">
     <h2 id="how-h"><Phrase text={how.title} /></h2>
     <ol>{how.list.map((x) => <li><a href={x.href}><Pins up={x.pins} /><b>{x.when}</b><span>{x.what}</span></a></li>)}</ol>
+    </div>
+    <Shot name="live" />
   </section>
 
   <section class="ask" id="ask" aria-labelledby="ask-h">
@@ -49,7 +52,10 @@ const first = quote(35);
           <div class="flip__new"><p class="flip__q"><Phrase text={x.q} /></p><p class="flip__f"><span>{x.from}寫的</span><mark>{x.bit}</mark><span>要看的是</span><b>{x.see}</b></p></div>
         </div>
       </li>))}</ol>
-    <Shot name="standard" />
+    <div class="pair">
+      <Shot name="draft" fold="看 AI 擬好的題目" />
+      <Shot name="standard" fold="看定案後的評分標準" />
+    </div>
   </section>
 
   <section class="case" id="trace" data-trace aria-labelledby="case-h">
@@ -75,7 +81,7 @@ const first = quote(35);
         <p class="talk__none" data-none hidden>找不到依據，所以寫「證據不足」，不給低分。</p>
       </div>
     </div>
-    <Shot name="score" tone="lilac" flip fold="看產品裡的同一頁" />
+    <Shot name="score" tone="lilac" fold="看產品裡的同一頁" />
     <svg class="wire" data-wire aria-hidden="true"><path></path><path class="run"></path><circle r="6" cx="-20"></circle></svg>
   </section>
 
@@ -106,12 +112,12 @@ const first = quote(35);
         </ol>
       </div>
     </div>
+    <Shot name="compare" tone="amber" fold="看產品裡怎麼排" />
   </section>
 
   <section class="wont" aria-labelledby="wont-h">
     <h2 id="wont-h"><Phrase text={wont.title} /></h2>
     <ul>{wont.list.map((w) => <li><p class="wont__t"><s><Phrase text={w.t} /></s></p><p>{w.d}</p></li>)}</ul>
-    <Shot name="compare" tone="amber" fold="看產品裡怎麼排" />
   </section>
 
   <section class="cost" id="cost" aria-labelledby="cost-h">
@@ -131,10 +137,11 @@ const first = quote(35);
   <section class="trust" id="data" aria-labelledby="trust-h">
     <h2 id="trust-h"><Phrase text={trust.title} /></h2>
     <ul>{trust.list.map((x) => <li><Pins up={[x.done ? 1 : 0]} /><h3>{x.t}</h3><p>{x.d}</p></li>)}</ul>
+    <Shot name="consent" fold="看應徵者的同意頁" />
   </section>
 
   <section class="faq" id="faq" aria-labelledby="faq-h">
     <h2 id="faq-h">常見問題</h2>
-    <div>{faq.map((f) => <details><summary><span>{f.q}</span></summary><p>{f.a}</p></details>)}</div>
+    {[faq.slice(0, 4), faq.slice(4)].map((half) => <div>{half.map((f) => <details><summary><span>{f.q}</span></summary><p>{f.a}</p></details>)}</div>)}
   </section>
 </Base>

@@ -7,3 +7,5 @@ dist-test
 fonts-src
 .DS_Store
 .build.log
+tools/product-shots/out
+tools/product-shots/full

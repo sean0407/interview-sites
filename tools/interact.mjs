@@ -201,7 +201,7 @@ const ok = await Promise.all([
   run('OpenSaid：交出去才看得到別人的分數', H, {}, blind),
   run('OpenSaid：減少動態時一樣可以交分', H, { reducedMotion: 'reduce' }, blind),
   ...[1280, 375].map((width) => run(`OpenSaid：產品畫面 ${width} 寬載得到、有說明、標明虛構`, H, { viewport: { width, height: 800 } }, async (p) => {
-    const shots = p.locator('.shot'); assert.equal(await shots.count(), 3);
+    const shots = p.locator('.shot'); assert.equal(await shots.count(), 6);
     for (const s of await shots.all()) {
       const fold = s.locator('details:not([open]) > summary'); if (await fold.count()) await fold.click(); // 手機上收起來的，打開再看
       await s.scrollIntoViewIfNeeded(); const img = s.locator('img');
@@ -211,6 +211,16 @@ const ok = await Promise.all([
       assert.ok(x.ratio < 0.02 && x.alt > 20 && x.w > 250 && x.lazy === 'lazy', JSON.stringify(x));
       assert.ok((await s.innerText()).includes('虛構'));
     }
+  })),
+  ...[1280, 820, 375].map((width) => run(`OpenSaid：${width} 寬印得完整，收起來的產品畫面也在`, H, { viewport: { width, height: 800 } }, async (p) => {
+    const open = () => p.locator('.fold').evaluateAll((l) => l.map((d) => d.open));
+    const pages = async () => (await p.pdf({ format: 'A4', printBackground: true })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
+    assert.deepEqual(await open(), Array(5).fill(width > 900));
+    if (width < 901) await p.locator('.fold summary').nth(1).click(); // 自己打開過的，印完還要開著
+    const before = await open(), direct = await pages();
+    await stopped(p); assert.deepEqual(await open(), before, '印完要還原');
+    await p.locator('.fold').evaluateAll((l) => l.forEach((d) => { d.open = true; }));
+    assert.equal(direct, await pages(), '直接印和全部打開再印，頁數要一樣，少了就是後面被切掉');
   })),
   run('OpenSaid：從別頁過來，螢光筆只劃過那一個標題', H + 'method/', {}, async (p) => {
     assert.equal(await p.locator('.is-swept').count(), 0, '直接打開不劃');

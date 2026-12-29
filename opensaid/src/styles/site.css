@@ -159,12 +159,13 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .row b:not(.hit)::after { content: ''; position: absolute; left: 0.06em; width: 0.5em; height: 0.5em; bottom: calc(var(--t) * 100% + 0.1em); border-radius: 50%; background: var(--amber); }
 .motion .how li:not(.is-in) .row b::before { height: 16%; background: #5b7a70; }
 
-/* 一場面試分成三段：同一排針，一段比一段頂得多 */
-.how { background: var(--ink); color: var(--paper); padding: clamp(1.6rem, 3.4vw, 3.4rem) var(--g) clamp(2.6rem, 4.5vw, 4.5rem); }
+/* 一場面試分成三段：同一排針，一段比一段頂得多；右邊是面試時真的產品畫面 */
+.how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 1.6rem clamp(2rem, 6vw, 7rem); background: var(--ink); color: var(--paper); padding: clamp(1.6rem, 3.4vw, 3.4rem) var(--g) clamp(2.6rem, 4.5vw, 4.5rem); }
 .how h2 { font-size: clamp(1.5rem, 0.9rem + 2.1vw, 3.2rem); }
-.how ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); margin-top: clamp(1rem, 2.4vw, 2.4rem); }
-.how a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.4rem; align-items: end; height: 100%; padding-bottom: 1.1rem; text-decoration: none; border-bottom: 3px solid #35574d; }
-.how .row { grid-row: 1 / 3; font-size: clamp(1.5rem, 2.1vw, 2.2rem); }
+.how__l { display: flex; flex-direction: column; }
+.how ol { flex: 1; display: grid; grid-auto-rows: 1fr; margin-top: clamp(0.6rem, 1.4vw, 1.4rem); }
+.how a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 1.6rem; align-items: end; align-content: center; height: 100%; padding-block: 1.1rem; text-decoration: none; border-bottom: 3px solid #35574d; }
+.how .row { grid-row: 1 / 3; font-size: clamp(1.5rem, 2.4vw, 2.7rem); }
 .how a > b { font-size: 1.2em; line-height: 1.4; color: var(--mint); text-decoration: underline 1px; text-underline-offset: 0.3em; }
 .how a > span { align-self: start; line-height: 1.55; }
 .how a:focus-visible { outline-color: var(--mint); }
@@ -202,17 +203,52 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .shot__n b { font-family: var(--serif); font-weight: 900; font-size: 1.25rem; }
 .shot picture { display: block; padding: 0.9rem 0.8rem 0.9rem 1.2rem; background: linear-gradient(var(--hl, var(--mint)) 0 0) left / 0.45rem 100% no-repeat, #fff; }
 .shot img { display: block; width: 100%; height: auto; }
-.shot--flip > :is(.shot__w, .fold) { grid-area: 1 / 1; }
-.shot--flip .shot__b { margin: 0 0 0 calc(var(--g) * -1); }
 .fold summary { list-style: none; display: none; }
 .fold summary::-webkit-details-marker { display: none; }
-.shot--flip figcaption { grid-area: 1 / 2; padding-left: var(--in); padding-right: var(--g); }
-@media (min-width: 901px) { .shot h3 .ph { display: block; } }
-.case .shot { grid-column: 1 / -1; grid-template-columns: subgrid; margin: 0; padding: 0 0 clamp(3rem, 5vw, 5rem); } /* 和上面的示範同一組欄，說明對齊分數卡 */
+/* 墨綠段落裡不用再墊一塊板子，畫面直接對齊那一欄 */
+:is(.how, .blind) .shot { grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 0; align-content: start; }
+:is(.how, .blind) .shot figcaption { padding: 0; }
+:is(.how, .blind) .shot__b { padding: 0; margin: 0; }
+:is(.how, .blind) .shot .shot__b > * { margin-inline: 0; }
+.how .shot figcaption p { margin: 0; max-width: none; }
+@media (min-width: 901px) {
+  .shot h3 .ph { display: block; }
+  /* 說明下面本來是空的，放第二個畫面。兩個 figure 疊在同一組欄列上：大的跨兩欄，小的放左下 */
+  .pair { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.35fr); gap: 1.4rem clamp(2rem, 6vw, 7rem); margin-top: clamp(2.4rem, 4.5vw, 4.5rem); }
+  .pair .shot { margin: 0; }
+  .pair .shot--draft { grid-area: 1 / 1 / 3 / 3; grid-template: subgrid / subgrid; }
+  .pair .shot--draft .fold { grid-area: 1 / 2 / 3 / 3; align-self: stretch; background: var(--ink); margin-right: calc(var(--g) * -1); } /* 板子跟著左邊一樣高 */
+  .pair .shot--draft .shot__b { margin-right: 0; }
+  :is(.shot--draft, .shot--consent) .shot__b { padding-inline: clamp(1.4rem, 1.8vw, 2rem) var(--g); } /* 右緣對齊內容欄 */
+  .shot--standard { --max: calc(var(--w) * 1.25 + 2rem); }
+  .pair .shot--standard .shot__b > *, .case .shot .shot__b > * { margin-inline: 0; }
+  .shot--compare { --max: calc(var(--w) * 1.15 + 2rem); }
+  .pair .shot--standard { grid-area: 2 / 1; align-self: end; position: relative; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .pair .shot--standard figcaption { padding: 0; }
+  .pair .shot--standard p { max-width: none; margin-top: 0; }
+  .pair .shot--standard .shot__b { margin: 0 0 0 calc(var(--g) * -1); padding-left: var(--g); }
+  @media (max-width: 1180px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.6rem; } .pair .shot--standard .shot__b { padding-right: 0.9rem; } } /* 左邊那張的字才不會太小 */
+  .case__say, .desk { z-index: 1; position: relative; }
+  .case__say { grid-area: 1 / 1; }
+  .desk { grid-area: 1 / 2 / 3 / 3; }
+  .case .shot { grid-area: 1 / 1 / 4 / 3; grid-template: subgrid / subgrid; margin: 0; }
+  .case .shot .fold { grid-area: 2 / 1 / 4 / 2; }
+  .case .shot .shot__b { margin: 0 0 0 calc(var(--g) * -1); padding-left: var(--g); }
+  .case .shot figcaption { grid-area: 3 / 2; padding: 0 var(--g) 0 var(--in); }
+  .blind__l { grid-area: 1 / 1; }
+  .blind__r { grid-area: 1 / 2 / 3 / 3; }
+  .blind .shot { grid-area: 2 / 1; align-self: end; }
+  .trust > h2 { grid-area: 1 / 1; }
+  .trust > ul { grid-area: 2 / 1; }
+  .trust .shot { grid-area: 1 / 1 / 4 / 3; grid-template: subgrid / subgrid; margin: 0; }
+  .trust .shot .fold { grid-area: 1 / 2 / 4 / 3; }
+  .trust .shot figcaption { grid-area: 3 / 1; align-self: end; padding: 0; }
+  .trust .shot figcaption p { max-width: none; }
+}
 
 /* 每個分數連回一句話 */
-.case { --in: clamp(1.2rem, 3vw, 3.2rem); scroll-margin-top: 3rem; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: 2.5rem clamp(2rem, 5vw, 6rem); padding: 0 0 0 var(--g); align-items: stretch; }
-.case__say { align-self: center; padding-block: clamp(3rem, 6vw, 6rem); }
+.case { --in: clamp(1.2rem, 3vw, 3.2rem); scroll-margin-top: 3rem; position: relative; display: grid; grid-template: auto auto 1fr / minmax(0, 1fr) minmax(0, 1.02fr); gap: clamp(1.6rem, 3vw, 2.5rem) clamp(2rem, 5vw, 6rem); padding: 0 0 clamp(3rem, 5vw, 5rem) var(--g); align-items: stretch; }
+.case__say { align-self: start; padding-block: clamp(3rem, 6vw, 6rem) 0; }
 .desk { background: var(--white); padding: clamp(1.4rem, 2.6vw, 2.8rem) var(--g) clamp(2rem, 3.4vw, 3.4rem) var(--in); display: flex; flex-direction: column; }
 .desk__t { font-size: 0.95rem; color: var(--soft); }
 .scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1rem; }
@@ -233,14 +269,13 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .ln mark { display: block; width: fit-content; padding: 0.1em 0.3em; margin: 0.15em 0 0.15em -0.3em; background-size: 100% 0.16em; background-position: left 100%; transition: background-size 0.6s var(--pen) 0.45s; }
 .ln mark.on { background-size: 100% 100%; background-position: left; }
 .talk__none { font-weight: 700; background: var(--amber); padding: 0.5rem 0.8rem; }
-.wire { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.wire { z-index: 2; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .wire path { fill: none; stroke: currentColor; stroke-width: 2.5; }
 .wire .run { stroke-width: 7; }
 .wire circle { fill: currentColor; }
 
 /* 先打分 */
-.blind { background: var(--ink); color: var(--paper); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 3rem clamp(2rem, 6vw, 7rem); padding: clamp(4rem, 5.6vw, 6.5rem) var(--g); }
-.blind__l { position: sticky; top: 6rem; align-self: start; }
+.blind { background: var(--ink); color: var(--paper); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-rows: auto 1fr; gap: 2.4rem clamp(2rem, 6vw, 7rem); padding: clamp(4rem, 5.6vw, 6.5rem) var(--g); }
 /* 針：幾分就立起幾根，跟首屏同一種 */
 .peg { display: block; width: 5rem; height: 2.4rem; background: linear-gradient(var(--mint) 0 0) left bottom / calc(var(--n) * 20%) var(--h, 100%) no-repeat, linear-gradient(#4a7063 0 0) left bottom / 100% 28% no-repeat; mask: repeating-linear-gradient(90deg, #000 0 14%, transparent 14% 20%); transition: background-size 0.7s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .scale .peg { width: min(100%, 5rem); --h: 62%; }
@@ -316,7 +351,7 @@ p.step { margin-top: 1.6rem; }
 .is-open .why.lilac:not(:has(:checked)) { --hl: var(--lilac); }
 
 /* 不做的事：劃掉 */
-.wont { background: var(--lilac); padding: clamp(4.5rem, 9vw, 9.5rem) var(--g) clamp(3rem, 5vw, 5rem); }
+.wont { background: var(--lilac); padding: clamp(4rem, 7vw, 7.5rem) var(--g); }
 .wont ul { margin-top: clamp(2rem, 4vw, 4rem); }
 .wont li { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0.2rem 2.5rem; align-items: baseline; padding: clamp(0.7rem, 1.4vw, 1.3rem) 0; }
 .wont__t { font-family: var(--serif); font-weight: 900; font-size: clamp(1.6rem, 0.9rem + 2.9vw, 3.9rem); line-height: 1.3; letter-spacing: -0.02em; }
@@ -359,18 +394,18 @@ p.step { margin-top: 1.6rem; }
 .cost__n { max-width: 30rem; font-size: 0.95em; }
 
 /* 資料怎麼處理：已經這樣做的，針頂到了；還不能保證的，點還浮著 */
-.trust { background: var(--white); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 1.4rem clamp(2rem, 6vw, 7rem); padding: clamp(4rem, 7vw, 7.5rem) var(--g) 0; }
-.trust ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem clamp(1.5rem, 3vw, 3rem); }
+.trust { background: var(--white); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 1.6rem clamp(2rem, 6vw, 7rem); padding: clamp(4rem, 7vw, 7.5rem) var(--g) 0; }
+.trust ul { display: grid; gap: 1.1rem; }
 .trust li { display: grid; grid-template-rows: auto 1fr; grid-template-columns: auto minmax(0, 1fr); gap: 0.2rem 1rem; align-items: start; }
 .trust .row { grid-row: 1 / 3; margin-top: 0.3em; --pin: var(--mint-ink); font-size: 0.95rem; }
 .trust .row b { --c: #93a59d; width: 0.8em; }
 .trust .row .hit { --c: var(--pin); --t: 0.95; }
 .trust .row b::after { left: 0.05em; width: 0.7em; height: 0.7em; background: #e09a2b; }
-.trust h3 { line-height: 1.4; }
+.trust li h3 { line-height: 1.4; }
 .trust li p { grid-column: 2; font-size: 1rem; line-height: 1.7; }
 
 /* 問答 */
-.faq { background: var(--white); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 2rem clamp(2rem, 6vw, 7rem); padding: clamp(4.5rem, 9vw, 9.5rem) var(--g); }
+.faq { background: var(--white); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1.6rem clamp(2rem, 5vw, 6rem); padding: clamp(4rem, 7vw, 7.5rem) var(--g); }
 .faq details { border-bottom: 2px solid #c9d3ce; }
 .faq summary::after { content: ''; flex: none; width: 1.1rem; height: 1.1rem; background: linear-gradient(currentColor 0 0) center / 100% 3px no-repeat, linear-gradient(currentColor 0 0) center / 3px 100% no-repeat; transition: background-size 0.3s var(--pen); }
 .faq details[open] summary::after { background-size: 100% 3px, 3px 0; }
@@ -381,7 +416,7 @@ p.step { margin-top: 1.6rem; }
 @media (hover: hover) { .faq summary:hover span { background-size: 45% 100%; } .faq details[open] summary:hover span { background-size: 100% 100%; } }
 .faq details p { padding: 0 0 1.4rem 1.4em; max-width: 42rem; }
 
-.faq > h2 { position: sticky; top: 6rem; align-self: start; }
+.faq > h2 { grid-column: 1 / -1; }
 
 /* 頁尾 */
 .foot { background: var(--ink); color: var(--paper); padding: clamp(4.5rem, 9vw, 9.5rem) var(--g) 2.5rem; }
@@ -465,7 +500,6 @@ p.step { margin-top: 1.6rem; }
 .priv .ring { background: var(--paper); }
 @media (max-width: 900px) {
   .ring, .priv__l article { grid-template-columns: minmax(0, 1fr); }
-  .blind__l { position: static; }
   .links { display: none; }
   .menu { display: block; }
   .case, .ask__h, .ask ol, .blind, .cost, .trust, .faq, .wont li, .mhead, .mrules article, .foot__row { grid-template-columns: minmax(0, 1fr); }
@@ -481,26 +515,27 @@ p.step { margin-top: 1.6rem; }
   .hero__st { display: flex; flex-wrap: wrap; gap: 0 1rem; }
   .hero__say > .hero__only { margin-top: 0.3rem; }
   .pins { scroll-margin-top: 4.2rem; margin: 0 calc(var(--g) * -1) 0; min-height: 0; height: clamp(16.5rem, 56vw, 30rem); }
-  .shot, .case .shot { grid-template-columns: minmax(0, 1fr); }
-  .shot figcaption, .shot--flip figcaption { padding: 0; }
-  .shot--flip > :is(.shot__w, .fold), .shot--flip figcaption { grid-area: auto; }
-  .fold summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3rem; border-block: 2px solid var(--ink); font-weight: 700; }
+  .how, .shot { grid-template-columns: minmax(0, 1fr); }
+  .shot figcaption { padding: 0; }
+  .fold summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3rem; border-block: 2px solid; font-weight: 700; }
   .fold[open] summary { border-bottom: 0; }
   .fold summary::after { content: ''; flex: none; width: 1.1rem; height: 1.1rem; background: linear-gradient(currentColor 0 0) center / 100% 3px no-repeat, linear-gradient(currentColor 0 0) center / 3px 100% no-repeat; }
   .fold[open] summary::after { background-size: 100% 3px, 3px 0; }
   .shot:has(.fold) { gap: 1.1rem; }
-  .shot .shot__b, .shot--flip .shot__b { margin-inline: calc(var(--g) * -1); padding: var(--g); }
+  .shot .shot__b { margin-inline: calc(var(--g) * -1); padding: var(--g); }
+  .how .shot__b { padding-block: 0; }
+  .how ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); }
   .shot picture { padding: 0.4rem 0 0.4rem 0.45rem; }
   .case .shot { padding-inline: var(--g); margin-top: 3rem; }
   .mrules .blank aside { padding-left: 0; }
   .mrules .blank aside::before { display: none; }
   .case { padding-left: 0; gap: 0; }
+  .faq > div + div { margin-top: -1.6rem; }
   .case__say { padding-inline: var(--g); padding-bottom: 2.4rem; }
   .flip__new { min-height: 0; }
   .desk { padding-left: var(--g); scroll-margin-top: 4rem; }
   .talk { padding-left: 1.4rem; }
   .desk__n { margin-left: 1.4rem; }
-  .faq > h2 { position: static; }
   .mrules h2::after { display: none; }
   .mrules aside { position: relative; padding: 0 0 0 1.2rem; }
   .mrules aside::before { content: ''; position: absolute; left: 0; top: -1.4rem; bottom: calc(100% - 1.4rem); width: 1rem; border: solid var(--ci); border-width: 0 0 3px 3px; }
@@ -530,7 +565,7 @@ p.step { margin-top: 1.6rem; }
   .trust ul { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
   .trust li { gap: 0 0.8rem; }
   .trust li p { font-size: 0.95rem; line-height: 1.6; }
-  .trust h3 { font-size: 1.1em; }
+  .trust li h3 { font-size: 1.1em; }
   .faq { padding-top: 2.2rem; gap: 0.6rem; }
   .faq > h2 { font-size: 1.6rem; }
   .faq summary { padding: 0.7rem 0; }
@@ -544,7 +579,9 @@ p.step { margin-top: 1.6rem; }
   .seats { margin-top: 0.8rem; }
   .foot { padding: 2.8rem var(--g) 1.6rem; }
   /* 畫面貼到螢幕兩邊，產品裡的字才夠大 */
-  .shot .shot__b, .shot--flip .shot__b { padding: 0.9rem 0; }
+  .shot .shot__b { padding: 0.9rem 0; }
+  .how .shot .shot__b { padding: 0; }
+  .shot__n span { font-size: 0.8rem; }
   .shot .shot__b > * { max-width: none; }
   .shot .shot__n { padding-inline: var(--g); }
   .shot picture { padding-right: 0; }
@@ -553,7 +590,11 @@ p.step { margin-top: 1.6rem; }
   .hero__say > p:not(.hero__only) { line-height: 1.6; }
   .pins { height: calc(52vw + 1.7rem); margin-top: 0; }
   .pins canvas { height: calc(100% - 1.8rem); }
-  .case .shot { margin-top: 1.6rem; padding-bottom: 2.4rem; }
+  .case { padding-bottom: 2.4rem; }
+  .case .shot { margin-top: 1.6rem; }
+  .pair .shot--standard { margin-top: 1.2rem; }
+  .trust .shot { margin-top: 0.4rem; }
+  .faq > div + div { margin-top: -0.6rem; }
   .case__say { padding-block: 2.6rem 1.5rem; }
   .case__say p { margin-top: 0.7rem; }
   .talk { gap: 0.6rem; }
@@ -610,4 +651,9 @@ p.step { margin-top: 1.6rem; }
   .wire .run { display: none; }
   html:not(:has(:focus-visible)) { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
+}
+@media print { /* 圖不能比一頁高，也不要一頁空框、下一頁才是圖 */
+  .shot__b { break-inside: avoid; }
+  .top.is-away { position: absolute; } /* 不然每一頁最上面都被頁首蓋住 */
+  .shot img { width: auto; max-width: 100%; max-height: 15cm; }
 }

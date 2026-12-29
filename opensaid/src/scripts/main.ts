@@ -227,8 +227,18 @@ if (n) {
   render(true);
 }
 
-/* 收起來的產品畫面：轉成寬螢幕就打開，轉回一欄就收起來 */
-matchMedia('(max-width: 900px)').addEventListener('change', (e) => $$<HTMLDetailsElement>('.fold').forEach((d) => { d.open = !e.matches; }));
+/* 收起來的產品畫面：轉成寬螢幕就打開，轉回一欄就收起來。列印時紙張的寬度不算數 */
+const folds = $$<HTMLDetailsElement>('.fold'), narrow = matchMedia('screen and (max-width: 900px)');
+let single = narrow.matches;
+narrow.addEventListener('change', () => {
+  if (!matchMedia('screen').matches || narrow.matches === single) return;
+  single = narrow.matches;
+  folds.forEach((d) => { d.open = !single; });
+});
+/* 列印前全部打開，印完還原。要趕在排紙張之前，等到寬度改變才打開，後面幾頁會被切掉 */
+let shut: HTMLDetailsElement[] = [];
+addEventListener('beforeprint', () => { shut = folds.filter((d) => !d.open); shut.forEach((d) => { d.open = true; }); });
+addEventListener('afterprint', () => { shut.forEach((d) => { d.open = false; }); shut = []; });
 
 /* 劃記：捲到時由左往右標出來 */
 if (!calm) {

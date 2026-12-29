@@ -1,26 +1,29 @@
 ---
 import Phrase from './Phrase.astro';
 import { shots, shotNote } from '../data/site';
-interface Props { name: keyof typeof shots; tone?: string; flip?: boolean; fold?: string } // fold：手機上收起來，按了才看；值是那顆開關的字。寬螢幕一直開著
-const { name, tone = 'mint', flip = false, fold } = Astro.props;
+interface Props { name: keyof typeof shots; tone?: string; fold?: string } // fold：手機上收起來，按了才看；值是那顆開關的字。寬螢幕一直開著
+const { name, tone = 'mint', fold } = Astro.props;
 const s = shots[name];
+const below = !s.title && !fold; // 沒有標題又一直開著的，說明放在畫面下面
 const Box = fold ? 'details' : 'div';
+const small = `(max-width: 560px)${s.wide[0] > 1000 ? ', (min-width: 901px) and (max-width: 1180px)' : ''}`; // 兩欄但不夠寬時，大張的字會太小，改用窄的那張
 const src = (size: string, type: string) => `/shots/${s.file}-${size}.${type}`;
 ---
-<figure class:list={['shot', { 'shot--flip': flip }]} style={`--w:${s.wide[0] / 2}px`}>
-  <figcaption><h3><Phrase text={s.title} /></h3><p>{s.text}</p></figcaption>
+<figure class={`shot shot--${name}`} style={`--w:${s.wide[0] / 2}px`}>
+  {!below && <figcaption>{s.title && <h3><Phrase text={s.title} /></h3>}<p>{s.text}</p></figcaption>}
   <Box class={fold ? 'fold' : 'shot__w'} open={fold || undefined}>
   {fold && <summary><span>{fold}</span></summary>}
   <div class={`shot__b ${tone}`}>
   <p class="shot__n"><b>{s.page}</b><span>{shotNote}</span></p>
   <picture>
-    <source media="(max-width: 560px)" type="image/avif" srcset={src('phone', 'avif')} width={s.phone[0]} height={s.phone[1]} />
-    <source media="(max-width: 560px)" type="image/webp" srcset={src('phone', 'webp')} width={s.phone[0]} height={s.phone[1]} />
+    <source media={small} type="image/avif" srcset={src('phone', 'avif')} width={s.phone[0]} height={s.phone[1]} />
+    <source media={small} type="image/webp" srcset={src('phone', 'webp')} width={s.phone[0]} height={s.phone[1]} />
     <source type="image/avif" srcset={src('wide', 'avif')} width={s.wide[0]} height={s.wide[1]} />
     <img src={src('wide', 'webp')} width={s.wide[0]} height={s.wide[1]} alt={s.alt} loading="lazy" decoding="async" />
   </picture>
   </div>
   </Box>
+  {below && <figcaption><p>{s.text}</p></figcaption>}
   {/* 開著送出，沒有 JavaScript 也看得到；手機上在畫出來之前就收起來 */}
-  {fold && <script is:inline>if (matchMedia('(max-width: 900px)').matches) document.currentScript.previousElementSibling.open = false;</script>}
+  {fold && <script is:inline>if (matchMedia('screen and (max-width: 900px)').matches) document.currentScript.parentElement.querySelector('details').open = false;</script>}
 </figure>

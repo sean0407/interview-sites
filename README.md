@@ -19,6 +19,7 @@ cd openwhy && npm install && npm run build && npm run serve
 | `node tools/look.mjs <url> <資料夾>` | 溢出、擠扁、報錯，逐屏截圖 |
 | `node tools/layout.mjs` | 320 與 375 手機寬度（正常、長內容、按過按鈕之後）；標題在 320 到 1920 都沒有斷在詞中間；首頁的按鈕和連結沒有被蓋住 |
 | `node tools/slow-fonts.mjs <url>` | 字型很慢時不報錯 |
+| 在產品 repo 裡 `node <這個 repo>/tools/product-shots/shoot.ts`，再回來 `node tools/product-shots/encode.mjs` | 產品改版後重拍 OpenSaid 的產品畫面。要先裝好 Google Chrome 和兩邊的套件；會在產品 repo 留下不進版控的 `shots/` 和 `.next/`。資料全是虛構的，AI 回覆和收音是預先寫好的，其餘是產品真正的頁面。`out/` 裡用到的檔案複製到 `opensaid/public/shots/`，尺寸變了要一起改 `site.ts` |
 
 單元測試也會核對網站說的話：價格各站只寫一次，和產品收款一致；已經查出不符合產品的說法不能再出現。產品功能改了，先改網站文字，再改測試。
 
