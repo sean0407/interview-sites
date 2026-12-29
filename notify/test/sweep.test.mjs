@@ -90,32 +90,65 @@ test('刪除程式壞掉，檢查會說沒過，假資料照樣收乾淨', async
 });
 
 test('等排程：時間沒到不算數，真的排程刪了才過', async () => {
-  // 把放的時間往前推一天，等於等了一天
-  const wait = () => q`update waitlist set notified_at = notified_at - interval '25 hours' where email = 'sweep-cron-keep@example.com'`;
-  assert.match((await run('seen')).said, /還沒用 plant 放/);
+  // 把假資料的時間往前推，等於過了那次排程幾小時
+  const wait = (hours) => q`update waitlist w set created_at = w.created_at - k.gap, notified_at = w.notified_at - k.gap from (select notified_at + interval '20 days' - now() + ${`${hours} hours`}::text::interval as gap from waitlist where email = 'sweep-cron-keep@example.com') k where starts_with(w.email, 'sweep-cron-')`;
+  const result = async (code, why, left = 0) => {
+    const r = await run('seen');
+    assert.equal(r.code, code, r.said);
+    assert.match(r.said, why);
+    assert.equal((await list()).length, left);
+  };
+  await result(1, /還沒用 plant 放/);
   assert.equal((await run('plant')).code, 0);
   assert.equal((await run('plant')).code, 1);
   assert.match((await run('now')).said, /正在等排程/);
-  assert.equal((await run('seen')).code, 2);
-  assert.equal((await list()).length, 3);
-  await wait();
+  await cron(); // 時間沒到，誰來刪都刪不到
+  await result(2, /時間還沒到/, 3);
+  await wait(0.5);
+  await result(2, /時間還沒到/, 3);
   await cron();
-  const ok = await run('seen');
-  assert.equal(ok.code, 0, ok.said);
-  assert.deepEqual(await list(), []);
+  await result(0, /^通過：/);
 
   await run('plant'); // 排程沒來
-  await wait();
-  const late = await run('seen');
-  assert.equal(late.code, 1);
-  assert.match(late.said, /到期的還在/);
+  await wait(2);
+  await result(1, /到期的還在/);
 
-  await run('plant'); // 時間沒到就被別人刪了
+  await run('plant'); // 隔了一次排程才看
+  await wait(25);
   await cron();
-  const early = await run('seen');
-  assert.equal(early.code, 1);
-  assert.match(early.said, /不是排程刪的/);
+  await result(1, /太晚看了/);
+
+  await run('plant'); // 時間沒到就不見
+  await q`delete from waitlist where email = 'sweep-cron-year@example.com'`;
+  await result(1, /排程時間還沒到/);
+
+  await run('plant'); // 連沒到期的也刪
+  await q`delete from waitlist where email = 'sweep-cron-keep@example.com'`;
+  await result(1, /沒到期的那筆不見了/);
+});
+
+test('同時跑兩個：後來的不動手，先來的照樣過', async () => {
+  const both = await Promise.all([run('now'), run('now')]);
+  for (const r of both) assert.ok(r.code === 0 || /另一個檢查正在跑/.test(r.said), r.said);
+  assert.ok(both.some((r) => r.code === 0));
   assert.deepEqual(await list(), []);
+});
+
+test('跑的時候剛好撞上真的排程：不會卡死，也不會中斷別人的刪除', async () => {
+  let going = true, n = 0;
+  const from = Date.now(), others = (async () => { while (going) { await q`select notify_sweep()`; n++; } })(); // 被中斷就會丟出錯誤
+  for (let i = 0; i < 5; i++) assert.ok([0, 1].includes((await run('now')).code));
+  going = false;
+  await others;
+  assert.ok(n > 0);
+  assert.ok(Date.now() - from < 60000, '卡住了');
+  assert.deepEqual(await list(), []);
+});
+
+test('網站的帳號不能呼叫刪除程式：沒過', async () => {
+  await q.unsafe('revoke execute on function notify_sweep() from openwhy_web');
+  try { assert.match((await run('now')).said, /沒過：網站的帳號不能呼叫/); } finally { await q.unsafe('grant execute on function notify_sweep() to openwhy_web'); }
+  assert.equal((await run('now')).code, 0);
 });
 
 test('連不上時不洩漏連線網址', async () => {
