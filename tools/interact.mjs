@@ -215,11 +215,15 @@ const ok = await Promise.all([
   ...[1280, 820, 375].map((width) => run(`OpenSaid：${width} 寬印得完整，收起來的產品畫面也在`, H, { viewport: { width, height: 800 } }, async (p) => {
     const open = () => p.locator('.fold').evaluateAll((l) => l.map((d) => d.open));
     const pages = async () => (await p.pdf({ format: 'A4', printBackground: true })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
+    // 圖載得慢時按列印，也要先留好位置：先擋住圖印一次，放行、載好之後再印一次
+    let go; const wait = new Promise((r) => { go = r; });
+    await p.route('**/shots/*', async (r) => { await wait; await r.continue(); }); await p.reload(); await p.waitForTimeout(500);
     assert.deepEqual(await open(), Array(5).fill(width > 900));
     if (width < 901) await p.locator('.fold summary').nth(1).click(); // 自己打開過的，印完還要開著
     const before = await open(), direct = await pages();
     await stopped(p); assert.deepEqual(await open(), before, '印完要還原');
-    await p.locator('.fold').evaluateAll((l) => l.forEach((d) => { d.open = true; }));
+    go(); await p.locator('.fold').evaluateAll((l) => l.forEach((d) => { d.open = true; }));
+    for (const img of await p.locator('.shot img').all()) { await img.scrollIntoViewIfNeeded(); await img.evaluate((e) => e.complete || new Promise((r) => { e.onload = e.onerror = r; })); }
     assert.equal(direct, await pages(), '直接印和全部打開再印，頁數要一樣，少了就是後面被切掉');
   })),
   run('OpenSaid：從別頁過來，螢光筆只劃過那一個標題', H + 'method/', {}, async (p) => {
