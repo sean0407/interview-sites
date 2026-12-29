@@ -221,6 +221,12 @@ const ok = await Promise.all([
     await p.reload(); await p.waitForTimeout(300);
     await p.locator(link).first().click(); await p.waitForURL((u) => u.pathname === '/'); await p.waitForFunction(() => sessionStorage.skipped); await p.waitForTimeout(600);
   })),
+  ...[[1280, 800], [1366, 900]].map(([width, height]) => run(`OpenWhy：${width} 桌面上，練習從標題到結果都在同一屏`, Y, { viewport: { width, height } }, async (p) => {
+    await p.evaluate(() => document.fonts.ready); await p.click('.links a[href="/#practice"]'); await stopped(p);
+    await p.click('[data-sample]'); await stopped(p);
+    const [top, title, end] = await p.evaluate(() => [document.querySelector('.top').getBoundingClientRect().bottom, document.querySelector('#prac-h').getBoundingClientRect().top, document.querySelector('[data-done]').getBoundingClientRect().bottom]);
+    assert.ok(title >= top - 1 && end <= height, JSON.stringify({ top, title, end }));
+  })),
   run('OpenWhy：自己寫的字，看過、改過範例都拿得回來', Y, {}, async (p) => {
     const field = p.locator('#answer'), sample = () => p.click('[data-sample]'), own = () => p.locator('[data-clear]').click();
     await field.fill('我的原稿：上週我一個人點完倉庫。'); await sample();
