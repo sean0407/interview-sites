@@ -6,7 +6,7 @@ const { name, tone = 'mint', fold } = Astro.props;
 const s = shots[name];
 const below = !s.title && !fold; // 沒有標題又一直開著的，說明放在畫面下面
 const Box = fold ? 'details' : 'div';
-const small = `(max-width: 560px)${s.wide[0] > 1000 ? ', (min-width: 901px) and (max-width: 1180px)' : ''}`; // 兩欄但不夠寬時，大張的字會太小，改用窄的那張
+const small = `(max-width: 560px)${s.wide[0] > 900 ? ', (min-width: 901px) and (max-width: 1180px)' : ''}`; // 兩欄但不夠寬時，大張的字會太小，改用窄的那張
 const src = (size: string, type: string) => `/shots/${s.file}-${size}.${type}`;
 ---
 <figure class={`shot shot--${name}`} style={`--w:${s.wide[0] / 2}px`}>

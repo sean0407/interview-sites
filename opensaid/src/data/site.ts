@@ -42,12 +42,12 @@ export type Shot = { file: string; page: string; title?: string; text: string; a
 export const shotNote = '產品畫面，人、公司和內容都是虛構的';
 export const shots: Record<'live' | 'draft' | 'standard' | 'score' | 'compare' | 'consent', Shot> = {
   live: {
-    file: 'live', page: '逐字稿', wide: [1300, 1064], phone: [780, 1000],
+    file: 'live', page: '逐字稿', wide: [1300, 1168], phone: [780, 1058],
     text: 'Mac 上的收音畫面，說話的人由面試官標明。',
-    alt: 'Mac 版面試中的逐字稿畫面：一句一句列出應徵者和面試官說的話與時間，最後一句還沒說完。下面寫著「正在收音」，有「應徵者」「我」「不確定」三個鍵，還有「停止收音」和「結束面試」。',
+    alt: 'Mac 版面試中的逐字稿畫面：一句一句列出應徵者和面試官說的話與時間，最後一句還沒說完，是灰字，後面寫著「正在聽…」。下面寫著「正在收音」，有「應徵者」「我」「不確定」三個鍵，還有紅色的「停止收音」和「結束面試」。',
   },
   draft: {
-    file: 'draft', page: 'AI 擬的評分標準', wide: [1380, 1130], phone: [712, 886],
+    file: 'draft', page: 'AI 擬的評分標準', wide: [1380, 1154], phone: [712, 742],
     title: 'AI 先擬題，|你按定案才算', text: '每一題都能改、能刪，看過再按定案。',
     alt: '評分標準定案前的畫面：AI 填好的題目「上次店裡出問題，你第一個動作是什麼？」還可以改，旁邊有刪除題目的按鈕。下面提醒內容還沒有存，請逐項看過，最後是「定案」按鈕。',
   },
@@ -57,9 +57,9 @@ export const shots: Record<'live' | 'draft' | 'standard' | 'score' | 'compare' |
     alt: '定案後的評分標準畫面，能力「找原因」的部分：兩個題目，下面寫著 1 分「說不出做法」到 5 分「有實例，還改了做法不再發生」。',
   },
   score: {
-    file: 'score', page: 'AI 參考分數', wide: [908, 818], phone: [712, 380],
+    file: 'score', page: '各項能力的分數（「我」是人資）', wide: [908, 808], phone: [712, 920],
     title: 'AI 給高了，|翻原話就知道', text: '5 分要做到不再發生。應徵者沒說後來有沒有再發生，AI 還是給了，人資只給 3 分。',
-    alt: 'AI 參考分數畫面。第一項「找原因」5 分，理由是先對單據找出原因、再改尺寸說明，下面附兩句應徵者說的話。',
+    alt: '評分頁畫面，能力「找原因」的部分：我（人資）給 3 分，理由是沒說後來有沒有再發生；店長給 5 分；AI 參考 5 分，下面附兩句應徵者說的話。',
   },
   compare: {
     file: 'compare', page: '比較應徵者', wide: [712, 592], phone: [712, 592],

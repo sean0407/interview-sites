@@ -592,7 +592,7 @@ p.step { margin-top: 1.6rem; }
   .pins canvas { height: calc(100% - 1.8rem); }
   .case { padding-bottom: 2.4rem; }
   .case .shot { margin-top: 1.6rem; }
-  .pair .shot--standard { margin-top: 1.2rem; }
+  .pair .shot--standard { margin-top: 0.4rem; }
   .trust .shot { margin-top: 0.4rem; }
   .faq > div + div { margin-top: -0.6rem; }
   .case__say { padding-block: 2.6rem 1.5rem; }
