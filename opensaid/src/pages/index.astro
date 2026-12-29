@@ -12,7 +12,7 @@ const first = quote(35);
     <div class="hero__say">
       <h1><Phrase text={hero.title} /></h1>
       <p>{hero.text}</p>
-      <div class="hero__act"><a class="btn btn--mint" href="#try" data-start><span>{hero.cta}</span></a><small>{site.status}</small></div>
+      <div class="hero__act"><a class="btn btn--mint" href="#try" data-start><span>{hero.cta}</span></a><p class="hero__st"><small>{site.status}</small><a href="#notify-cost">開放時通知我</a></p></div>
       <p class="hero__only">{hero.only}</p>
     </div>
     <div class="pins" data-pins data-js>
@@ -54,12 +54,12 @@ const first = quote(35);
         {marks.map((m, i) => (
           <li>
             <button type="button" class={`sc ${m.tone}`} data-score={m.id} aria-pressed={i === 0 ? 'true' : 'false'}>
-              <b class:list={{ none: m.score === null }}>{m.score ?? '證據不足'}</b><span>{m.name}</span>
+              <b class:list={{ none: m.score === null }}>{m.score ?? <Phrase text="證據|不足" />}</b><i class="peg" style={`--n:${m.score ?? 0}`} aria-hidden="true"></i><span>{m.name}</span>
             </button>
           </li>
         ))}
       </ul>
-      <p class="desk__n" data-note role="status">{marks[0].note}</p>
+      <p class="desk__n" data-note role="status">{marks[0].note}<small>{marks[0].hr}</small></p>
       <div class="talk">
         {talk.map((l) => (
           <p class:list={['ln', { 'ln--a': l.who === '應徵者' }]}><b>{l.who}</b><span>{l.say.map((s) => s.m
@@ -79,17 +79,18 @@ const first = quote(35);
       <p>{blind.text}</p>
     </div>
     <div class="blind__r">
-      <p class="blind__ask">{blind.ask}</p>
-      <blockquote role="radiogroup" aria-label="你的依據是哪一句">「{blind.answer.map((s, i) => <label class={`why ${s.m ?? ''}`}><input class="sr" type="radio" name="why" value={i} /><mark>{s.t.slice(0, -2)}<span class="why__e">{s.t.slice(-2)}<u class="me" data-mine={i} hidden>你</u>{s.by?.map((n) => <u class={`k${n}`} data-peer hidden>{blind.others[n].short}</u>)}</span></mark></label>)}」</blockquote>
+      <p class="blind__ask">{blind.ask}<small>{blind.first}</small></p>
       <fieldset>
-        <legend>{blind.item}</legend>
+        <legend class="step"><b>1</b>{blind.steps[0]}<span>{blind.item}</span></legend>
         <div class="scale">
           {blind.scale.map((s, i) => <label><input type="radio" name="score" value={i + 1} /><b>{i + 1}</b><i class="peg" style={`--n:${i + 1}`} aria-hidden="true"></i><span><Phrase text={s} /></span><em>{blind.others.map((o, n) => o.score === i + 1 && <u class={`k${n}`} data-peer hidden>{o.short}</u>)}</em></label>)}
         </div>
       </fieldset>
+      <p class="step" id="why-h"><b>2</b>{blind.steps[1]}</p>
+      <blockquote role="radiogroup" aria-labelledby="why-h">{blind.answer.map((s, i) => <label class={`why ${s.m ?? ''}`}><input class="sr" type="radio" name="why" value={i} /><mark>{s.t.slice(0, -3)}<span class="why__e">{s.t.slice(-3)}<u class="me" data-mine={i} hidden>你</u>{s.by?.map((n) => <u class={`k${n}`} data-peer hidden>{blind.others[n].short}</u>)}</span></mark></label>)}</blockquote>
       <div class="rule" data-rule>
         <div class="rule__go" data-js>
-          <p class="rule__sum" data-sum role="status" tabindex="-1">選一個分數，再點出依據的那一句。</p>
+          <p class="rule__sum" data-sum role="status" tabindex="-1">分數和依據都選好，才能交出去。</p>
           <button type="button" class="btn btn--mint" data-hand aria-disabled="true"><span>交出我的分數</span></button>
         </div>
         <noscript><p class="rule__sum">這段示範要開啟 JavaScript 才能操作。</p></noscript>

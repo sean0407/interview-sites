@@ -37,7 +37,7 @@ export const shots: Record<'standard' | 'score' | 'compare', Shot> = {
   },
   score: {
     file: 'score', page: 'AI 參考分數', wide: [908, 822], phone: [712, 370],
-    title: 'AI 給的分數，|旁邊就是他的原話', text: '同一場面試，在產品裡長這樣。這一項人資只給 3 分，還想知道後來有沒有再發生。AI 可能看錯，所以只當參考。',
+    title: 'AI 給高了，|翻原話就知道', text: '同一場面試，在產品裡長這樣。5 分的標準是改了做法、不再發生。「找原因」AI 給 5 分，但應徵者沒說後來有沒有再發生，所以人資只給 3 分。AI 會看錯，分數只當參考。',
     alt: 'AI 參考分數畫面。第一項「找原因」5 分，理由是先對單據找出原因、再改尺寸說明，下面附兩句應徵者說的話。',
   },
   compare: {
@@ -64,7 +64,7 @@ export const board = {
 // 同一個人，兩種問法。第三欄是題目的根據。
 export const ask = {
   title: '大家都會問的，|問不出差別',
-  text: '他背好的答案，每一家都聽過。同一個職缺，核心題目每個人都一樣。他同意用 AI 的話，追問就照他的履歷寫，問他真的做過的事。',
+  text: '他背好的答案，每一家都聽過。同一個職缺，核心題目每個人都一樣。應徵者同意用 AI 時，追問照他的履歷寫，問他真的做過的事。',
   list: [
     { old: '你的優點是什麼？', q: '你說改善過退貨。|第一個動作是什麼？|退貨少了多少？', from: '履歷', bit: '改善門市退貨', see: '找原因' },
     { old: '你抗壓性好嗎？', q: '週末兩個人|同時請假，|你那天是|怎麼開店的？', from: '職缺', bit: '需配合假日輪班', see: '排班' },
@@ -78,9 +78,9 @@ export const trace = {
   demo: '虛構示範：門市店長的 AI 參考分數',
 };
 
-export type Mark = { id: string; name: string; score: number | null; note: string; tone: string };
+export type Mark = { id: string; name: string; score: number | null; note: string; hr?: string; tone: string };
 export const marks: Mark[] = [ // 和首屏、產品畫面是同一場面試，能力、分數、原話都要對得上
-  { id: 'find', name: '找原因', score: 5, note: '先對單據找出原因，再改尺寸說明。', tone: 'mint' },
+  { id: 'find', name: '找原因', score: 5, note: '先對單據找出原因，再改尺寸說明。', hr: '人資看同一段話只給 3 分：他沒說後來有沒有再發生。', tone: 'mint' },
   { id: 'plan', name: '排班', score: 4, note: '有實例，平常就先找好備班的人。', tone: 'lilac' },
   { id: 'lead', name: '帶新人', score: null, note: '這場沒問到怎麼帶新人，所以不猜，也不給分。', tone: 'amber' },
 ];
@@ -103,6 +103,8 @@ export const blind = {
   title: '一個說很棒，|一個說|怪怪的',
   text: '先聽到店長說好，後面的人就不敢說不好。所以每個人先交出自己的分數，才看得到別人的和 AI 的參考分數；交了就不能改。你先試評一題，理由用點的，不用打字。',
   ask: '題目：客人在店裡大聲罵人，你怎麼處理？',
+  first: '他的回答在下面，看完再打分數。',
+  steps: ['選分數', '點出依據的那一句'],
   answer: [ // by：交出後標出這一句是誰的依據，數字是下面 others 的順序
     { t: '我會先請客人到旁邊坐，聽他講完。' },
     { t: '上次有位客人等了四十分鐘，', m: 'amber', by: [1] },

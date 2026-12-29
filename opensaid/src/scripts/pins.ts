@@ -75,11 +75,12 @@ export function pins(host: HTMLElement, needs: Need[], calm: boolean) {
   const got = needs.map(() => ({ v: 0 }));
   const look = { x: 0, y: 0, tx: 0, ty: 0, on: 0, to: 0 };
   let seen = true, focus = -1, tagW = 0, tagH = 0, drawn = '';
+  let tip: gsap.core.Timeline | null = null;
   const lift = new Float32Array(spot.length);
 
   const draw = (t: number) => {
     if (!seen) return;
-    const w = host.clientWidth, h = host.clientHeight, key = [w, h, focus, ...got.map((x) => x.v)].join();
+    const w = canvas.clientWidth, h = canvas.clientHeight, key = [w, h, focus, ...got.map((x) => x.v)].join();
     if (calm && key === drawn) return; // 減少動態時，畫面沒變就不重畫
     drawn = key;
     const d = Math.min(devicePixelRatio, 2);
@@ -141,13 +142,18 @@ export function pins(host: HTMLElement, needs: Need[], calm: boolean) {
   const spy = new IntersectionObserver((es) => { seen = es[0].isIntersecting; });
   spy.observe(host);
   if (!calm) {
-    host.addEventListener('pointermove', (e) => { const r = host.getBoundingClientRect(); look.tx = ((e.clientX - r.left) / r.width) * 2 - 1; look.ty = ((e.clientY - r.top) / r.height) * 2 - 1; look.to = 1; });
+    host.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); look.tx = ((e.clientX - r.left) / r.width) * 2 - 1; look.ty = ((e.clientY - r.top) / r.height) * 2 - 1; look.to = 1; });
     host.addEventListener('pointerleave', () => { look.to = 0; look.tx = 0; look.ty = 0; });
   }
   host.classList.add('is-3d');
   gsap.ticker.add(draw);
   canvas.addEventListener('webglcontextlost', () => { gsap.ticker.remove(draw); host.classList.remove('is-3d'); tags.forEach((x) => { x.style.transform = ''; }); flat(); });
   return {
-    raise(i: number, v: number) { focus = i; gsap.to(got[i], { v, duration: calm ? 0 : 1.2, ease: 'back.out(1.25)', overwrite: true }); },
+    /** 沒人動過時示範一次：頂到點，停一下，再沉回去。有人問了就讓開。 */
+    hint(i: number) { tip = gsap.timeline().to(got[i], { v: 1, duration: 1.3, ease: 'back.out(1.25)' }).to(got[i], { v: 0, duration: 1.1, ease: 'power2.inOut' }, '+=1.2'); },
+    raise(i: number, v: number) {
+      if (tip) { tip.kill(); tip = null; got.forEach((x, k) => { if (k !== i && x.v) gsap.to(x, { v: 0, duration: 0.5, ease: 'power2.out' }); }); }
+      focus = i; gsap.to(got[i], { v, duration: calm ? 0 : 1.2, ease: 'back.out(1.25)', overwrite: true });
+    },
   };
 }

@@ -16,6 +16,13 @@ if (host) {
   const state = needs.map(() => 0); // 0 還沒問、1 還差一點、2 頂到了
   const next = $('[data-next]', host)!, q = $('[data-q]', host)!, a = $('[data-a]', host)!, note = $('[data-n1]', host)!;
   let last = -1;
+  const show = () => { // 手機上針板和回答要同時看得到：回答在畫面下面，或針板已經捲到上面去，就把針板帶回來
+    const card = $('.talkbox', host)!, pin = $('[data-pins]', host)!;
+    const up = Math.min(...$$('[data-need]', host).map((b) => b.getBoundingClientRect().top)) < 0, down = note.getBoundingClientRect().bottom > innerHeight;
+    if (!up && !down) return;
+    const fits = card.getBoundingClientRect().bottom - pin.getBoundingClientRect().top <= innerHeight; // 放不下兩個時，先看回答
+    if (fits || down) (fits ? pin : card).scrollIntoView({ block: fits ? 'start' : 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  };
   /** 下一個要問誰：剛才沒答完的先追問，再問沒問過的，最後回頭追問。按鈕的字也看這裡。 */
   const target = () => (last >= 0 && state[last] === 1 ? last : state.includes(0) ? state.indexOf(0) : state.indexOf(1));
   const ask = (i: number) => {
@@ -40,11 +47,21 @@ if (host) {
     $('span', next)!.textContent = to < 0 ? '重新問一次' : to === i ? '追問下去' : state[to] === 1 ? '回去追問' : '問下一題';
     if (!calm) gsap.fromTo([q, a, note], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.16, ease: 'power3.out', overwrite: true });
   };
-  $$('[data-need]', host).forEach((b, i) => b.addEventListener('click', () => ask(i)));
+  $$('[data-need]', host).forEach((b, i) => b.addEventListener('click', () => { ask(i); show(); }));
   next.addEventListener('click', () => {
     if (target() < 0) { state.fill(0); needs.forEach((_, i) => view?.raise(i, 0)); }
     ask(target());
+    show();
   });
+  /* 還沒人動過時，第一項的針頂上去碰一下點再回來，讓人看懂針板。只做一次，不算分 */
+  if (view && !calm) {
+    const once = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      once.disconnect();
+      gsap.delayedCall(0.8, () => { if (last < 0) view.hint(0); });
+    }, { threshold: 0.6 });
+    once.observe($('[data-pins]', host)!);
+  }
   $('[data-start]', host)!.addEventListener('click', (e) => { // 直接問第一題；針板和回答要同時看得到
     e.preventDefault();
     if (last < 0) ask(0);
@@ -96,7 +113,7 @@ if (trace) {
     none.hidden = m.score !== null;
     const said = talk.flatMap((l) => l.say).filter((x) => x.m === id).map((x) => `「${x.t.replaceAll('|', '').replace(/[，。]$/, '')}」`).join('');
     const sr = Object.assign(document.createElement('span'), { className: 'sr', textContent: said ? `依據是應徵者說的：${said}` : '沒有對應的話。' });
-    note.replaceChildren(m.note, sr);
+    note.replaceChildren(m.note, ...(m.hr ? [Object.assign(document.createElement('small'), { textContent: m.hr })] : []), sr);
     route();
     if (!calm) gsap.fromTo(s, { draw: 0 }, { draw: 1, duration: 0.8, ease: 'power3.inOut', overwrite: true, onUpdate: paint });
   };
@@ -132,8 +149,8 @@ if (box) {
   const cited = () => why.some((w) => w.checked);
   const step = () => {
     hand.setAttribute('aria-disabled', String(!(mine && cited())));
-    sum.textContent = !mine ? '還沒給分。選一個分數，再交出去。'
-      : !cited() ? `你給 ${mine} 分。依據是哪一句？點上面那段話。`
+    sum.textContent = !mine ? (cited() ? '依據點好了，還沒選分數。' : '先選分數，再點出依據的那一句。')
+      : !cited() ? `你給 ${mine} 分。依據是哪一句？從上面點一句。`
       : `你給 ${mine} 分，依據也標好了。交了就不能改。`;
   };
   why.forEach((w) => { w.checked = false; w.addEventListener('change', () => { step(); }); });
