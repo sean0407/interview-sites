@@ -227,8 +227,8 @@ if (n) {
   render(true);
 }
 
-/* 收起來的產品畫面：轉成寬螢幕就打開，轉回一欄就收起來 */
-matchMedia('(max-width: 900px)').addEventListener('change', (e) => $$<HTMLDetailsElement>('.fold').forEach((d) => { d.open = !e.matches; }));
+/* 收起來的產品畫面：轉成寬螢幕或列印時打開，轉回一欄就收起來。列印的紙不到 900 寬，所以只看 screen */
+matchMedia('screen and (max-width: 900px)').addEventListener('change', (e) => $$<HTMLDetailsElement>('.fold').forEach((d) => { d.open = !e.matches; }));
 
 /* 劃記：捲到時由左往右標出來 */
 if (!calm) {

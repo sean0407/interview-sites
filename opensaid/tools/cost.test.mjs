@@ -66,7 +66,12 @@ test('產品畫面：六張都放上頁面，說明不能說成手機收音或�
   assert.deepEqual([...page.matchAll(/<Shot name="(\w+)"/g)].map((m) => m[1]).sort(), Object.keys(shots).sort());
   assert.match(shotNote, /人、公司和內容/);
   assert.match(shots.live.text, /Mac/);
-  for (const s of Object.values(shots)) assert.doesNotMatch(s.page + (s.title ?? '') + s.text + s.alt, /手機|線上會議|現在就能用|立即/, s.file);
+  for (const s of Object.values(shots)) assert.doesNotMatch(s.page + (s.title ?? '') + s.text + s.alt, /手機|線上會議|現在就能用|立即|已開放|已經開放|馬上|試用/, s.file);
+});
+test('產品畫面的說法照產品：草稿不改也能定案，不同意時面試官照樣記', () => {
+  for (const [f, s] of source) assert.doesNotMatch(s, /改過(才|再)?定案|要不要留紀錄/, f);
+  assert.match(shots.score.text, /沒說後來有沒有再發生.*人資只給 3 分/);
+  assert.match(source.map(([, s]) => s).join(''), /對方同意才轉逐字稿，不存錄音、不錄影/);
 });
 test('什麼會用掉一場、誰標說話的人、要什麼電腦，都說清楚', () => {
   assert.match(cost.text, /存下第一句逐字稿，才算用掉一場/);

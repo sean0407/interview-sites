@@ -212,6 +212,14 @@ const ok = await Promise.all([
       assert.ok((await s.innerText()).includes('虛構'));
     }
   })),
+  ...[1280, 375].map((width) => run(`OpenSaid：${width} 寬列印時，收起來的產品畫面都打開`, H, { viewport: { width, height: 800 } }, async (p) => {
+    const open = () => p.locator('.fold').evaluateAll((l) => l.filter((d) => d.open).length);
+    const before = await open(); assert.equal(before, width > 900 ? 5 : 0);
+    await p.emulateMedia({ media: 'print' }); await p.setViewportSize({ width: 700, height: 1000 }); await p.waitForTimeout(200);
+    assert.equal(await open(), 5);
+    await p.setViewportSize({ width, height: 800 }); await p.emulateMedia({ media: 'screen' }); await p.waitForTimeout(200);
+    assert.equal(await open(), before);
+  })),
   run('OpenSaid：從別頁過來，螢光筆只劃過那一個標題', H + 'method/', {}, async (p) => {
     assert.equal(await p.locator('.is-swept').count(), 0, '直接打開不劃');
     await p.click('.mrules .btn'); await p.waitForURL('**/#score'); await p.waitForSelector('#blind-h.is-swept');

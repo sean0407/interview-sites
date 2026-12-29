@@ -227,6 +227,7 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
   .pair .shot--standard figcaption { padding: 0; }
   .pair .shot--standard p { max-width: none; margin-top: 0; }
   .pair .shot--standard .shot__b { margin: 0 0 0 calc(var(--g) * -1); padding-left: var(--g); }
+  @media (max-width: 1180px) { .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.6rem; } .pair .shot--standard .shot__b { padding-right: 0.9rem; } } /* 左邊那張的字才不會太小 */
   .case__say, .desk { z-index: 1; position: relative; }
   .case__say { grid-area: 1 / 1; }
   .desk { grid-area: 1 / 2 / 3 / 3; }
