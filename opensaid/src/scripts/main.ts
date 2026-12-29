@@ -149,7 +149,7 @@ if (box) {
   const cited = () => why.some((w) => w.checked);
   const step = () => {
     hand.setAttribute('aria-disabled', String(!(mine && cited())));
-    sum.textContent = !mine ? (cited() ? '依據點好了，還沒選分數。' : '先選分數，再點出依據的那一句。')
+    sum.textContent = !mine ? (cited() ? '依據點好了，還沒選分數。' : '先點出依據的那一句，再選分數。')
       : !cited() ? `你給 ${mine} 分。依據是哪一句？從上面點一句。`
       : `你給 ${mine} 分，依據也標好了。交了就不能改。`;
   };

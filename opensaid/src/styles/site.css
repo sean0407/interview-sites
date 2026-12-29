@@ -203,7 +203,6 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 @media (hover: hover) { .scale label:not(:has(:disabled)):hover .peg { --h: 100%; } }
 .blind__l > p { margin-top: 1.6rem; max-width: 28rem; }
 .blind__ask { color: var(--mint); font-weight: 700; }
-.blind__ask small { display: block; font-size: 1em; font-weight: 400; color: var(--paper); }
 /* 兩步各有號碼，做完號碼就填滿 */
 .step { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.7rem; width: 100%; font-weight: 700; font-size: 1.2em; line-height: 1.5; }
 .step b { flex: none; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; font-size: 1.1rem; line-height: 1; color: var(--mint); box-shadow: inset 0 0 0 2px var(--mint); transition: background-color 0.25s, color 0.25s; }

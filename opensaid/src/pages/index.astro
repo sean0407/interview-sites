@@ -79,15 +79,15 @@ const first = quote(35);
       <p>{blind.text}</p>
     </div>
     <div class="blind__r">
-      <p class="blind__ask">{blind.ask}<small>{blind.first}</small></p>
+      <p class="blind__ask">{blind.ask}</p>
+      <p class="step" id="why-h"><b>1</b>{blind.steps[0]}</p>
+      <blockquote role="radiogroup" aria-labelledby="why-h">{blind.answer.map((s, i) => <label class={`why ${s.m ?? ''}`}><input class="sr" type="radio" name="why" value={i} /><mark>{s.t.slice(0, -3)}<span class="why__e">{s.t.slice(-3)}<u class="me" data-mine={i} hidden>你</u>{s.by?.map((n) => <u class={`k${n}`} data-peer hidden>{blind.others[n].short}</u>)}</span></mark></label>)}</blockquote>
       <fieldset>
-        <legend class="step"><b>1</b>{blind.steps[0]}<span>{blind.item}</span></legend>
+        <legend class="step"><b>2</b>{blind.steps[1]}<span>{blind.item}</span></legend>
         <div class="scale">
           {blind.scale.map((s, i) => <label><input type="radio" name="score" value={i + 1} /><b>{i + 1}</b><i class="peg" style={`--n:${i + 1}`} aria-hidden="true"></i><span><Phrase text={s} /></span><em>{blind.others.map((o, n) => o.score === i + 1 && <u class={`k${n}`} data-peer hidden>{o.short}</u>)}</em></label>)}
         </div>
       </fieldset>
-      <p class="step" id="why-h"><b>2</b>{blind.steps[1]}</p>
-      <blockquote role="radiogroup" aria-labelledby="why-h">{blind.answer.map((s, i) => <label class={`why ${s.m ?? ''}`}><input class="sr" type="radio" name="why" value={i} /><mark>{s.t.slice(0, -3)}<span class="why__e">{s.t.slice(-3)}<u class="me" data-mine={i} hidden>你</u>{s.by?.map((n) => <u class={`k${n}`} data-peer hidden>{blind.others[n].short}</u>)}</span></mark></label>)}</blockquote>
       <div class="rule" data-rule>
         <div class="rule__go" data-js>
           <p class="rule__sum" data-sum role="status" tabindex="-1">分數和依據都選好，才能交出去。</p>
