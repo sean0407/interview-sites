@@ -80,7 +80,12 @@ if (door) {
 const field = $<HTMLTextAreaElement>('#answer');
 if (field) {
   const tip = $('[data-tip]')!;
+  const grow = CSS.supports('field-sizing', 'content') ? () => {} : () => { // 跟著內容長高；上下限寫在 CSS
+    field.style.height = '0';
+    field.style.height = `${field.scrollHeight}px`;
+  };
   const render = () => {
+    grow();
     const r = check(field.value), up = pillars.filter((p) => r[p.id]);
     pillars.forEach((p) => {
       const li = $(`[data-pillar="${p.id}"]`)!;
@@ -93,6 +98,7 @@ if (field) {
     if (tip.textContent !== say) tip.textContent = say; // 沒變就不寫，報讀才不會一直重念
   };
   field.addEventListener('input', render);
+  addEventListener('resize', grow);
   $('[data-sample]')!.addEventListener('click', () => { field.value = practice.sample; render(); });
   $('[data-copy]')!.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(field.value); tip.textContent = '複製好了，貼到筆記裡，面試前唸一次。'; }

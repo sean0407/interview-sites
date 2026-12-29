@@ -108,9 +108,9 @@ main:focus { outline: none; }
 .turn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 7rem); align-items: center; padding: clamp(1.8rem, 3.8vw, 4rem) var(--g); }
 .turn:nth-of-type(even) .turn__t { order: 2; }
 .turn .slot { height: clamp(13rem, 40vh, 27rem); container-type: size; }
-/* 沒輪到的字先用平面的留在原地，畫面才不會空一塊（用深一階的顏色，對比才夠）；輪到時積木在同一個位置拼起來 */
+/* 沒輪到的字在原地留一個空框，等積木來拼（和積木一樣用 500 字重，外框用深一階的顏色）。沒有立體時是實心的字 */
 .turn .slot b { position: static; color: var(--ci); font-size: min(calc(96cqw / var(--n)), 92cqh); transition: opacity 0.35s; }
-.is-3d .turn .slot b { visibility: visible; }
+.is-3d .turn .slot b { visibility: visible; font-weight: 500; color: #cbdff0; color: color-mix(in srgb, var(--c) 14%, var(--sky)); -webkit-text-stroke: 0.035em var(--ci); paint-order: stroke fill; }
 .is-3d .turn .slot.is-on b { opacity: 0; }
 .turn__from { font-size: 1.1em; }
 .turn__from s { margin-left: 0.6em; padding: 0.15em 0.6em; background: #fff; border-radius: 0.4em; text-decoration: none; }
@@ -126,14 +126,14 @@ main:focus { outline: none; }
 @media (hover: hover) { .why .tabs button:not([aria-pressed='true']):hover { box-shadow: 0 0.45rem 0 #173594; } }
 .door { display: grid; gap: 2rem; margin: clamp(2rem, 4vw, 4rem) 0 clamp(2.4rem, 4vw, 3.6rem); perspective: 2200px; perspective-origin: 60% 40%; }
 .door__q { font-size: clamp(2.3rem, 1rem + 6vw, 7.4rem); letter-spacing: -0.04em; margin-top: 0.25em; }
-.door__in, .door__leaf { padding: clamp(1.5rem, 4vw, 4rem); border-radius: 0.4rem; }
+.door__in, .door__leaf { padding: clamp(1.5rem, 2.6vw, 2.4rem) clamp(1.5rem, 4vw, 4rem); border-radius: 0.4rem; }
 .door__in { background: #fff; color: var(--navy); }
 .door__in .door__q { color: var(--coral-ink); font-size: clamp(2rem, 1rem + 3.6vw, 4.8rem); }
-.door__more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem clamp(1.5rem, 4vw, 4rem); margin-top: clamp(1.4rem, 2.6vw, 2.6rem); }
+.door__more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem clamp(1.5rem, 4vw, 4rem); margin-top: clamp(1.2rem, 2vw, 2rem); }
 .door__leaf { position: relative; background: var(--navy); color: #fff; display: grid; align-content: center; }
 .door__leaf i { display: none; }
 .door.is-live { gap: 0; }
-.door.is-live > * { grid-area: 1 / 1; min-height: clamp(22rem, 58vh, 38rem); }
+.door.is-live > * { grid-area: 1 / 1; min-height: clamp(21rem, 39vh, 25rem); }
 .is-live .door__leaf { transform-origin: 0 50%; cursor: pointer; backface-visibility: visible; will-change: transform; transform-style: preserve-3d; box-shadow: 0 0 0 0.5rem #1f45c0; }
 .is-live .door__in { box-shadow: 0 0 0 0.5rem #1f45c0; align-content: center; display: grid; }
 .is-live .door__leaf i { display: block; position: absolute; right: clamp(1.2rem, 3vw, 3rem); top: 50%; width: 1.3rem; height: 4.6rem; margin-top: -2.3rem; border-radius: 0.7rem; background: var(--coral); transform: translateZ(1.6rem); box-shadow: 0.2rem 0.5rem 0 #0a1430; transition: rotate 0.35s var(--turn); }
@@ -144,7 +144,7 @@ main:focus { outline: none; }
 .prac { background: #fff; padding: clamp(4.5rem, 9vw, 9rem) var(--g) clamp(4rem, 7vw, 7rem); }
 .prac__grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 7rem); margin-top: clamp(2rem, 4vw, 4rem); align-items: start; }
 .prac__form label { display: block; font-weight: 900; font-size: 1.5em; line-height: 1.3; }
-.prac__form textarea { display: block; width: 100%; margin-top: 1rem; padding: 1.1rem 1.2rem; min-height: 14rem; border: 0; border-radius: 0.7rem; background: var(--sky); resize: vertical; line-height: 1.7; }
+.prac__form textarea { display: block; width: 100%; margin-top: 1rem; padding: 1.1rem 1.2rem; min-height: 14rem; max-height: 32rem; field-sizing: content; border: 0; border-radius: 0.7rem; background: var(--sky); resize: vertical; line-height: 1.7; }
 .prac__form textarea::placeholder { color: #4d6080; opacity: 1; }
 .prac__act { display: flex; flex-wrap: wrap; gap: 0.9rem 1.4rem; align-items: center; margin-top: 1rem; }
 .prac__note { margin-top: 2.5rem; max-width: 46rem; font-size: 1rem; color: var(--soft); }
@@ -288,7 +288,10 @@ main:focus { outline: none; }
   .hero, .turn, .prac__grid, .steps li, .vow, .price, .faq, .mhead, .door__more, .mlist__g { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-top: 5.6rem; gap: 1.2rem; align-content: start; }
   .hero h1 { font-size: clamp(2.35rem, 12.4vw, 6rem); }
-  .hero__see .slot { height: clamp(10rem, 27vh, 20rem); }
+  /* 按了職缺，三行結果要在同一屏看得到：放在按鈕和積木中間 */
+  .hero__see { display: grid; }
+  .hero__see .slot { order: 2; height: clamp(10rem, 27vh, 20rem); margin: 1.4rem 0 3rem; }
+  .tie { margin-top: 1.2rem; min-height: 0; gap: 0.1rem; }
   .turn { padding-block: 2rem; gap: 1.2rem; }
   .turn:nth-of-type(n) .turn__t { order: 0; }
   .turn .slot { height: clamp(8rem, 22vh, 13rem); }
@@ -309,20 +312,19 @@ main:focus { outline: none; }
   .hero { padding-bottom: 2rem; }
   .hero__act { margin-top: 1.2rem; }
   .hero__say > p { margin-top: 0.8rem; line-height: 1.6; }
-  .tie li { grid-template-columns: minmax(0, 1fr); }
-  .tie { gap: 0.6rem; margin-top: 3.4rem; }
-  .tie b { padding-left: 1.3em; }
+  .tie { font-size: 1rem; line-height: 1.65; }
+  .tie li { grid-template-columns: 7.4rem minmax(0, 1fr); gap: 0 0.6rem; }
   .tabs { gap: 0.6rem 0.4rem; }
   .tabs button { padding-inline: 0.8rem; font-size: 1rem; }
   .why .tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-  .door.is-live > * { min-height: 27rem; }
+  .door.is-live > * { min-height: 25.2rem; }
   .is-live .door__leaf i { top: auto; bottom: 1.4rem; margin: 0; }
   .is-live .door__leaf .door__q { padding-right: 0; }
   .cube { --z: 0.9rem; }
   /* 打字區和四塊積木放進同一屏：先打字，積木排成一排緊接在下面 */
   .prac__form { display: contents; }
   .prac__grid { gap: 0; margin-top: 1.4rem; }
-  .prac__form textarea { min-height: 0; height: 9.6rem; padding: 0.8rem 1rem; resize: none; line-height: 1.6; }
+  .prac__form textarea { min-height: 9.6rem; max-height: 16rem; padding: 0.8rem 1rem; resize: none; line-height: 1.6; }
   .wall ul { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 0.8rem; }
   .wall li { aspect-ratio: 1.1; }
   .wall .cube { --z: 0.5rem; }

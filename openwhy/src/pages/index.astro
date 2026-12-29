@@ -78,7 +78,7 @@ const q = questions[0], job = jobs[0];
       </form>
       <div class="wall" data-js>
         <ul>{pillars.map((p) => <li data-pillar={p.id}><div class="cube"><span><Phrase text={p.label} /></span></div><em class="sr" data-state>，還沒有</em></li>)}</ul>
-        <p class="wall__n"><b data-count>0</b>／4 塊轉正了</p>
+        <p class="wall__n"><b data-count>0</b>／4 塊拼好了</p>
         <p class="wall__tip" id="answer-tip" data-tip role="status">{pillars[2].miss}</p>
         <p class="wall__go" data-done hidden><button type="button" class="btn" data-copy><span>複製這段回答</span></button><a class="plain" href="/method/">再看四題</a></p>
       </div>

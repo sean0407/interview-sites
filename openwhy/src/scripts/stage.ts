@@ -29,7 +29,7 @@ export async function stage(root: HTMLElement, calm: boolean) {
   shapes.forEach((s) => pad(s, n));
   root.classList.add('is-3d');
 
-  const sway = Number(root.dataset.sway ?? 0.03); // 404 頁轉得大，字只有經過對的角度才看得到
+  const sway = Number(root.dataset.sway ?? 0.02); // 404 頁轉得大，字只有經過對的角度才看得到
   const bg = rgb('#d9eaf5');
   const from = new Float32Array(n * STRIDE), to = new Float32Array(n * STRIDE), now = new Float32Array(n * STRIDE);
   const lag = Float32Array.from({ length: n }, (_, i) => seeded(i * 71 + 5)() * 0.45);

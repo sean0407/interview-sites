@@ -41,7 +41,7 @@ export function shape(word: string, font: string, rnd: () => number): Shape {
   return {
     w, tall: u - t,
     pieces: rects.map(([i, j, a, b]) => {
-      const z = (rnd() - 0.5) * w * 0.95, s = (D - z) / D; // 越遠的放越大，從正面看大小就一樣
+      const z = (rnd() - 0.5) * w * 0.7, s = (D - z) / D; // 越遠的放越大，從正面看大小就一樣
       return { p: [(i + a / 2 - cx) * s, -(j + b / 2 - cy) * s, z], h: [(a / 2) * s, (b / 2) * s, (DEPTH / 2) * s] };
     }),
   };
