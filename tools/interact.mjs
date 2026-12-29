@@ -4,7 +4,13 @@ import assert from 'node:assert/strict';
 const { chromium } = createRequire(new URL('../openwhy/package.json', import.meta.url))('playwright');
 const Y = 'http://127.0.0.1:4401/', H = 'http://127.0.0.1:4402/';
 const browser = await chromium.launch({ args: ['--use-angle=metal'] });
-const run = async (name, url, { noGL, still, ...opts }, fn) => {
+// 一次最多開 6 頁：全部一起開，立體繪圖會把電腦占滿，量到的是電腦多忙，不是頁面對不對
+let busy = 0; const line = [];
+const run = async (...test) => {
+  if (busy >= 6) await new Promise((go) => line.push(go)); else busy++;
+  try { return await one(...test); } finally { if (line.length) line.shift()(); else busy--; }
+};
+const one = async (name, url, { noGL, still, ...opts }, fn) => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...opts });
   const p = await ctx.newPage();
   const errors = []; p.on('pageerror', (e) => errors.push(e.message));
@@ -36,7 +42,8 @@ const blind = async (p) => {
   assert.ok((await text(p, '[data-sum]')).includes('哪一句'));
   // 頁面會捲過去請人點一句：停下來之後，每一句都要露出來，不能被跑出來的頁首蓋住
   await stopped(p);
-  assert.deepEqual(await p.locator('.why').evaluateAll((l) => l.map((e) => { const b = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + 4)); })), [true, true, true, true], '要點的句子被蓋住');
+  const hidden = await p.locator('.why').evaluateAll((l) => l.flatMap((e, i) => { const b = e.getBoundingClientRect(), top = document.elementFromPoint(b.x + b.width / 2, b.y + 4); return e.contains(top) ? [] : [`第 ${i + 1} 句在 ${Math.round(b.y)}，上面是 ${top?.tagName}.${top?.className}，捲到 ${Math.round(scrollY)}`]; }));
+  assert.equal(hidden.join('；'), '', '要點的句子被蓋住');
   // 用滑鼠點的，游標還停在上面時，選到的那句要整句劃滿、字是深色，不能深底深字看不見
   for (const i of [0, 2, 3, 1]) {
     await p.locator('.why').nth(i).click(); await stopped(p); await p.locator('.why mark').nth(i).hover(); await p.waitForTimeout(500); // 停了再移到那句上面
@@ -134,7 +141,8 @@ const ok = await Promise.all([
       assert.ok(await p.locator('.links a').first().isVisible());
     }
     await p.click('.links a[href="/#practice"]'); await stopped(p);
-    assert.ok(await p.locator('#practice').evaluate((e) => e.getBoundingClientRect().top) >= await bottom() - 1);
+    const at = await p.locator('#practice').evaluate((e) => e.getBoundingClientRect().top), b = await bottom();
+    assert.ok(at >= b - 1, `標題在 ${at}，頁首底是 ${b}，捲到 ${await p.evaluate(() => scrollY)}`);
   }),
   ...[[375, 667], [320, 568]].map(([width, height]) => run(`OpenWhy：${width} 手機上，打字區和四塊積木在同一屏`, Y, { viewport: { width, height } }, async (p) => {
     await p.click('[data-clear]');
