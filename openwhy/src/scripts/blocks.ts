@@ -3,9 +3,10 @@
 export type Piece = { p: [number, number, number]; h: [number, number, number] };
 export type Shape = { pieces: Piece[]; w: number; tall: number };
 
-const CELL = 50; // 一個字切成幾格。太少時，筆畫多的字（像「客服」）中間的空隙會糊掉
-const LONG = 18; // 一塊最長幾格
-const DEPTH = 7; // 每塊的厚度
+const CELL = 62; // 一個字切成幾格。太少時，筆畫多的字（像「客服」）中間的空隙會糊掉；太多時手機要畫的方塊變多
+const LONG = 22; // 一塊最長幾格
+const DEPTH = 6; // 每塊的厚度。太厚時，斜的筆畫會被旁邊方塊的側面蓋住
+const FAR = 0.45; // 前後錯開字寬的幾倍
 
 /** 把字畫小，再把塗滿的格子併成長短不一的方塊。 */
 export function shape(word: string, font: string, rnd: () => number): Shape {
@@ -41,7 +42,8 @@ export function shape(word: string, font: string, rnd: () => number): Shape {
   return {
     w, tall: u - t,
     pieces: rects.map(([i, j, a, b]) => {
-      const z = (rnd() - 0.5) * w * 0.7, s = (D - z) / D; // 越遠的放越大，從正面看大小就一樣
+      const near = Math.min(1, 0.3 + (a * b) / 60); // 小塊多半是撇、捺的邊緣，錯開少一點，斜的筆畫才接得起來
+      const z = (rnd() - 0.5) * w * FAR * near, s = (D - z) / D; // 越遠的放越大，從正面看大小就一樣
       return { p: [(i + a / 2 - cx) * s, -(j + b / 2 - cy) * s, z], h: [(a / 2) * s, (b / 2) * s, (DEPTH / 2) * s] };
     }),
   };

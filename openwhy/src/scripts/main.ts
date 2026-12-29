@@ -84,6 +84,9 @@ if (field) {
     field.style.height = '0';
     field.style.height = `${field.scrollHeight}px`;
   };
+  const bare = (t: string) => t.replace(/[\s，。、]/g, '');
+  const is = (t: string) => bare(field.value) === bare(t);
+  let mine = ''; // 看範例之前自己寫的，按「寫我自己的」就放回來
   const render = () => {
     grow();
     const r = check(field.value), up = pillars.filter((p) => r[p.id]);
@@ -93,18 +96,28 @@ if (field) {
       $('[data-state]', li)!.textContent = r[p.id] ? '，有了' : '，還沒有';
     });
     $('[data-count]')!.textContent = String(up.length);
-    const say = up.length === 4 ? '四樣都說到了。唸出聲音一次，超過一分鐘就再剪短。' : pillars.find((p) => !r[p.id])!.miss;
+    const demo = is(practice.sample);
+    const say = demo ? '這是虛構的範例，四塊都有。換你寫一件自己的事。' : up.length === 4 ? '四樣都說到了。唸出聲音一次，超過一分鐘就再剪短。' : pillars.find((p) => !r[p.id])!.miss;
     $('[data-done]')!.hidden = up.length < 4;
+    $('[data-copy]')!.hidden = demo; $('[data-own]')!.hidden = !demo; // 範例不給複製，只請人寫自己的
     if (tip.textContent !== say) tip.textContent = say; // 沒變就不寫，報讀才不會一直重念
   };
   field.addEventListener('input', render);
   addEventListener('resize', grow);
-  $('[data-sample]')!.addEventListener('click', () => { field.value = practice.sample; render(); });
+  $('[data-sample]')!.addEventListener('click', () => {
+    if (!is(practice.sample)) mine = is(practice.start) ? '' : field.value;
+    field.value = practice.sample; render();
+  });
   $('[data-copy]')!.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(field.value); tip.textContent = '複製好了，貼到筆記裡，面試前唸一次。'; }
     catch { field.focus(); field.select(); tip.textContent = '這個瀏覽器不讓我們複製，已經幫你選起來了。'; }
   });
-  $('[data-clear]')!.addEventListener('click', () => { field.value = ''; render(); field.focus(); });
+  const own = () => { // 只清掉網站放進去的字，自己寫的不動
+    if (is(practice.sample)) field.value = mine;
+    else if (is(practice.start)) field.value = '';
+    render(); field.focus();
+  };
+  $$('[data-clear], [data-own]').forEach((b) => b.addEventListener('click', own));
   $('[data-form]')!.addEventListener('submit', (e) => e.preventDefault());
   render();
 }
