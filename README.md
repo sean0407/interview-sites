@@ -33,6 +33,9 @@ OpenSaid 的產品畫面在 `opensaid/public/shots/`；OpenWhy 的 App 畫面還
 | `npm test` | 後端與真瀏覽器測試 |
 | `NOTIFY_ADMIN_URL=… node admin.mjs openwhy count` | 看人數；`export <檔案>` 匯出名單，用完請刪 |
 | `NOTIFY_ADMIN_URL=… node admin.mjs openwhy notified <寄完的名單檔>` | **通知寄完一定要跑**：標記已通知，30 天後才會自動刪 |
+| `node --test test/sweep.test.mjs` | 用本機資料庫檢查每天自動刪除：到期的刪、沒到期的留、刪到一半失敗下次接著刪 |
+| `NOTIFY_TEST_URL=… node sweep-check.mjs openwhy now` | 同一個檢查，跑在測試網站的資料庫（擁有者連線）；沒標成測試用、或有 example.com 以外的 Email 就不跑 |
+| `NOTIFY_TEST_URL=… node sweep-check.mjs openwhy plant`，隔天 `seen` | 放假資料，看凌晨三點的排程有沒有真的來刪 |
 | `node ready.mjs openwhy` | 公開前檢查：說明沒填完、還在用測試金鑰就不通過 |
 
 `npm run serve` 只有靜態頁，登記會顯示「暫時收不到」。說明內容改了，要一起換 `notify/web/notice.js` 的日期。
