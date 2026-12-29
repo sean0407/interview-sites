@@ -61,6 +61,13 @@ test('產品畫面：每張都有四個檔，大小和頁面寫的一樣，標�
     assert.ok(!m.exif && !m.xmp, '圖檔不能帶拍攝資訊');
   }
 });
+test('產品畫面：六張都放上頁面，說明不能說成手機收音或已經開放', () => {
+  const page = source.find(([f]) => f.endsWith('pages/index.astro'))[1];
+  assert.deepEqual([...page.matchAll(/<Shot name="(\w+)"/g)].map((m) => m[1]).sort(), Object.keys(shots).sort());
+  assert.match(shotNote, /人、公司和內容/);
+  assert.match(shots.live.text, /Mac/);
+  for (const s of Object.values(shots)) assert.doesNotMatch(s.page + (s.title ?? '') + s.text + s.alt, /手機|線上會議|現在就能用|立即/, s.file);
+});
 test('什麼會用掉一場、誰標說話的人、要什麼電腦，都說清楚', () => {
   assert.match(cost.text, /存下第一句逐字稿，才算用掉一場/);
   assert.match(cost.text, /手動記錄，都不扣/);

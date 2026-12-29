@@ -37,23 +37,39 @@ export const how = {
 };
 
 // 產品的實際畫面：用虛構資料在本機跑出來的，檔案在 public/shots/。w、h 是圖檔的點數，畫面是兩倍密度。
-export type Shot = { file: string; page: string; title: string; text: string; alt: string; wide: [number, number]; phone: [number, number] };
-export const shotNote = '產品畫面，人和公司都是虛構的';
-export const shots: Record<'standard' | 'score' | 'compare', Shot> = {
+// 手機和電腦看到的部分不一樣，說明和 alt 只寫兩邊都看得到的。
+export type Shot = { file: string; page: string; title?: string; text: string; alt: string; wide: [number, number]; phone: [number, number] };
+export const shotNote = '產品畫面，人、公司和內容都是虛構的';
+export const shots: Record<'live' | 'draft' | 'standard' | 'score' | 'compare' | 'consent', Shot> = {
+  live: {
+    file: 'live', page: '逐字稿', wide: [1300, 1064], phone: [780, 1000],
+    text: 'Mac 上的收音畫面，說話的人由面試官標明。',
+    alt: 'Mac 版面試中的逐字稿畫面：一句一句列出應徵者和面試官說的話與時間，最後一句還沒說完。下面寫著「正在收音」，有「應徵者」「我」「不確定」三個鍵，還有「停止收音」和「結束面試」。',
+  },
+  draft: {
+    file: 'draft', page: 'AI 擬的評分標準', wide: [1380, 1130], phone: [712, 886],
+    title: 'AI 先擬題，|你改過才定案', text: '每一題都能改、能刪，看過再按定案。',
+    alt: '評分標準定案前的畫面：AI 填好的題目「上次店裡出問題，你第一個動作是什麼？」還可以改，旁邊有刪除題目的按鈕。下面提醒內容還沒有存，請逐項看過，最後是「定案」按鈕。',
+  },
   standard: {
-    file: 'standard', page: '評分標準', wide: [800, 622], phone: [712, 616],
-    title: '幾分算好，|面試前就寫清楚', text: '每個能力要問哪幾題、1 分到 5 分各是什麼樣子，都先定案。定案後大家用同一份，要改就開新版本。',
-    alt: '評分標準畫面，能力「找原因」的部分：兩個題目，下面寫著 1 分「說不出做法」到 5 分「有實例，還改了做法不再發生」。',
+    file: 'standard', page: '評分標準', wide: [800, 620], phone: [712, 620],
+    text: '定案後大家用同一份：1 分到 5 分各是什麼樣子，面試前就寫清楚。要改就開新版本。',
+    alt: '定案後的評分標準畫面，能力「找原因」的部分：兩個題目，下面寫著 1 分「說不出做法」到 5 分「有實例，還改了做法不再發生」。',
   },
   score: {
-    file: 'score', page: 'AI 參考分數', wide: [908, 822], phone: [712, 370],
-    title: 'AI 給高了，|翻原話就知道', text: '「找原因」的 5 分，標準是改了做法、不再發生。應徵者沒說後來有沒有再發生，AI 還是給 5 分，人資只給 3 分。AI 會看錯，分數只當參考。',
+    file: 'score', page: 'AI 參考分數', wide: [908, 818], phone: [712, 380],
+    title: 'AI 給高了，|翻原話就知道', text: '5 分的標準是改了做法、不再發生。他沒說到，AI 還是給了。AI 會看錯，只當參考。',
     alt: 'AI 參考分數畫面。第一項「找原因」5 分，理由是先對單據找出原因、再改尺寸說明，下面附兩句應徵者說的話。',
   },
   compare: {
-    file: 'compare', page: '比較應徵者', wide: [712, 566], phone: [712, 566],
-    title: '一項一項比，|沒有總排名', text: '同一個能力，每個人給幾分排在一起，應徵者照加入的先後排。點分數就看得到理由。',
+    file: 'compare', page: '比較應徵者', wide: [712, 592], phone: [712, 592],
+    title: '一項一項比，|沒有總排名', text: '同一個能力，每個人給幾分排在一起。',
     alt: '比較應徵者畫面，能力「找原因」的部分：林示範得到人資 3 分、店長 5 分、AI 參考 5 分；陳範例得到人資 3 分、店長 3 分。沒有總分，也沒有名次。',
+  },
+  consent: {
+    file: 'consent', page: '應徵者看到的同意頁', wide: [1372, 1176], phone: [712, 922],
+    title: '要不要留紀錄，|由應徵者勾選', text: '分開問，也寫明：不同意，面試照常進行。',
+    alt: '應徵者自己的同意頁：記錄逐字稿、用 AI 各有一格可以勾，這位應徵者兩項都同意。逐字稿那一項寫著「不同意的話，面試照常進行，由面試官自己做筆記」。',
   },
 };
 
@@ -137,7 +153,7 @@ export const wont = {
     { t: '替你決定錄不錄取', d: '決定要有人按下，並寫下理由。' },
     { t: '看表情、聽口音猜個性', d: '只看說了什麼，不看長相和語氣。' },
     { t: '幫你問年齡、婚姻、小孩', d: '題目裡看得出在問這些，會提醒你換掉。拐彎抹角的可能漏掉，定案前自己再看一次。' },
-    { t: '偷偷錄音、|錄影', d: '先告知、對方同意才開始，只留逐字稿，不存錄音檔。' },
+    { t: '偷偷錄音、|錄影', d: '先告知，對方同意才開始。' },
   ],
 };
 
