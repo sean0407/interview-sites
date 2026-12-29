@@ -106,7 +106,7 @@ try {
   }
   await hr.reload(); await btn(hr, "用 AI 產生草稿").click(); await hr.getByText("AI 草稿已填入").waitFor();
   await btn(hr, "儲存草稿").click(); await until("存好", async () => (await t.db("select 1 from iv.skills where tenant_id = $1", [tenant])).length === 4);
-  await hr.getByText(/都填好了，可以定案/).waitFor(); await btn(hr, "定案").click();
+  await hr.getByText(/都已儲存；都填好了，可以定案/).waitFor(); await btn(hr, "定案").click();
   await until("定案", async () => (await t.db("select 1 from iv.standards where tenant_id = $1 and status = 'final'", [tenant])).length === 1);
   await hr.getByText("已定案").first().waitFor();
   await hr.getByLabel("目前狀態").selectOption({ label: "招募中" }).catch(async () => { await hr.getByLabel("目前狀態").selectOption("open"); });
@@ -222,14 +222,15 @@ try {
   t.answer("score", AI);
   await hr.goto(`${t.base}/scores/${one}`); await btn(hr, /^請 ?AI/).click();
   await hr.getByText("逐字稿裡沒有談到怎麼帶新人").waitFor();
-  for (const [name, w, n] of [["wide", 1180, 3], ["phone", 390, 1]] as const) {
+  // 只拍「找原因」這一項：人資自己（我）、店長、AI 參考並排
+  for (const [name, w] of [["wide", 1180], ["phone", 390]] as const) {
     const p = await view("hr", w, 1600, `/scores/${one}`);
     await p.screenshot({ path: `${full}/score-${name}.png`, fullPage: true });
-    const items = p.getByRole("region", { name: "AI 參考分數" }).locator("ul > li");
-    const h4 = items.first().getByRole("heading");
-    await h4.evaluate((e: Element) => scrollBy(0, e.getBoundingClientRect().top - 100)); await p.waitForTimeout(200);
-    const a = await at(h4), b = await at(items.nth(n - 1));
-    await cut(p, `score-${name}`, { x: a.x - 16, y: a.y - 8, w: b.w + 32, h: b.b - a.y + 8 + (n === 1 ? 12 : 10) });
+    const head = p.getByRole("region", { name: "各項能力的分數" }).getByRole("heading", { name: "能力 1：找原因" }), all = head.locator("xpath=..");
+    assert.equal(await all.getByRole("group").count(), 3);
+    await head.evaluate((e: Element) => scrollBy(0, e.getBoundingClientRect().top - 100)); await p.waitForTimeout(200);
+    const a = await at(head), b = await at(all);
+    await cut(p, `score-${name}`, { x: b.x - 16, y: a.y - 10, w: b.w + 32, h: b.b - a.y + 24 });
     await p.context().close();
   }
   for (const [name, w] of [["wide", 390], ["phone", 390]] as const) {
