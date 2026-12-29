@@ -28,7 +28,7 @@ export const past = [
 export const jobs = [
   { id: 'shop', word: '店長', name: '門市店長', link: ['半夜停電也處理得來', '排過三十個人的班', '找得出店裡哪裡出錯'] },
   { id: 'plan', word: '企劃', name: '行銷企劃', link: ['知道半夜的客人買什麼', '從零辦起一場活動', '看數字找原因'] },
-  { id: 'care', word: '客服', name: '客服專員', link: ['什麼樣的客人都遇過', '講到大家都聽懂', '問得出真正的問題'] },
+  { id: 'care', word: '客服', name: '客服專員', link: ['半夜的客人也接待過', '講到大家都聽懂', '問得出真正的問題'] },
 ];
 
 export const hero = {

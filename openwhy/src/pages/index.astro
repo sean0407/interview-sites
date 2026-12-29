@@ -111,7 +111,7 @@ const q = questions[0], job = jobs[0];
   <section class="price" id="price" aria-labelledby="price-h">
     <div><h2 id="price-h"><Phrase text={price.title} /></h2><p>{price.text}</p><p>{price.note}</p></div>
     <div class="price__b">
-      <div class="price__f" aria-hidden="true">{Array.from({ length: practiceADay }, () => <i>免費練習</i>)}</div>
+      <div class="price__f" aria-hidden="true">{Array.from({ length: practiceADay }, () => <i></i>)}<b>練習免費，每天 {practiceADay} 次</b></div>
       <p class="price__n"><span>NT$</span><b>{price.amount}</b><span>{price.unit}</span></p>
     </div>
     <Notify site={site} place="price" title="現在還買不到，|開放時寄信給你" />

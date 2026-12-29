@@ -232,8 +232,9 @@ main:focus { outline: none; }
 .price p + p { margin-top: 0.8rem; }
 /* 一場就是一塊積木：練習是空框，不用錢；實心的那一塊才是一場 */
 .price__b { display: grid; gap: clamp(0.4rem, 0.8vw, 0.8rem); padding-bottom: 0.8rem; transform-style: preserve-3d; }
-.price__f { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: inherit; perspective: 900px; }
-.price__f i { display: grid; place-items: center; min-height: clamp(2.9rem, 5.4vw, 5.2rem); border: 3px solid var(--navy); border-radius: 0.7rem; font-style: normal; font-weight: 900; font-size: clamp(1rem, 1.5vw, 1.4rem); transition: transform 0.8s var(--turn), opacity 0.4s; }
+.price__f { display: flex; align-items: center; gap: 0.5rem; perspective: 900px; font-size: clamp(1rem, 1.5vw, 1.4rem); }
+.price__f b { margin-left: 0.4rem; }
+.price__f i { width: 1.5em; aspect-ratio: 1; border: 3px solid var(--navy); border-radius: 0.35em; transition: transform 0.8s var(--turn), opacity 0.4s; }
 .price__f i:nth-child(2) { transition-delay: 0.12s; }
 .price__f i:nth-child(3) { transition-delay: 0.24s; }
 .motion .price__b:not(.is-in) i { transform: rotateY(-46deg) rotateX(24deg) scale(0.74); }
