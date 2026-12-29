@@ -652,3 +652,8 @@ p.step { margin-top: 1.6rem; }
   html:not(:has(:focus-visible)) { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+@media print { /* 圖不能比一頁高，也不要一頁空框、下一頁才是圖 */
+  .shot__b { break-inside: avoid; }
+  .top.is-away { position: absolute; } /* 不然每一頁最上面都被頁首蓋住 */
+  .shot img { width: auto; max-width: 100%; max-height: 15cm; }
+}

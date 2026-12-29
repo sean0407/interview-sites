@@ -212,13 +212,15 @@ const ok = await Promise.all([
       assert.ok((await s.innerText()).includes('虛構'));
     }
   })),
-  ...[1280, 375].map((width) => run(`OpenSaid：${width} 寬列印時，收起來的產品畫面都打開`, H, { viewport: { width, height: 800 } }, async (p) => {
-    const open = () => p.locator('.fold').evaluateAll((l) => l.filter((d) => d.open).length);
-    const before = await open(); assert.equal(before, width > 900 ? 5 : 0);
-    await p.emulateMedia({ media: 'print' }); await p.setViewportSize({ width: 700, height: 1000 }); await p.waitForTimeout(200);
-    assert.equal(await open(), 5);
-    await p.setViewportSize({ width, height: 800 }); await p.emulateMedia({ media: 'screen' }); await p.waitForTimeout(200);
-    assert.equal(await open(), before);
+  ...[1280, 820, 375].map((width) => run(`OpenSaid：${width} 寬印得完整，收起來的產品畫面也在`, H, { viewport: { width, height: 800 } }, async (p) => {
+    const open = () => p.locator('.fold').evaluateAll((l) => l.map((d) => d.open));
+    const pages = async () => (await p.pdf({ format: 'A4', printBackground: true })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
+    assert.deepEqual(await open(), Array(5).fill(width > 900));
+    if (width < 901) await p.locator('.fold summary').nth(1).click(); // 自己打開過的，印完還要開著
+    const before = await open(), direct = await pages();
+    await stopped(p); assert.deepEqual(await open(), before, '印完要還原');
+    await p.locator('.fold').evaluateAll((l) => l.forEach((d) => { d.open = true; }));
+    assert.equal(direct, await pages(), '直接印和全部打開再印，頁數要一樣，少了就是後面被切掉');
   })),
   run('OpenSaid：從別頁過來，螢光筆只劃過那一個標題', H + 'method/', {}, async (p) => {
     assert.equal(await p.locator('.is-swept').count(), 0, '直接打開不劃');
