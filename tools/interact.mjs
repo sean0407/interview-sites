@@ -17,6 +17,8 @@ const run = async (name, url, { noGL, still, ...opts }, fn) => {
 const text = (p, s) => p.locator(s).first().innerText();
 /** 等到出現這幾個字。畫面卡頓時動畫會自己放慢，所以不能只等固定的時間。 */
 const shows = (p, s, want) => p.waitForFunction(([s, want]) => document.querySelector(s).textContent.includes(want), [s, want], { timeout: 15000 });
+/** 等頁面捲完：一秒沒動才算停。電腦忙的時候平滑捲動要很久，不能只等固定的時間。 */
+const stopped = (p) => p.evaluate(() => new Promise((ok) => { let y = scrollY, n = 0; const id = setInterval(() => { n = scrollY === y ? n + 1 : 0; y = scrollY; if (n >= 5) { clearInterval(id); ok(); } }, 200); }));
 /** 兩張截圖有多少比例的點明顯不同。 */
 const differ = (p, a, b) => p.evaluate(async (l) => {
   const [x, y] = await Promise.all(l.map(async (d) => { const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${d}`)).blob()); const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height).data; }));
@@ -33,11 +35,11 @@ const blind = async (p) => {
   assert.equal(await p.locator('.is-open').count(), 0, '沒有指出依據不能交');
   assert.ok((await text(p, '[data-sum]')).includes('哪一句'));
   // 頁面會捲過去請人點一句：停下來之後，每一句都要露出來，不能被跑出來的頁首蓋住
-  await p.waitForFunction(() => { window.still = window.lastY === scrollY ? (window.still ?? 0) + 1 : 0; window.lastY = scrollY; return window.still >= 5; }, null, { polling: 200 }); // 一秒沒動才算停
+  await stopped(p);
   assert.deepEqual(await p.locator('.why').evaluateAll((l) => l.map((e) => { const b = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + 4)); })), [true, true, true, true], '要點的句子被蓋住');
   // 用滑鼠點的，游標還停在上面時，選到的那句要整句劃滿、字是深色，不能深底深字看不見
   for (const i of [0, 2, 3, 1]) {
-    await p.locator('.why').nth(i).click(); await p.waitForTimeout(700); await p.locator('.why mark').nth(i).hover(); await p.waitForTimeout(500); // 頁面可能還在捲，再移到那句上面
+    await p.locator('.why').nth(i).click(); await stopped(p); await p.locator('.why mark').nth(i).hover(); await p.waitForTimeout(500); // 停了再移到那句上面
     const m = await p.locator('.why mark').nth(i).evaluate(async (e) => { await Promise.allSettled(e.getAnimations().map((x) => x.finished)); const s = getComputedStyle(e); return { hover: e.matches(':hover'), size: s.backgroundSize, ink: s.color }; });
     assert.deepEqual(m, { hover: true, size: '100% 100%', ink: 'rgb(16, 36, 31)' }, `第 ${i + 1} 句選了要看得見`);
   }
@@ -131,7 +133,7 @@ const ok = await Promise.all([
       const b = await bottom(); assert.ok(b > 40 && b < 90, `捲到 ${y}，頁首底是 ${b}`);
       assert.ok(await p.locator('.links a').first().isVisible());
     }
-    await p.click('.links a[href="/#practice"]'); await p.waitForTimeout(1500);
+    await p.click('.links a[href="/#practice"]'); await stopped(p);
     assert.ok(await p.locator('#practice').evaluate((e) => e.getBoundingClientRect().top) >= await bottom() - 1);
   }),
   ...[[375, 667], [320, 568]].map(([width, height]) => run(`OpenWhy：${width} 手機上，打字區和四塊積木在同一屏`, Y, { viewport: { width, height } }, async (p) => {
