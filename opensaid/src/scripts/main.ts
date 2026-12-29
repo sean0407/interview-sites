@@ -101,6 +101,14 @@ if (trace) {
     if (!calm) gsap.fromTo(s, { draw: 0 }, { draw: 1, duration: 0.8, ease: 'power3.inOut', overwrite: true, onUpdate: paint });
   };
   $$('[data-score]', trace).forEach((b) => b.addEventListener('click', () => pick(b.dataset.score!)));
+  $('[data-back]')?.addEventListener('click', (e) => { // 頁尾「那句話還在」：回來時一定看得到原話
+    pick(marks[0].id);
+    if (!matchMedia('(max-width: 900px)').matches) return;
+    e.preventDefault(); // 一欄的時候原話在標題下面很遠，直接捲到分數和原話
+    if (location.hash !== '#trace') history.pushState(null, '', '#trace');
+    $('[data-score]', trace)!.focus({ preventScroll: true });
+    $('.desk', trace)!.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  });
   new ResizeObserver(route).observe(trace);
   document.fonts.ready.then(() => pick(now));
   if (!calm) {
@@ -158,6 +166,13 @@ if (box) {
       hand.hidden = true;
       box.classList.add('is-open');
       $$('[data-peer]', box).forEach((p) => { p.hidden = false; });
+      const at = why.findIndex((w) => w.checked), me = $('[data-me]', box)!;
+      $(`[data-mine="${at}"]`, box)!.hidden = false;
+      $('[data-v]', me)!.textContent = `${mine} 分`;
+      $('[data-w]', me)!.textContent = `依據：「${blind.answer[at].t.replace(/，$/, '')}」`;
+      me.hidden = false;
+      void me.offsetWidth; // 先排好再立起針，才看得到動作
+      $('[data-peg]', me)!.style.setProperty('--n', String(mine));
       rows.forEach((li, i) => {
         const o = blind.others[i];
         const [a, b] = $$('[data-hide]', li);

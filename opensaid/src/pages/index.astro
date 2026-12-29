@@ -80,7 +80,7 @@ const first = quote(35);
     </div>
     <div class="blind__r">
       <p class="blind__ask">{blind.ask}</p>
-      <blockquote role="radiogroup" aria-label="你的依據是哪一句">「{blind.answer.map((s, i) => <label class={`why ${s.m ?? ''}`}><input class="sr" type="radio" name="why" value={i} /><mark>{s.t}</mark></label>)}」</blockquote>
+      <blockquote role="radiogroup" aria-label="你的依據是哪一句">「{blind.answer.map((s, i) => <label class={`why ${s.m ?? ''}`}><input class="sr" type="radio" name="why" value={i} /><mark>{s.t.slice(0, -2)}<span class="why__e">{s.t.slice(-2)}<u class="me" data-mine={i} hidden>你</u>{s.by?.map((n) => <u class={`k${n}`} data-peer hidden>{blind.others[n].short}</u>)}</span></mark></label>)}」</blockquote>
       <fieldset>
         <legend>{blind.item}</legend>
         <div class="scale">
@@ -93,6 +93,7 @@ const first = quote(35);
           <button type="button" class="btn btn--mint" data-hand aria-disabled="true"><span>交出我的分數</span></button>
         </div>
         <noscript><p class="rule__sum">這段示範要開啟 JavaScript 才能操作。</p></noscript>
+        <div class="rule__me" data-me hidden><b>你</b><i class="peg" data-peg style="--n:0" aria-hidden="true"></i><span class="rule__v" data-v></span><p data-w></p></div>
         <ol>
           {blind.others.map((o, n) => <li class={`k${n}`}><b>{o.name}</b><i class="peg" data-peg style="--n:0" aria-hidden="true"></i><span class="rule__v" data-hide role="img" aria-label="分數還看不到"></span><p data-hide role="img" aria-label="理由還看不到">交出後打開</p></li>)}
         </ol>
