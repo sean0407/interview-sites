@@ -86,7 +86,9 @@ if (field) {
   };
   const bare = (t: string) => t.replace(/[\s，。、]/g, '');
   const is = (t: string) => bare(field.value) === bare(t);
-  let mine = ''; // 看範例之前自己寫的，按「寫我自己的」就放回來
+  const opening = () => bare(practice.start).startsWith(bare(field.value)); // 只有網站給的開頭，最多刪了幾個字
+  // 自己寫的和範例（改過就是改過的）各留一份，兩個按鈕只是換著看，哪一份都不會弄丟
+  let mine = '', shown = practice.sample, sampled = false;
   const render = () => {
     grow();
     const r = check(field.value), up = pillars.filter((p) => r[p.id]);
@@ -102,20 +104,19 @@ if (field) {
     $('[data-copy]')!.hidden = demo; $('[data-own]')!.hidden = !demo; // 範例不給複製，只請人寫自己的
     if (tip.textContent !== say) tip.textContent = say; // 沒變就不寫，報讀才不會一直重念
   };
-  field.addEventListener('input', render);
+  field.addEventListener('input', () => { if (!field.value) sampled = false; render(); }); // 清空後寫的就是自己的
   addEventListener('resize', grow);
   $('[data-sample]')!.addEventListener('click', () => {
-    if (!is(practice.sample)) mine = is(practice.start) ? '' : field.value;
-    field.value = practice.sample; render();
+    if (!sampled) mine = opening() ? '' : field.value;
+    sampled = true; field.value = shown; render();
   });
   $('[data-copy]')!.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(field.value); tip.textContent = '複製好了，貼到筆記裡，面試前唸一次。'; }
     catch { field.focus(); field.select(); tip.textContent = '這個瀏覽器不讓我們複製，已經幫你選起來了。'; }
   });
   const own = () => { // 只清掉網站放進去的字，自己寫的不動
-    if (is(practice.sample)) field.value = mine;
-    else if (is(practice.start)) field.value = '';
-    render(); field.focus();
+    if (sampled) { shown = field.value; field.value = mine; } else if (opening()) field.value = '';
+    sampled = false; render(); field.focus();
   };
   $$('[data-clear], [data-own]').forEach((b) => b.addEventListener('click', own));
   $('[data-form]')!.addEventListener('submit', (e) => e.preventDefault());

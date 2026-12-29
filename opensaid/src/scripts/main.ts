@@ -171,7 +171,7 @@ if (box) {
   hand.addEventListener('click', () => {
       if (!mine || !cited()) {
         step();
-        const miss = $(mine ? 'blockquote' : '.scale', box)!;
+        const miss = $(cited() ? '.scale' : 'blockquote', box)!; // 和訊息說的同一步
         if (!calm) gsap.fromTo(miss, { x: -10 }, { x: 0, duration: 0.5, ease: 'elastic.out(1.2, 0.35)' });
         $<HTMLInputElement>('input', miss)!.focus({ preventScroll: true });
         miss.scrollIntoView({ block: 'nearest' });

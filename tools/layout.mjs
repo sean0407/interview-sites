@@ -75,13 +75,13 @@ await Promise.all([4401, 4402].flatMap((p) => [[320, 700], [375, 700], [768, 102
   await page.goto(url); await page.waitForTimeout(1500);
   const found = await page.evaluate(async () => {
     const out = [];
-    for (const e of document.querySelectorAll('main a, main button, main summary, main label:has(input)')) {
+    for (const e of document.querySelectorAll('main a, main button, main summary, main label:has(input), footer a')) {
       if (!e.checkVisibility({ visibilityProperty: true }) || e.closest('.sr, .skip, [inert]')) continue;
       e.scrollIntoView({ block: 'center', behavior: 'instant' });
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const b = [...e.getClientRects()].find((r) => r.width > 1 && r.height > 1); if (!b) continue;
       const top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
-      if (!top || !(e.contains(top) || top.contains(e) && getComputedStyle(e).pointerEvents === 'none')) out.push(`${e.textContent.trim().slice(0, 12)} 被 ${top?.tagName}.${top?.className} 蓋住`);
+      if (!top || !e.contains(top)) out.push(`${e.textContent.trim().slice(0, 12)} 被 ${top?.tagName}.${top?.className} 蓋住`);
     }
     return out;
   });
@@ -90,5 +90,5 @@ await Promise.all([4401, 4402].flatMap((p) => [[320, 700], [375, 700], [768, 102
 })));
 bad += cut + covered;
 await browser.close();
-console.log(bad ? `${bad} 個沒過` : `手機版面 ${pages.length * 6} 個組合都通過，標題在六種寬度都沒有斷在詞中間，八種寬度的按鈕都點得到`);
+console.log(bad ? `${bad} 個沒過` : `手機版面 ${pages.length * 6} 個組合都通過，標題在六種寬度都沒有斷在詞中間，首頁剛打開時的按鈕和連結在八種寬度都點得到`);
 process.exit(bad ? 1 : 0);
