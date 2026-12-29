@@ -22,4 +22,7 @@ export const detail = (q: Quote) => q.total === 0
   ? `前 ${freeCount} 場免費，不用買方案。`
   : `前 ${freeCount} 場免費，其餘買 ${q.packs.map((p) => `${p.count} 場 ${p.qty} 包`).join('，加 ')}，${q.left ? `還剩 ${q.left} 場可用` : '剛好用完'}。`;
 
+/** 一根針是一場：前面是免費的，再來是用掉的，最後是買了還沒用的。 */
+export const seats = (q: Quote) => [...Array(Math.min(q.sessions, freeCount)).fill('free'), ...Array(q.paid).fill('used'), ...Array(q.left).fill('left')] as string[];
+
 export const money = (n: number) => n.toLocaleString('en-US');

@@ -62,7 +62,7 @@ const ld = { '@context': 'https://schema.org', '@type': 'WebSite', name: site.na
         </div>
         <p class="foot__type">字型：昭源環方（Chiron GoRound TC），SIL OFL 授權。</p>
       </div>
-      <p class="foot__big" aria-hidden="true"><span>Open</span><span>Why</span></p>
+      <p class="foot__big" aria-hidden="true">{[...site.name].map((c, i) => <span class="cube" style={`--i:${i}`}><span>{c}</span></span>)}</p>
     </footer>
     <script>
       import '../scripts/main';

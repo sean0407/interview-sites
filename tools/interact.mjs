@@ -178,6 +178,10 @@ const ok = await Promise.all([
     await p.click('[data-start]'); await p.waitForTimeout(900);
     assert.ok((await text(p, '[data-tally]')).includes('1／5'));
     const b = await p.locator('[data-need=find]').boundingBox(); assert.ok(b.y > 0 && b.y < 800);
+    // 問過之後，左右兩顆按鈕寫的一樣，做的也一樣
+    assert.equal(await text(p, '[data-start]'), await text(p, '[data-next]'));
+    const q = await text(p, '[data-q]'); await p.click('[data-start]'); assert.notEqual(await text(p, '[data-q]'), q, '按了要有反應');
+    assert.equal(await text(p, '[data-start]'), await text(p, '[data-next]'));
   }),
   run('OpenSaid：標籤不會跑掉，點得到', H, {}, async (p) => {
     const at = () => p.locator('[data-need]').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y].map(Math.round).join(); }));
@@ -185,6 +189,7 @@ const ok = await Promise.all([
     assert.deepEqual(await at(), a);
   }),
   run('OpenSaid：沒有立體繪圖時照樣能問', H, { noGL: true }, async (p) => {
+    assert.ok(!/針|圓點/.test(await text(p, '[data-n1]')), '沒有針板就不提針');
     await p.click('[data-need=order]'); assert.ok((await text(p, '[data-a]')).includes('每週訂兩次'));
   }),
   run('OpenSaid：分數連到他說的話，報讀也聽得到', H, {}, async (p) => {
@@ -198,6 +203,7 @@ const ok = await Promise.all([
   ...[1280, 375].map((width) => run(`OpenSaid：產品畫面 ${width} 寬載得到、有說明、標明虛構`, H, { viewport: { width, height: 800 } }, async (p) => {
     const shots = p.locator('.shot'); assert.equal(await shots.count(), 3);
     for (const s of await shots.all()) {
+      const fold = s.locator('details:not([open]) > summary'); if (await fold.count()) await fold.click(); // 手機上收起來的，打開再看
       await s.scrollIntoViewIfNeeded(); const img = s.locator('img');
       await img.evaluate((e) => e.complete || new Promise((r) => { e.onload = e.onerror = r; }));
       const x = await img.evaluate((e) => ({ src: e.currentSrc, ratio: Math.abs(e.naturalWidth / e.naturalHeight - e.clientWidth / e.clientHeight), alt: e.alt.length, w: e.clientWidth, lazy: e.loading }));
@@ -219,6 +225,12 @@ const ok = await Promise.all([
     await p.addInitScript(() => addEventListener('pageswap', (e) => { if (e.viewTransition) { sessionStorage.skipped = 1; setTimeout(() => e.viewTransition.skipTransition()); } }));
     await p.reload(); await p.waitForTimeout(300);
     await p.locator(link).first().click(); await p.waitForURL((u) => u.pathname === '/'); await p.waitForFunction(() => sessionStorage.skipped); await p.waitForTimeout(600);
+  })),
+  ...[[1280, 800], [1366, 900]].map(([width, height]) => run(`OpenWhy：${width} 桌面上，練習從標題到結果都在同一屏`, Y, { viewport: { width, height } }, async (p) => {
+    await p.evaluate(() => document.fonts.ready); await p.click('.links a[href="/#practice"]'); await stopped(p);
+    await p.click('[data-sample]'); await stopped(p);
+    const [top, title, end] = await p.evaluate(() => [document.querySelector('.top').getBoundingClientRect().bottom, document.querySelector('#prac-h').getBoundingClientRect().top, document.querySelector('[data-done]').getBoundingClientRect().bottom]);
+    assert.ok(title >= top - 1 && end <= height, JSON.stringify({ top, title, end }));
   })),
   run('OpenWhy：自己寫的字，看過、改過範例都拿得回來', Y, {}, async (p) => {
     const field = p.locator('#answer'), sample = () => p.click('[data-sample]'), own = () => p.locator('[data-clear]').click();

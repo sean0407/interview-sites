@@ -145,5 +145,5 @@ if (!calm) {
     io.unobserve(e.target);
     e.target.classList.add('is-in');
   }), { threshold: 0.25 });
-  $$('.steps li, .price__n, .vow__list > div, .mlist article, .mhow article').forEach((el) => io.observe(el));
+  $$('.steps li, .price__b, .foot__big, .vow__list > div, .mlist article, .mhow article').forEach((el) => io.observe(el));
 }

@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Phrase from '../components/Phrase.astro';
 import Shot from '../components/Shot.astro';
 import Notify from '../../../notify/web/Notify.astro';
-import { hero, past, jobs, same, questions, practice, steps, promise, price, faq, site } from '../data/site';
+import { hero, past, jobs, same, questions, practice, practiceADay, steps, promise, price, faq, site } from '../data/site';
 import { pillars } from '../data/check';
 const q = questions[0], job = jobs[0];
 ---
@@ -65,7 +65,7 @@ const q = questions[0], job = jobs[0];
   </section>
 
   <section class="prac" id="practice" aria-labelledby="prac-h">
-    <h2 id="prac-h"><Phrase text={practice.title} /></h2>
+    <div class="prac__bar"><h2 id="prac-h"><Phrase text={practice.title} /></h2><p><Phrase text={practice.lead} /></p></div>
     <div class="prac__grid">
       <form class="prac__form" data-form>
         <label for="answer"><Phrase text={practice.question} /></label>
@@ -89,7 +89,17 @@ const q = questions[0], job = jobs[0];
   <section class="steps" id="steps" aria-labelledby="steps-h">
     <h2 id="steps-h"><Phrase text={steps.title} /></h2>
     <p class="steps__only">{steps.only}</p>
-    <ol>{steps.list.map((s) => <li><div class="steps__h"><i class="pile" aria-hidden="true"><b /><b /><b /></i><p class="steps__w">{s.when}</p></div><div><h3>{s.what}</h3><p>{s.text}</p>{'no' in s && <p class="steps__no">{s.no}</p>}</div><div class="steps__eg">{'cue' in s && <small>{s.cue}</small>}<p><Phrase text={s.eg} /></p></div><Shot name={s.shot} /></li>)}</ol>
+    <ol>{steps.list.map((s) => <li><div class="steps__h"><i class="pile" aria-hidden="true"><b /><b /><b /></i><p class="steps__w">{s.when}</p></div><div><h3>{s.what}</h3><p>{s.text}</p>{'ask' in s && <><div class="steps__eg"><small>{s.cue}</small><p><Phrase text={s.ask} /></p></div><p class="steps__no">{s.no}</p></>}</div>
+      {'hint' in s ? (
+        <div class="hint">
+          <p>{s.hint.note}</p>
+          <dl>
+            <dt>他問</dt><dd class="hint__q">{s.hint.ask}</dd>
+            <dt>提醒你</dt><dd>{s.hint.real}</dd>
+            <dt>你答得上的</dt><dd><b>{s.hint.from}</b>{s.hint.fact}</dd><dd><b class="is-guess">推測</b>{s.hint.guess}</dd>
+          </dl>
+        </div>
+      ) : <div class="steps__eg"><p><Phrase text={s.eg} /></p></div>}<Shot name={s.shot} /></li>)}</ol>
   </section>
 
   <section class="vow" aria-labelledby="vow-h">
@@ -100,7 +110,10 @@ const q = questions[0], job = jobs[0];
 
   <section class="price" id="price" aria-labelledby="price-h">
     <div><h2 id="price-h"><Phrase text={price.title} /></h2><p>{price.text}</p><p>{price.note}</p></div>
-    <p class="price__n"><span>NT$</span><b>{price.amount}</b><span>{price.unit}</span></p>
+    <div class="price__b">
+      <div class="price__f" aria-hidden="true">{Array.from({ length: practiceADay }, () => <i></i>)}<b>練習免費，每天 {practiceADay} 次</b></div>
+      <p class="price__n"><span>NT$</span><b>{price.amount}</b><span>{price.unit}</span></p>
+    </div>
     <Notify site={site} place="price" title="現在還買不到，|開放時寄信給你" />
   </section>
 
