@@ -1,7 +1,7 @@
 // 檢查「每天自動刪除」：到期的真的刪掉、沒到期的留著、刪到一半失敗下次會接著刪。可以重複跑，只放 example.com 假資料，跑完自己收乾淨。
 //   NOTIFY_TEST_URL='postgres://…' node sweep-check.mjs openwhy now     現在就檢查資料庫的刪除程式（避開凌晨三點的排程）
 //   NOTIFY_TEST_URL='postgres://…' node sweep-check.mjs openwhy plant   放假資料，等凌晨的排程來刪
-//   NOTIFY_TEST_URL='postgres://…' node sweep-check.mjs openwhy seen    隔天看排程有沒有刪（通過 0、沒過 1、時間還沒到 2）
+//   NOTIFY_TEST_URL='postgres://…' node sweep-check.mjs openwhy seen    隔天看排程有沒有刪（通過 0、沒過 1、太早或太晚看所以不能判定 2）
 // 要用測試資料庫擁有者的連線。正式資料庫一律不能跑，也不要從測試資料庫複製或分支出來（標記會跟著走）：沒有測試標記、或裡面有 example.com 以外的 Email，就什麼都不做。
 import { readFile } from 'node:fs/promises';
 import { connect } from './src/worker.js';
@@ -38,20 +38,24 @@ const wipe = (sql, head) => brief(sql, (tx) => tx`delete from waitlist where sta
 async function now(sql) {
   const due = ['year-1', 'year-2', 'told-1', 'told-2'].map((x) => `${NOW}${x}@example.com`), keep = ['year-almost', 'told-almost', 'new'].map((x) => `${NOW}${x}@example.com`);
   if ((await names(sql, CRON)).length) stop('有假資料正在等排程來刪，現在檢查會把它刪掉。先用 seen 看完結果。');
-  const [{ web }] = await sql`select count(*)::int as web from pg_proc p, aclexplode(p.proacl) a where p.oid = 'notify_sweep()'::regprocedure and a.privilege_type = 'EXECUTE' and a.grantee not in (0, p.proowner)`;
+  // Neon 上叫 notify_web；本機兩站共用一個 Postgres，所以各叫 <站名>_web
+  const [{ web }] = await sql`select coalesce((select has_function_privilege(rolname, 'notify_sweep()', 'execute') from pg_roles where rolname in ('notify_web', ${`${site}_web`}) order by rolname = 'notify_web' desc limit 1), false) as web`;
   if (!web) stop('沒過：網站的帳號不能呼叫刪除程式，排程會失敗。');
   await wipe(sql, NOW); // 上次中途被關掉時留下的
   // 原本就在、還沒到期的登記也不能少
   const others = async () => (await sql`select email from waitlist where not starts_with(email, ${NOW}) and created_at > now() - interval '12 months' + interval '1 hour' and (notified_at is null or notified_at > now() - interval '30 days' + interval '1 hour')`).map((r) => r.email);
   const before = await others();
   try {
-    await put(sql, due[0], '12 months 1 minute');
-    await put(sql, due[1], '2 years');
-    await put(sql, due[2], '40 days', '30 days 1 minute');
-    await put(sql, due[3], '40 days', '39 days');
-    await put(sql, keep[0], '12 months -1 hour');
-    await put(sql, keep[1], '40 days', '29 days 23 hours');
-    await put(sql, keep[2], '0 days');
+    // 一次全部放進去，排程才不會插在中間只刪到一部分
+    await sql.begin(async (tx) => {
+      await put(tx, due[0], '12 months 1 minute');
+      await put(tx, due[1], '2 years');
+      await put(tx, due[2], '40 days', '30 days 1 minute');
+      await put(tx, due[3], '40 days', '39 days');
+      await put(tx, keep[0], '12 months -1 hour');
+      await put(tx, keep[1], '40 days', '29 days 23 hours');
+      await put(tx, keep[2], '0 days');
+    });
     await half(sql, due);
     if (!same(await names(sql, NOW), [...due, ...keep])) stop('沒過：刪到一半失敗之後，名單和失敗前不一樣。');
     console.log('通過：刪到一半失敗，名單完全沒變。');
@@ -122,7 +126,7 @@ async function seen(sql) {
   if (!row) stop('沒過：沒到期的那筆不見了。');
   if (early) stop('沒過：排程時間還沒到，到期的就不見了。');
   if (left.length) stop(`沒過：排程時間過了，到期的還在：${left.join('、')}`);
-  if (row.hours >= 24) stop('太晚看了：已經過了下一次排程，分不出是哪一次刪的。重新 plant，一天內看。');
+  if (row.hours >= 24) { console.log('太晚看了：已經過了下一次排程，分不出是哪一次刪的。重新 plant，一天內看。'); process.exitCode = 2; return; }
   console.log(`通過：排程時間一過，到期的 ${DUE.length} 筆就不見了，沒到期的還在。（這段時間若有人手動刪過，看不出差別。）`);
 }
 

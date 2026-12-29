@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import postgres from 'postgres';
 import { stack } from './stack.mjs';
 
 let s, q;
 const file = fileURLToPath(new URL('../sweep-check.mjs', import.meta.url));
-const run = (act, site = 'openwhy', url = s.sites[site].admin) => new Promise((ok) => execFile('node', [file, site, act], { env: { ...process.env, NOTIFY_TEST_URL: url } }, (e, out, err) => ok({ code: e?.code ?? 0, said: out + err })));
+const run = (act, site = 'openwhy', url = s.sites[site].admin) => new Promise((ok) => execFile('node', [file, site, act], { timeout: 45000, env: { ...process.env, NOTIFY_TEST_URL: url } }, (e, out, err) => ok({ code: e?.killed ? '卡住了' : e?.code ?? 0, said: out + err })));
 const list = async (site = 'openwhy') => (await s.own[site]`select email from waitlist order by email`).map((r) => r.email);
 const add = (email, made = '0 days', site = 'openwhy') => s.own[site]`insert into waitlist (email, place, notice, created_at) values (${email}, ${site === 'openwhy' ? 'price' : 'cost'}, '2026-12-27', now() - ${made}::text::interval)`;
 const mark = (site, text = `測試資料庫：${site}`) => s.own[site].unsafe(`comment on database ${site} is ${text === null ? 'null' : `'${text}'`}`);
@@ -116,7 +117,7 @@ test('等排程：時間沒到不算數，真的排程刪了才過', async () =>
   await run('plant'); // 隔了一次排程才看
   await wait(25);
   await cron();
-  await result(1, /太晚看了/);
+  await result(2, /太晚看了/);
 
   await run('plant'); // 時間沒到就不見
   await q`delete from waitlist where email = 'sweep-cron-year@example.com'`;
@@ -135,19 +136,29 @@ test('同時跑兩個：後來的不動手，先來的照樣過', async () => {
 });
 
 test('跑的時候剛好撞上真的排程：不會卡死，也不會中斷別人的刪除', async () => {
-  let going = true, n = 0;
-  const from = Date.now(), others = (async () => { while (going) { await q`select notify_sweep()`; n++; } })(); // 被中斷就會丟出錯誤
-  for (let i = 0; i < 5; i++) assert.ok([0, 1].includes((await run('now')).code));
-  going = false;
-  await others;
-  assert.ok(n > 0);
-  assert.ok(Date.now() - from < 60000, '卡住了');
+  const due = "notified_at <= now() - interval '30 days' or created_at <= now() - interval '12 months'";
+  const other = postgres(s.sites.openwhy.admin, { max: 1 });
+  try {
+    // 讓檢查自己的刪除慢一秒開始，別人的刪除就一定排在它前面
+    await broken(`select pg_sleep(1); ${sweep(due)}`, async () => {
+      const mine = run('now');
+      for (let n = 0, held; !held; n++) {
+        assert.ok(n < 500, '沒等到檢查鎖住假資料');
+        [held] = await q`select 1 from pg_locks l join pg_stat_activity a using (pid) where l.relation = 'waitlist'::regclass and l.mode = 'RowShareLock' and a.state = 'idle in transaction'`;
+      }
+      const [{ count }] = await other.unsafe(sweep(due)); // 被中斷就會丟出錯誤
+      assert.equal(count, 4);
+      const r = await mine;
+      assert.equal(r.code, 1, r.said);
+      assert.match(r.said, /^沒有做完：/);
+    });
+  } finally { await other.end(); }
   assert.deepEqual(await list(), []);
 });
 
 test('網站的帳號不能呼叫刪除程式：沒過', async () => {
-  await q.unsafe('revoke execute on function notify_sweep() from openwhy_web');
-  try { assert.match((await run('now')).said, /沒過：網站的帳號不能呼叫/); } finally { await q.unsafe('grant execute on function notify_sweep() to openwhy_web'); }
+  await q.unsafe('revoke execute on function notify_sweep() from openwhy_web; grant execute on function notify_sweep() to opensaid_web'); // 別的帳號能呼叫不算
+  try { assert.match((await run('now')).said, /沒過：網站的帳號不能呼叫/); } finally { await q.unsafe('revoke execute on function notify_sweep() from opensaid_web; grant execute on function notify_sweep() to openwhy_web'); }
   assert.equal((await run('now')).code, 0);
 });
 
