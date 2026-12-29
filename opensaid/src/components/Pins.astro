@@ -1,0 +1,5 @@
+---
+// 首屏那塊針板的一排：針頂到點就變色，點收進去；沒問到的是平的，點還浮著。裝飾用，意思都寫在旁邊的字裡。
+const { up } = Astro.props as { up: number[] };
+---
+<i class="row" aria-hidden="true">{up.map((v) => <b class:list={{ hit: v === 1, part: v > 0 && v < 1 }} style={`--v:${v}`}></b>)}</i>

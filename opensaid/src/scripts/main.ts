@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import '../../../notify/web/client.js';
 import { marks, blind, talk, board as plan } from '../data/site';
-import { quote, money, detail } from '../data/cost';
+import { quote, money, detail, seats } from '../data/cost';
 import { pins } from './pins';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
@@ -18,7 +18,7 @@ if (host) {
   let last = -1;
   const show = () => { // 手機上針板和回答要同時看得到：回答在畫面下面，或針板已經捲到上面去，就把針板帶回來
     const card = $('.talkbox', host)!, pin = $('[data-pins]', host)!;
-    const up = Math.min(...$$('[data-need]', host).map((b) => b.getBoundingClientRect().top)) < 0, down = note.getBoundingClientRect().bottom > innerHeight;
+    const up = Math.min(...$$('[data-need]', host).map((b) => b.getBoundingClientRect().top)) < 0, down = Math.max(note.getBoundingClientRect().bottom, next.getBoundingClientRect().bottom) > innerHeight; // 按鈕也要留在畫面上，才能一直按下去
     if (!up && !down) return;
     const fits = card.getBoundingClientRect().bottom - pin.getBoundingClientRect().top <= innerHeight; // 放不下兩個時，先看回答
     if (fits || down) (fits ? pin : card).scrollIntoView({ block: fits ? 'start' : 'nearest', behavior: calm ? 'auto' : 'smooth' });
@@ -179,7 +179,6 @@ if (box) {
       }
       compare();
       $$<HTMLInputElement>('input', box).forEach((x) => { x.disabled = true; }); // 跟產品一樣，交了就不能改
-      sum.focus({ preventScroll: true });
       hand.hidden = true;
       box.classList.add('is-open');
       $$('[data-peer]', box).forEach((p) => { p.hidden = false; });
@@ -198,6 +197,9 @@ if (box) {
         $('[data-peg]', li)!.style.setProperty('--n', String(o.score));
         b.textContent = o.why;
       });
+      /* 結果在操作的下面：捲過去，四個人的分數一次看完 */
+      sum.focus({ preventScroll: true });
+      $('.rule', box)!.scrollIntoView({ block: matchMedia('(max-width: 900px)').matches ? 'start' : 'nearest', behavior: calm ? 'auto' : 'smooth' });
   });
 }
 
@@ -212,6 +214,7 @@ if (n) {
     $('[data-out]')!.textContent = `${n.value} 場`;
     n.setAttribute('aria-valuetext', `${n.value} 場，NT$${money(q.total)}`);
     $('[data-detail]')!.textContent = detail(q);
+    $('[data-seats]')!.replaceChildren(...seats(q).map((k) => Object.assign(document.createElement('i'), { className: k })));
     $$('[data-pack]').forEach((p) => {
       const k = q.packs.find((x) => x.count === +p.dataset.pack!)?.qty ?? 0;
       p.classList.toggle('on', k > 0);
@@ -223,6 +226,9 @@ if (n) {
   render(true);
 }
 
+/* 收起來的產品畫面：轉成寬螢幕就打開，轉回一欄就收起來 */
+matchMedia('(max-width: 900px)').addEventListener('change', (e) => $$<HTMLDetailsElement>('.fold').forEach((d) => { d.open = !e.matches; }));
+
 /* 劃記：捲到時由左往右標出來 */
 if (!calm) {
   const io = new IntersectionObserver((es) => es.forEach((e) => {
@@ -230,7 +236,7 @@ if (!calm) {
     io.unobserve(e.target);
     e.target.classList.add('is-in');
   }), { threshold: 0.6 });
-  $$('[data-mark], .wont s, .flip, .mrules article').forEach((el) => io.observe(el));
+  $$('[data-mark], .wont s, .flip, .how li, .mrules article').forEach((el) => io.observe(el));
 }
 
 /* 從同一站的別頁過來：螢光筆劃過這一頁要看的標題 */

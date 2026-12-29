@@ -198,6 +198,7 @@ const ok = await Promise.all([
   ...[1280, 375].map((width) => run(`OpenSaid：產品畫面 ${width} 寬載得到、有說明、標明虛構`, H, { viewport: { width, height: 800 } }, async (p) => {
     const shots = p.locator('.shot'); assert.equal(await shots.count(), 3);
     for (const s of await shots.all()) {
+      const fold = s.locator('details:not([open]) > summary'); if (await fold.count()) await fold.click(); // 手機上收起來的，打開再看
       await s.scrollIntoViewIfNeeded(); const img = s.locator('img');
       await img.evaluate((e) => e.complete || new Promise((r) => { e.onload = e.onerror = r; }));
       const x = await img.evaluate((e) => ({ src: e.currentSrc, ratio: Math.abs(e.naturalWidth / e.naturalHeight - e.clientWidth / e.clientHeight), alt: e.alt.length, w: e.clientWidth, lazy: e.loading }));
