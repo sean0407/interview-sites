@@ -100,7 +100,7 @@ try {
       await p.screenshot({ path: `${full}/${file}-view.png` });
       await cut(p, file, { x: c.x + 1, y, w: c.w - 2, h: high - y });
     };
-    if (name === "wide") { await frame("draft-wide", g.getByRole("heading").first(), row(/^題目 1/)); await frame("draft2-wide", row(/^題目 2/), row(/^2 分/)); }
+    if (name === "wide") { await frame("draft-wide", g.getByRole("heading").first(), row(/^題目 2/)); await frame("draft2-wide", row(/^題目 2/), row(/^2 分/)); }
     if (name === "phone") await frame("draft-phone", row(/^題目 1/), row(/^題目 2/));
     await p.context().close();
   }
@@ -222,7 +222,7 @@ try {
   t.answer("score", AI);
   await hr.goto(`${t.base}/scores/${one}`); await btn(hr, /^請 ?AI/).click();
   await hr.getByText("逐字稿裡沒有談到怎麼帶新人").waitFor();
-  // 只拍「找原因」這一項：人資自己（我）、店長、AI 參考並排
+  // 只拍「找原因」這一項：人資自己（我）和店長並排，AI 參考在下面
   for (const [name, w] of [["wide", 1180], ["phone", 390]] as const) {
     const p = await view("hr", w, 1600, `/scores/${one}`);
     await p.screenshot({ path: `${full}/score-${name}.png`, fullPage: true });
