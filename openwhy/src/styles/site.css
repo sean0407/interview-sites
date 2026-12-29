@@ -94,6 +94,7 @@ main:focus { outline: none; }
 .hero__act { display: flex; flex-wrap: wrap; align-items: center; gap: 1.1rem 1.4rem; margin-top: 1.8rem; }
 .hero__act small, .hero__pick p { font-size: 1rem; }
 .hero__act small { flex: 1; min-width: 0; line-height: 1.5; }
+.hero__n { display: inline-block; min-height: 24px; font-weight: 700; text-underline-offset: 0.25em; }
 .hero__see .slot { height: clamp(14rem, 42vh, 30rem); margin-top: 1rem; }
 .hero__pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 .tie { display: grid; gap: 0.25rem; margin-top: clamp(2.5rem, 12vh, 7rem); min-height: 6.6em; }

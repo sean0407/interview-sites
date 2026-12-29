@@ -209,6 +209,7 @@ mark { color: var(--ink); background: linear-gradient(var(--hl, var(--mint)) 0 0
 .step span { font-weight: 400; font-size: 1rem; }
 fieldset:has(:checked) .step b, .step:has(+ blockquote :checked) b { background: var(--mint); color: var(--ink); }
 p.step { margin-top: 1.6rem; }
+.blind blockquote, .blind .scale { scroll-margin-top: 8rem; } /* 捲過來請人點時，頁首會跑出來，標題和第一句都不能被蓋住 */
 .blind blockquote { font-family: var(--serif); font-weight: 900; font-size: clamp(1.15rem, 1rem + 0.55vw, 1.6rem); line-height: 1.5; margin: 0.9rem 0 0; display: grid; gap: 2px; }
 .blind fieldset { border: 0; padding: 0; margin-top: 1.6rem; min-width: 0; }
 .blind legend { padding: 0; }

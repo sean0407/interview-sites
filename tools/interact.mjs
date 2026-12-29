@@ -32,10 +32,13 @@ const blind = async (p) => {
   await p.click('[data-hand]', { force: true }); // 還不能交，但按了要說缺什麼
   assert.equal(await p.locator('.is-open').count(), 0, '沒有指出依據不能交');
   assert.ok((await text(p, '[data-sum]')).includes('哪一句'));
+  // 頁面會捲過去請人點一句：停下來之後，每一句都要露出來，不能被跑出來的頁首蓋住
+  await p.waitForFunction(() => { const y = scrollY, same = window.lastY === y; window.lastY = y; return same; }, null, { polling: 300 });
+  assert.deepEqual(await p.locator('.why').evaluateAll((l) => l.map((e) => { const b = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + 4)); })), [true, true, true, true], '要點的句子被蓋住');
   // 用滑鼠點的，游標還停在上面時，選到的那句要整句劃滿、字是深色，不能深底深字看不見
   for (const i of [0, 2, 3, 1]) {
     await p.locator('.why').nth(i).click(); await p.waitForTimeout(700); await p.locator('.why mark').nth(i).hover(); await p.waitForTimeout(500); // 頁面可能還在捲，再移到那句上面
-    const m = await p.locator('.why mark').nth(i).evaluate((e) => { const s = getComputedStyle(e); return { hover: e.matches(':hover'), size: s.backgroundSize, ink: s.color }; });
+    const m = await p.locator('.why mark').nth(i).evaluate(async (e) => { await Promise.allSettled(e.getAnimations().map((x) => x.finished)); const s = getComputedStyle(e); return { hover: e.matches(':hover'), size: s.backgroundSize, ink: s.color }; });
     assert.deepEqual(m, { hover: true, size: '100% 100%', ink: 'rgb(16, 36, 31)' }, `第 ${i + 1} 句選了要看得見`);
   }
   await p.click('[data-hand]');
@@ -201,6 +204,11 @@ const ok = await Promise.all([
   ...[['OpenWhy', Y, 'a.mark'], ['OpenSaid', H, '.mrules .btn']].map(([name, url, link]) => run(`${name}：瀏覽器略過換頁動畫時不留錯誤`, url + 'method/', {}, async (p) => { // 電腦忙的時候瀏覽器會自己略過
     await p.addInitScript(() => addEventListener('pagereveal', (e) => { if (e.viewTransition) { window.skipped = true; e.viewTransition.skipTransition(); } }));
     await p.locator(link).first().click(); await p.waitForURL((u) => u.pathname === '/'); await p.waitForFunction(() => window.skipped); await p.waitForTimeout(300);
+  })),
+  ...[['OpenWhy', Y, 'a.mark'], ['OpenSaid', H, '.mrules .btn']].map(([name, url, link]) => run(`${name}：離開的那一頁略過換頁動畫時也不留錯誤`, url + 'method/', {}, async (p) => {
+    await p.addInitScript(() => addEventListener('pageswap', (e) => { if (e.viewTransition) { sessionStorage.skipped = 1; setTimeout(() => e.viewTransition.skipTransition()); } }));
+    await p.reload(); await p.waitForTimeout(300);
+    await p.locator(link).first().click(); await p.waitForURL((u) => u.pathname === '/'); await p.waitForFunction(() => sessionStorage.skipped); await p.waitForTimeout(600);
   })),
   run('OpenSaid：減少動態時換頁不劃標題', H + 'method/', { reducedMotion: 'reduce' }, async (p) => {
     await p.click('.mrules .btn'); await p.waitForURL('**/#score'); await p.waitForTimeout(600);
