@@ -14,7 +14,8 @@ const host = $('[data-board]');
 if (host) {
   const needs = plan.needs, view = pins($('[data-pins]', host)!, needs, calm);
   const state = needs.map(() => 0); // 0 還沒問、1 還差一點、2 頂到了
-  const next = $('[data-next]', host)!, q = $('[data-q]', host)!, a = $('[data-a]', host)!, note = $('[data-n1]', host)!;
+  const next = $('[data-next]', host)!, q = $('[data-q]', host)!, a = $('[data-a]', host)!, note = $('[data-n1]', host)!, start = $('[data-start]', host)!;
+  if (!view) note.textContent = plan.flat; // 沒有針板就不提針
   let last = -1;
   const show = () => { // 手機上針板和回答要同時看得到：回答在畫面下面，或針板已經捲到上面去，就把針板帶回來
     const card = $('.talkbox', host)!, pin = $('[data-pins]', host)!;
@@ -44,7 +45,7 @@ if (host) {
     });
     const hit = state.filter((x) => x === 2).length, to = target();
     $('[data-tally]', host)!.textContent = `對上 ${hit}／${needs.length}`;
-    $('span', next)!.textContent = to < 0 ? '重新問一次' : to === i ? '追問下去' : state[to] === 1 ? '回去追問' : '問下一題';
+    for (const b of [next, start]) $('span', b)!.textContent = to < 0 ? '重新問一次' : to === i ? '追問下去' : state[to] === 1 ? '回去追問' : '問下一題';
     if (!calm) gsap.fromTo([q, a, note], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.16, ease: 'power3.out', overwrite: true });
   };
   $$('[data-need]', host).forEach((b, i) => b.addEventListener('click', () => { ask(i); show(); }));
@@ -62,9 +63,9 @@ if (host) {
     }, { threshold: 0.6 });
     once.observe($('[data-pins]', host)!);
   }
-  $('[data-start]', host)!.addEventListener('click', (e) => { // 直接問第一題；針板和回答要同時看得到
+  start.addEventListener('click', (e) => { // 和旁邊那顆做一樣的事；針板和回答要同時看得到
     e.preventDefault();
-    if (last < 0) ask(0);
+    next.click();
     next.focus({ preventScroll: true });
     if ($('.talkbox', host)!.getBoundingClientRect().bottom > innerHeight) $('[data-pins]', host)!.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
   });

@@ -178,6 +178,10 @@ const ok = await Promise.all([
     await p.click('[data-start]'); await p.waitForTimeout(900);
     assert.ok((await text(p, '[data-tally]')).includes('1／5'));
     const b = await p.locator('[data-need=find]').boundingBox(); assert.ok(b.y > 0 && b.y < 800);
+    // 問過之後，左右兩顆按鈕寫的一樣，做的也一樣
+    assert.equal(await text(p, '[data-start]'), await text(p, '[data-next]'));
+    const q = await text(p, '[data-q]'); await p.click('[data-start]'); assert.notEqual(await text(p, '[data-q]'), q, '按了要有反應');
+    assert.equal(await text(p, '[data-start]'), await text(p, '[data-next]'));
   }),
   run('OpenSaid：標籤不會跑掉，點得到', H, {}, async (p) => {
     const at = () => p.locator('[data-need]').evaluateAll((l) => l.map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y].map(Math.round).join(); }));
@@ -185,6 +189,7 @@ const ok = await Promise.all([
     assert.deepEqual(await at(), a);
   }),
   run('OpenSaid：沒有立體繪圖時照樣能問', H, { noGL: true }, async (p) => {
+    assert.ok(!/針|圓點/.test(await text(p, '[data-n1]')), '沒有針板就不提針');
     await p.click('[data-need=order]'); assert.ok((await text(p, '[data-a]')).includes('每週訂兩次'));
   }),
   run('OpenSaid：分數連到他說的話，報讀也聽得到', H, {}, async (p) => {
